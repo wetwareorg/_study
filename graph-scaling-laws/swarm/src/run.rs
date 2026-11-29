@@ -1,0 +1,307 @@
+//! One swarm experiment: n mini-agents on a graph, synchronous rounds, every call traced.
+use crate::agent::{exact, parse_int, Agent, Kind, Reply, Task};
+use crate::graph::{eccentricity, parse, Graph};
+use crate::measure::{measure, operator, Metrics, Operator};
+use crate::trace::{read, verify_chain, Trace};
+use rand::{Rng, SeedableRng};
+use rand_chacha::ChaCha8Rng;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Config {
+    pub graph: String,
+    pub task: Task,
+    pub agent: String,
+    pub rounds: u64,
+    pub seed: u64,
+    #[serde(default)]
+    pub why: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Outcome {
+    pub config: Config,
+    pub metrics: Metrics,
+    pub prediction: Value,
+    pub result: Value,
+    pub head: String,
+    pub trace: String,
+}
+
+pub fn initial_values(n: usize, seed: u64) -> Vec<i64> {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed);
+    (0..n).map(|_| rng.gen_range(0..1000)).collect()
+}
+
+fn inputs(g: &Graph, x: &[i64], i: usize) -> Vec<i64> {
+    std::iter::once(x[i]).chain(g.adj[i].iter().map(|&j| x[j])).collect()
+}
+
+/// rounds for the real-valued operator W = (D+I)^-1 (I+A) to shrink this x0's disagreement by `frac`
+fn float_rounds(g: &crate::graph::Graph, pi: &[f64], x0: &[i64], frac: f64, cap: u64) -> Option<u64> {
+    let mut x: Vec<f64> = x0.iter().map(|&v| v as f64).collect();
+    let msd = |x: &[f64]| {
+        let m: f64 = pi.iter().zip(x).map(|(p, v)| p * v).sum();
+        pi.iter().zip(x).map(|(p, v)| p * (v - m).powi(2)).sum::<f64>()
+    };
+    let m0 = msd(&x);
+    (1..=cap).find(|_| {
+        x = (0..x.len()).map(|i| (x[i] + g.adj[i].iter().map(|&j| x[j]).sum::<f64>()) / (g.adj[i].len() + 1) as f64).collect();
+        msd(&x) <= frac * frac * m0
+    })
+}
+
+fn pi_stats(pi: &[f64], x: &[i64]) -> (f64, f64) {
+    let mean: f64 = pi.iter().zip(x).map(|(p, &v)| p * v as f64).sum();
+    let msd = pi.iter().zip(x).map(|(p, &v)| p * (v as f64 - mean).powi(2)).sum();
+    (mean, msd)
+}
+
+fn call_all(agent: &Agent, task: Task, round: u64, g: &Graph, x: &[i64], threads: usize) -> Vec<Reply> {
+    let n = g.adj.len();
+    let next = AtomicUsize::new(0);
+    let out: Mutex<Vec<Option<Reply>>> = Mutex::new(vec![None; n]);
+    std::thread::scope(|s| {
+        for _ in 0..threads.clamp(1, n) {
+            s.spawn(|| loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= n {
+                    break;
+                }
+                let r = agent.call(task, round, i, &inputs(g, x, i));
+                out.lock().unwrap()[i] = Some(r);
+            });
+        }
+    });
+    out.into_inner().unwrap().into_iter().map(Option::unwrap).collect()
+}
+
+/// Validator applied to every reply (recorded as `ok` / `clamped`): avg replies are clamped
+/// to [min, max] of the inputs; a max reply that is not one of the inputs is rejected.
+/// Unparseable or rejected replies leave the agent's value unchanged.
+fn accept(task: Task, inp: &[i64], raw: &str) -> (i64, bool, bool) {
+    let own = inp[0];
+    let (lo, hi) = (*inp.iter().min().unwrap(), *inp.iter().max().unwrap());
+    match (parse_int(raw), task) {
+        (None, _) => (own, false, false),
+        (Some(v), Task::Avg) => (v.clamp(lo, hi), true, v < lo || v > hi),
+        (Some(v), Task::Max) if inp.contains(&v) => (v, true, false),
+        (Some(_), Task::Max) => (own, false, false),
+    }
+}
+
+pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usize) -> Result<Outcome, String> {
+    Kind::parse(&cfg.agent)?;
+    let g = parse(&cfg.graph)?;
+    let n = g.adj.len();
+    let metrics = measure(&g);
+    let op: Operator = operator(&g);
+    let x0 = initial_values(n, cfg.seed);
+    let true_mean = x0.iter().sum::<i64>() as f64 / n as f64;
+    let max0 = *x0.iter().max().unwrap();
+    let (_, msd0) = pi_stats(&op.pi, &x0);
+    let pred_ecc = (0..n).filter(|&i| x0[i] == max0).map(|i| eccentricity(&g.adj, i)).min().unwrap();
+    let prediction = match cfg.task {
+        Task::Avg => json!({
+            "rounds_10pct_x0": float_rounds(&g, &op.pi, &x0, 0.1, cfg.rounds.max(5000)),
+            "rounds_10pct": op.decay_rounds(0.1),
+            "rounds_1pct": op.decay_rounds(0.01),
+            "rounds_1pct_asym": metrics.w_rounds,
+            "w_slem": metrics.w_slem,
+            "msd_per_sigma2": op.coef.iter().sum::<f64>(),
+            "pi2": op.pi.iter().map(|p| p * p).sum::<f64>(),
+        }),
+        Task::Max => json!({"rounds_all": pred_ecc}),
+    };
+    let mut tr = Trace::new(trace_path).map_err(|e| e.to_string())?;
+    tr.push("config", json!({"config": cfg, "metrics": metrics, "x0": x0}));
+    tr.push("prediction", prediction.clone());
+
+    let mut x = x0.clone();
+    let (mut tokens, mut cost, mut calls, mut fails, mut clamps) = (0u64, 0f64, 0u64, 0u64, 0u64);
+    let mut series: Vec<(f64, f64)> = vec![(msd0, 0.0)]; // (msd, cumulative tokens) after round r
+    let mut errs: Vec<Vec<(u64, f64)>> = vec![vec![]; n]; // per node: (round, got - exact)
+    let mut r_all: Option<u64> = None;
+    let mut stopped = cfg.rounds;
+    for r in 1..=cfg.rounds {
+        let replies = call_all(agent, cfg.task, r, &g, &x, threads);
+        let mut nx = x.clone();
+        for (i, rep) in replies.iter().enumerate() {
+            let inp = inputs(&g, &x, i);
+            let ex = exact(cfg.task, &inp);
+            let (got, ok, clamped) = accept(cfg.task, &inp, &rep.raw);
+            nx[i] = got;
+            errs[i].push((r, got as f64 - ex));
+            tokens += rep.ptok + rep.ctok;
+            cost += rep.cost;
+            calls += 1;
+            fails += !ok as u64;
+            clamps += clamped as u64;
+            tr.push("call", json!({
+                "r": r, "i": i, "k": inp.len(), "exact": ex, "got": got, "ok": ok, "clamped": clamped,
+                "raw": rep.raw, "ptok": rep.ptok, "ctok": rep.ctok, "cost": rep.cost, "ms": rep.ms,
+            }));
+        }
+        x = nx;
+        let (pm, msd) = pi_stats(&op.pi, &x);
+        let correct = x.iter().filter(|&&v| v == max0).count() as f64 / n as f64;
+        series.push((msd, tokens as f64));
+        tr.push("round", json!({
+            "r": r, "msd": msd, "rms_rel": (msd / msd0).sqrt(), "pi_mean": pm, "err_true": pm - true_mean,
+            "frac_max": correct, "tokens": tokens, "cost": cost,
+        }));
+        if cfg.task == Task::Max && correct == 1.0 && r_all.is_none() {
+            r_all = Some(r);
+        }
+        let done = match cfg.task {
+            Task::Avg => msd == 0.0,
+            Task::Max => correct == 1.0,
+        };
+        if done {
+            stopped = r;
+            break;
+        }
+    }
+    // after an exact stop nothing changes any more, so the series is extended with its last value
+    while (series.len() as u64) <= cfg.rounds {
+        series.push(*series.last().unwrap());
+    }
+    let first_below = |f: f64| (1..series.len()).find(|&r| (series[r].0 / msd0).sqrt() <= f);
+    let mut result = json!({
+        "rounds_run": stopped, "calls": calls, "tokens": tokens, "cost": cost,
+        "fail_rate": fails as f64 / calls.max(1) as f64, "clamp_rate": clamps as f64 / calls.max(1) as f64,
+        "final_err_true": pi_stats(&op.pi, &x).0 - true_mean,
+    });
+    // consensus drift: W preserves the pi-weighted mean, so every bit of drift is injected agent error;
+    // independent errors predict E[drift^2] = sum_t sum_i pi_i^2 e_it^2
+    let pm0 = pi_stats(&op.pi, &x0).0;
+    let drift_pred2: f64 = errs.iter().enumerate().map(|(i, e)| op.pi[i].powi(2) * e.iter().map(|v| v.1 * v.1).sum::<f64>()).sum();
+    result["drift"] = json!(pi_stats(&op.pi, &x).0 - pm0);
+    result["drift_pred"] = json!(drift_pred2.sqrt());
+    match cfg.task {
+        Task::Avg => {
+            let r10 = first_below(0.1);
+            let r01 = first_below(0.01);
+            result["r10"] = json!(r10);
+            result["r01"] = json!(r01);
+            result["tokens_r10"] = json!(r10.map(|r| series[r].1));
+            // steady-state window: after the expected 1% round and the first half of the run
+            let w0 = (op.decay_rounds(0.01).unwrap_or(u64::MAX / 4) + 1).max(cfg.rounds / 2).max(1);
+            if cfg.rounds >= w0 + 2 {
+                let win: Vec<f64> = (w0 as usize..=cfg.rounds as usize).map(|r| series[r].0).collect();
+                let msd_ss = win.iter().sum::<f64>() / win.len() as f64;
+                // per-call noise second moment in the window, pooled by input count k
+                let mut by_k: HashMap<usize, (f64, f64)> = HashMap::new();
+                for (i, e) in errs.iter().enumerate() {
+                    for &(_, v) in e.iter().filter(|(r, _)| *r >= w0) {
+                        let s = by_k.entry(g.adj[i].len() + 1).or_default();
+                        s.0 += v * v;
+                        s.1 += 1.0;
+                    }
+                }
+                // calls that never happened (exact stop) had zero error
+                let missing = (cfg.rounds - stopped.max(w0 - 1).min(cfg.rounds)) as f64;
+                let sig2 = |k: usize| by_k.get(&k).map_or(0.0, |s| {
+                    let cnt = (0..n).filter(|&i| g.adj[i].len() + 1 == k).count() as f64;
+                    s.0 / (s.1 + missing * cnt)
+                });
+                let pred: f64 = (0..n).map(|i| op.coef[i] * sig2(g.adj[i].len() + 1)).sum();
+                let mut ks: Vec<(usize, f64)> = by_k.keys().map(|&k| (k, sig2(k))).collect();
+                ks.sort_by_key(|p| p.0);
+                result["window"] = json!(w0);
+                result["msd_ss"] = json!(msd_ss);
+                result["msd_pred"] = json!(pred);
+                result["sigma2_by_k"] = json!(ks);
+            }
+        }
+        Task::Max => {
+            result["r_all"] = json!(r_all);
+            result["frac_max_final"] = json!(x.iter().filter(|&&v| v == max0).count() as f64 / n as f64);
+        }
+    }
+    // all-calls noise second moment by k (load objective)
+    let mut all_k: HashMap<usize, (f64, f64, f64)> = HashMap::new();
+    for (i, e) in errs.iter().enumerate() {
+        let s = all_k.entry(g.adj[i].len() + 1).or_default();
+        for &(_, v) in e {
+            s.0 += v * v;
+            s.1 += v.abs();
+            s.2 += 1.0;
+        }
+    }
+    let mut ak: Vec<(usize, f64, f64, f64)> = all_k.into_iter().map(|(k, s)| (k, s.0 / s.2, s.1 / s.2, s.2)).collect();
+    ak.sort_by_key(|p| p.0);
+    result["err_by_k"] = json!(ak);
+    tr.push("result", result.clone());
+    tr.flush();
+    Ok(Outcome {
+        config: cfg.clone(),
+        metrics,
+        prediction,
+        result,
+        head: tr.head.clone(),
+        trace: trace_path.map(|p| p.display().to_string()).unwrap_or_default(),
+    })
+}
+
+fn approx(a: &Value, b: &Value, path: &str) -> Result<(), String> {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => {
+            let (x, y) = (x.as_f64().unwrap(), y.as_f64().unwrap());
+            if (x - y).abs() <= 1e-6 * (1.0 + x.abs().max(y.abs())) {
+                Ok(())
+            } else {
+                Err(format!("{path}: {x} != {y}"))
+            }
+        }
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            x.iter().zip(y).enumerate().try_for_each(|(k, (u, v))| approx(u, v, &format!("{path}[{k}]")))
+        }
+        (Value::Object(x), Value::Object(y)) if x.len() == y.len() => {
+            x.iter().try_for_each(|(k, u)| approx(u, y.get(k).unwrap_or(&Value::Null), &format!("{path}.{k}")))
+        }
+        _ if a == b => Ok(()),
+        _ => Err(format!("{path}: {a} != {b}")),
+    }
+}
+
+/// Verifies the hash chain, then re-executes the run from the recorded config and replies
+/// (no network) and checks every event body matches (floats to 1e-6 relative).
+pub fn verify(path: &Path) -> Result<String, String> {
+    let ev = read(path)?;
+    let head = verify_chain(&ev)?;
+    let cfg: Config = serde_json::from_value(ev.first().ok_or("empty trace")?.body["config"].clone())
+        .map_err(|e| e.to_string())?;
+    let mut replies = HashMap::new();
+    for e in ev.iter().filter(|e| e.kind == "call") {
+        let b = &e.body;
+        let rep: Reply = serde_json::from_value(b.clone()).map_err(|e| e.to_string())?;
+        replies.insert((b["r"].as_u64().unwrap(), b["i"].as_u64().unwrap() as usize), rep);
+    }
+    let tmp = std::env::temp_dir().join(format!("replay-{}.jsonl", std::process::id()));
+    run(&cfg, &Agent::Replay(replies), Some(&tmp), 1)?;
+    let re = read(&tmp)?;
+    let _ = std::fs::remove_file(&tmp);
+    if re.len() != ev.len() {
+        return Err(format!("replay has {} events, trace has {}", re.len(), ev.len()));
+    }
+    for (a, b) in ev.iter().zip(&re) {
+        if a.kind != b.kind {
+            return Err(format!("event {}: kind {} != {}", a.i, a.kind, b.kind));
+        }
+        // predictions and results may gain keys in newer versions; every recorded key must still replay
+        let mut want = b.body.clone();
+        if a.kind == "prediction" || a.kind == "result" {
+            if let (Some(o), Some(w)) = (a.body.as_object(), want.as_object_mut()) {
+                w.retain(|k, _| o.contains_key(k));
+            }
+        }
+        approx(&a.body, &want, &format!("event {} ({})", a.i, a.kind))?;
+    }
+    Ok(head)
+}
