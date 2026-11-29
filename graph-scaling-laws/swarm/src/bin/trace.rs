@@ -1,4 +1,5 @@
-//! trace verify <file>...   check the hash chain and replay each run offline.
+//! trace verify <file>...   check the hash chain and replay each run offline (proposer logs: chain only).
+//! trace chain <file>...    check the hash chain only.
 //! trace head <file>...     print the head hash and event count.
 use std::path::Path;
 use swarm::trace::{read, verify_chain};
@@ -10,7 +11,10 @@ fn main() {
     for f in files {
         let p = Path::new(f);
         let r = match cmd.as_str() {
-            "verify" => swarm::run::verify(p),
+            "verify" => match read(p) {
+                Ok(ev) if ev.first().is_some_and(|e| e.kind != "config") => verify_chain(&ev),
+                _ => swarm::run::verify(p),
+            },
             "chain" => read(p).and_then(|ev| verify_chain(&ev)),
             "head" => read(p).and_then(|ev| verify_chain(&ev).map(|h| format!("{h} {}", ev.len()))),
             c => panic!("unknown command {c}"),

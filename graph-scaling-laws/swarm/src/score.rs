@@ -1,6 +1,8 @@
 //! Objective tests over the ledger of runs. Each test compares a prediction the measure agent
 //! wrote before the run with what the swarm did, and passes or fails on a fixed threshold.
 use crate::run::Outcome;
+use crate::trace::read;
+use std::path::Path;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
@@ -65,9 +67,13 @@ pub fn tests(runs: &[Outcome]) -> Vec<Test> {
     let eq = ex.iter().filter(|o| o.result["r_all"] == o.prediction["rounds_all"]).count();
     out.push(Test { id: "T1a", claim: "max flooding (exact agents) finishes in ecc(argmax) rounds", stat: format!("{eq}/{} equal", ex.len()), n: ex.len(), pass: (!ex.is_empty()).then_some(eq == ex.len()) });
     let ll: Vec<_> = max.iter().filter(|o| is_llm(o)).collect();
-    let (p, y): (Vec<f64>, Vec<f64>) = ll.iter().map(|o| (f(&o.prediction["rounds_all"]).unwrap(), censor(o, &o.result["r_all"]))).unzip();
+    let done = ll.iter().filter(|o| o.result["r_all"].is_number()).count();
+    let frac = ll.iter().map(|o| f(&o.result["frac_max_final"]).unwrap_or(0.0)).sum::<f64>() / ll.len().max(1) as f64;
+    out.push(Test { id: "T1b", claim: "LLM max flooding reaches every agent within the run (>= 70% of runs)", stat: format!("{done}/{} complete, mean final fraction holding the max = {frac:.2}", ll.len()), n: ll.len(), pass: (ll.len() >= 4).then_some(done * 10 >= ll.len() * 7) });
+    let cl: Vec<_> = ll.iter().filter(|o| o.result["r_all"].is_number()).collect();
+    let (p, y): (Vec<f64>, Vec<f64>) = cl.iter().map(|o| (f(&o.prediction["rounds_all"]).unwrap(), f(&o.result["r_all"]).unwrap())).unzip();
     let rho = spearman(&p, &y);
-    out.push(Test { id: "T1b", claim: "LLM max flooding: rounds rank with ecc(argmax) (rho >= 0.7)", stat: format!("rho = {rho:.2}"), n: ll.len(), pass: (ll.len() >= 4).then_some(rho >= 0.7) });
+    out.push(Test { id: "T1c", claim: "completed LLM max runs: rounds rank with ecc(argmax) (rho >= 0.7)", stat: format!("rho = {rho:.2}"), n: cl.len(), pass: (cl.len() >= 4).then_some(rho >= 0.7) });
 
     // T2 reach (avg): rounds to 1% match ln100 / ln(1/slem) for noise-free agents
     let ex: Vec<_> = avg.iter().filter(|o| o.config.agent == "exact" && o.result["r10"].is_number()).collect();
@@ -116,21 +122,21 @@ pub fn tests(runs: &[Outcome]) -> Vec<Test> {
     let rho = spearman(&p, &y);
     out.push(Test { id: "T6b", claim: "LLM drift ranks with sum pi_i^2 (hubs concentrate error; rho >= 0.5)", stat: format!("rho = {rho:.2}"), n: rs.len(), pass: (rs.len() >= 4).then_some(rho >= 0.5) });
 
-    // T4 load: per-call error grows with the number of inputs k (per model, avg task)
-    let mut by_model: BTreeMap<String, BTreeMap<usize, (f64, f64)>> = BTreeMap::new();
+    // T4 load: round-1 inputs are iid uniform on every graph, so round-1 error depends only on k (read from traces)
+    let mut by_model: BTreeMap<String, BTreeMap<usize, (f64, f64, f64)>> = BTreeMap::new();
     for o in avg.iter().filter(|o| is_llm(o)) {
-        for e in o.result["err_by_k"].as_array().into_iter().flatten() {
-            let k = e[0].as_u64().unwrap() as usize;
-            let s = by_model.entry(o.config.agent.clone()).or_default().entry(k).or_default();
-            s.0 += e[2].as_f64().unwrap() * e[3].as_f64().unwrap();
-            s.1 += e[3].as_f64().unwrap();
+        let Ok(ev) = read(Path::new(&o.trace)) else { continue };
+        for b in ev.iter().filter(|e| e.kind == "call" && e.body["r"] == 1).map(|e| &e.body) {
+            let err = f(&b["got"]).unwrap() - f(&b["exact"]).unwrap();
+            let s = by_model.entry(o.config.agent.clone()).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default();
+            *s = (s.0 + err.abs(), s.1 + err, s.2 + 1.0);
         }
     }
     for (m, ks) in &by_model {
-        let (k, e): (Vec<f64>, Vec<f64>) = ks.iter().map(|(&k, s)| (k as f64, s.0 / s.1)).unzip();
+        let (k, e): (Vec<f64>, Vec<f64>) = ks.iter().map(|(&k, s)| (k as f64, s.0 / s.2)).unzip();
         let rho = spearman(&k, &e);
-        let pts: Vec<String> = ks.iter().map(|(k, s)| format!("{k}:{:.1}", s.0 / s.1)).collect();
-        out.push(Test { id: "T4", claim: "load: mean |error| per call rises with inputs k (rho >= 0.7)", stat: format!("{m}: rho = {rho:.2} [k:|err| {}]", pts.join(" ")), n: ks.len(), pass: (ks.len() >= 4).then_some(rho >= 0.7) });
+        let pts: Vec<String> = ks.iter().map(|(k, s)| format!("{k}:{:.0}/{:+.0}", s.0 / s.2, s.1 / s.2)).collect();
+        out.push(Test { id: "T4", claim: "load: round-1 mean |error| per call rises with inputs k (rho >= 0.7)", stat: format!("{m}: rho = {rho:.2} [k: |err|/bias {}]", pts.join(" ")), n: ks.len(), pass: (ks.len() >= 4).then_some(rho >= 0.7) });
     }
 
     // T5 token-optimal degree on random regular graphs (ideal: d = 7 -> 6 or 8 for even d)

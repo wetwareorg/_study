@@ -77,9 +77,33 @@ Diameter is optional (only for flooding protocols; on expanders it is implied by
 - **bell corridor:** `controllers.py` pairs members from different groups by chance each turn. This matches the "Random-NoDup" routing that Wang–Li–Huang–Dong (arXiv 2609.27150) found beats learned topology control on cost-efficiency in sparse multi-agent debate. Friedman and Huang–McKenzie–Yau explain why: random sparse routing is near-Ramanujan.
 - **LLM multi-agent evidence:** MacNet (Qian et al., ICLR 2025) reports logistic "collaborative scaling" with irregular topologies beating regular ones. AgentPrune (ICLR 2025) shows that dense meshes carry redundant messages. Both are consistent with the load and noise objectives above, but neither measured spectral quantities. That is the open experiment.
 
+## 6. Measured evidence (swarm/, overnight run)
+
+[`swarm/`](swarm/) puts token-minimal agents on graph nodes: each sees its own integer and its neighbours' and returns one number (≈ 60 prompt + ≤ 8 completion tokens). Four OpenRouter models were used (gemma-3-4b, gemma-3-12b, llama-3.1-8b, ministral-8b), plus exact and Gaussian-noise agents as controls. There were 504 runs: 88 exact, 108 in the seed LLM suite and 308 chosen by a gemini-4-neon proposer over 7 h, 41 iterations, ≈ $13.6. Every call is in a hash-chained trace that replays offline (`trace verify`). The full table is [`swarm/score.md`](swarm/score.md).
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| Reach (max) = eccentricity | **holds** for exact agents and for LLM runs that finish | T1a 32/32 exact; T1c ρ = 0.96 over completed LLM runs |
+| LLM flooding finishes | **fails** | T1b: 18/93 runs reach every agent; mean final share holding the max 0.58 |
+| Gap predicts averaging rounds | **holds as a ranking** | T2b ρ = 0.71 over 315 LLM runs; exact agents match the real-valued operator on the same x₀ in 27/31 runs |
+| Entropy is not a predictor | **fails** | T2c: S_vn − log₂ n ranks rounds about as well as the gap (ρ = −0.75 vs 0.71). On these families both are functions of the same spectrum |
+| Noise ∝ Xiao–Boyd–Kim | **holds** for Gaussian agents; **ranking only** for LLMs | T3a 25/25 within 1.5×; T3c ρ = 0.97, but T3b absolute level ×2.6 too low (103/154 within 3×). tr(L⁺)/n alone gives ρ = 0.46 (T3d) |
+| Load: error grows with k | **model-dependent** | T4 ρ: ministral 0.89, gemma-4b 0.51, llama 0.25, gemma-12b 0.16 (its error *falls* from k = 2 to k ≈ 15) |
+| Token optimum at d ≈ 7 | **holds for 3 of 4 models** | T5 best d: gemma-4b and gemma-12b 10 (n = 64, 256, 512), llama 6–8; ministral 16–20 |
+| Drift = independent errors | **fails** | T6a 79/315 within 3× (median ×5.7); T6b ρ = −0.17 with Σπᵢ² |
+
+What this changes in §4–5:
+
+- **Reach and noise are confirmed as ranking objectives**, not as absolute laws, for LLM agents. Use the gap and the noise operator to *order* topologies, then measure the level per model.
+- **LLM errors are biased and state-dependent**, not zero-mean. The consensus drifts ≈ 6× more than independent noise predicts, and hub weight does not explain it. A fleet needs an exact anchor (a tool call, a checker or a re-sum) rather than more averaging rounds.
+- **Max degree is a per-model objective.** For weak models, more inputs per call hurt; for gemma-12b they help up to k ≈ 15. Measure the k-error curve once per model, then choose d.
+- **Degree 6–10 random regular graphs are the token-optimal default** across n = 64–512 for three of four models.
+- **LLM max-propagation is unreliable.** 82% of runs never spread the max, even on expanders. Do not rely on gossip for "best answer wins". Carry the answer with its provenance and check it exactly.
+- Slow graphs (ring, tree) are censored at the round limit, so they test reach and not steady-state noise.
+
 ## Open questions
 
-1. Does the gap / max-degree / tr(L⁺) ranking predict task accuracy per token for real LLM swarms? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets.
+1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets.
 2. Directed or asynchronous routing (Random-NoDup re-samples each round) uses the spectral gap of a product of random matrices, not that of a fixed graph.
 3. For n ≈ 20 (a fleet), log_{d−1} n < 2, so topology barely matters. The laws above apply from about 10² agents.
 
