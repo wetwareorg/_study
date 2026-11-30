@@ -227,9 +227,9 @@ def main():
     # split by chunk, not by word: words of one chunk share context and would leak across splits
     cp = RNG.permutation(len(chunks))
     tr, va, te = (np.concatenate([np.arange(c * CHUNK_WORDS, (c + 1) * CHUNK_WORDS) for c in part])
-                  for part in np.split(cp, [int(TRAIN * len(chunks)), int((TRAIN + VAL) * len(chunks))]))
+                  for part in np.split(cp, [round(TRAIN * len(chunks)), round((TRAIN + VAL) * len(chunks))]))
     print(f"  words N={N}: train {len(tr)}, val {len(va)}, test {len(te)} (split by chunk)")
-    check("a hidden vector carries >= 100x the bits of one token at fp16 (Gaussian bound)",
+    check("a hidden vector carries >= 100x the bits of one token at fp16 (Gaussian-channel estimate)",
           all(v["cap16"] >= 100 * math.log2(v["V"]) for v in info.values()))
     check("a committed token discards >= 2 bits of branch entropy on average",
           all(v["H"] >= 2 for v in info.values()))
@@ -279,15 +279,16 @@ def main():
             Gall = np.zeros((N, k)); Gall[tr] = G
             enc = {m: ridge(S[m][li][tr], G, 1e-3 * S[m][li][tr].var(0).sum() / S[m][li].shape[1]) for m in names}
             dec = {m: ridge(G, S[m][li][tr], 1e-3) for m in names}
-            vals = []
+            vals, vv = [], []
             for a in names:
                 for b in names:
                     if a != b:
                         vals.append(r2(dec[b](enc[a](S[a][li][te])), S[b][li][te]))
-            pool[k] = (np.mean(vals), enc, dec)
-            print(f"    k={k:3d}  mean R2 via pool {np.mean(vals):.3f}   (direct mean {dmean:.3f})")
-        kb = max(pool, key=lambda k: pool[k][0])
-        _, enc, dec = pool[kb]
+                        vv.append(r2(dec[b](enc[a](S[a][li][va])), S[b][li][va]))
+            pool[k] = (np.mean(vals), enc, dec, np.mean(vv))
+            print(f"    k={k:3d}  mean R2 via pool {np.mean(vals):.3f}   (direct mean {dmean:.3f}; val {np.mean(vv):.3f})")
+        kb = max(pool, key=lambda k: pool[k][3])  # pool width chosen on validation, not test
+        _, enc, dec, _ = pool[kb]
         hub = "qwen"
         hv = [r2(maps[hub, b](maps[a, hub](S[a][li][te])), S[b][li][te]) for a in names for b in names
               if a != b and hub not in (a, b)]

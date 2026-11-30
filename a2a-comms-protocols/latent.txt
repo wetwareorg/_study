@@ -5,8 +5,8 @@ E0 capacity (last layer, word-final states)
   pythia  d= 768 |V|= 50304 log2|V|=15.62  PR= 110.5  C_fp16=   6794 b  C_int8=  4870 b  H(next)=6.21 b  p_top1=0.29
   smol    d= 576 |V|= 49152 log2|V|=15.58  PR=  13.6  C_fp16=   6632 b  C_int8=  3535 b  H(next)=5.26 b  p_top1=0.34
   qwen    d= 896 |V|=151936 log2|V|=17.21  PR=  25.0  C_fp16=  10409 b  C_int8=  5584 b  H(next)=5.11 b  p_top1=0.36
-  words N=49920: train 34944, val 4896, test 10080 (split by chunk)
-  (✓) a hidden vector carries >= 100x the bits of one token at fp16 (Gaussian bound)
+  words N=49920: train 34944, val 4992, test 9984 (split by chunk)
+  (✓) a hidden vector carries >= 100x the bits of one token at fp16 (Gaussian-channel estimate)
   (✓) a committed token discards >= 2 bits of branch entropy on average
 
 E1 internal: next step after feeding back one input vector (prefix 40 tokens, K=16 branches)
@@ -33,53 +33,53 @@ E1 internal: next step after feeding back one input vector (prefix 40 tokens, K=
 E2 external, mid layer: direct ridge maps A -> B (test split)
     A -> B          R2    retr@1k
     gpt2   -> pythia  0.613  0.969
-    gpt2   -> smol    0.591  0.983
-    gpt2   -> qwen    0.421  0.885
-    pythia -> gpt2    0.600  0.989
-    pythia -> smol    0.584  0.983
-    pythia -> qwen    0.488  0.967
-    smol   -> gpt2    0.529  0.973
-    smol   -> pythia  0.533  0.946
-    smol   -> qwen    0.504  0.968
-    qwen   -> gpt2    0.520  0.980
-    qwen   -> pythia  0.535  0.961
+    gpt2   -> smol    0.592  0.967
+    gpt2   -> qwen    0.421  0.910
+    pythia -> gpt2    0.601  0.984
+    pythia -> smol    0.585  0.977
+    pythia -> qwen    0.489  0.954
+    smol   -> gpt2    0.529  0.978
+    smol   -> pythia  0.534  0.959
+    smol   -> qwen    0.505  0.967
+    qwen   -> gpt2    0.520  0.985
+    qwen   -> pythia  0.535  0.952
     qwen   -> smol    0.543  0.983
   pool: GCCA over whitened views (r=256), 2n = 8 maps vs n(n-1) = 12
-    k= 64  mean R2 via pool 0.367   (direct mean 0.539)
-    k=128  mean R2 via pool 0.442   (direct mean 0.539)
-    k=256  mean R2 via pool 0.501   (direct mean 0.539)
-    hub = qwen space: mean R2 A->qwen->B 0.447 vs direct 0.575 (same 6 pairs)
-    join: smol added to a 3-agent pool with 2 new maps: mean R2 0.502 (pool trained with smol: 0.510)
+    k= 64  mean R2 via pool 0.368   (direct mean 0.539; val 0.368)
+    k=128  mean R2 via pool 0.443   (direct mean 0.539; val 0.442)
+    k=256  mean R2 via pool 0.502   (direct mean 0.539; val 0.501)
+    hub = qwen space: mean R2 A->qwen->B 0.447 vs direct 0.576 (same 6 pairs)
+    join: smol added to a 3-agent pool with 2 new maps: mean R2 0.503 (pool trained with smol: 0.511)
     relay around gpt2 -> pythia -> smol -> qwen -> gpt2 ..., R2 at each hop
-      one map from gpt2: 0.613 0.591 0.421 1.000 0.613 0.591 0.421 1.000
-      direct relay     : 0.613 0.556 0.425 0.433 0.401 0.403 0.343 0.302
-      pool relay       : 0.541 0.542 0.434 0.479 0.421 0.434 0.365 0.346
+      one map from gpt2: 0.613 0.592 0.421 1.000 0.613 0.592 0.421 1.000
+      direct relay     : 0.613 0.557 0.425 0.434 0.402 0.403 0.344 0.302
+      pool relay       : 0.542 0.543 0.435 0.479 0.421 0.435 0.366 0.346
 
 E2 external, last layer: direct ridge maps A -> B (test split)
     A -> B          R2    retr@1k   next-tok agree   KL bits
-    gpt2   -> pythia  0.566  0.981   0.609           0.72
-    gpt2   -> smol    0.631  0.969   0.560           0.99
-    gpt2   -> qwen    0.543  0.955   0.541           1.24
-    pythia -> gpt2    0.586  0.992   0.566           0.79
-    pythia -> smol    0.605  0.963   0.542           1.09
-    pythia -> qwen    0.521  0.929   0.505           1.36
-    smol   -> gpt2    0.553  0.983   0.542           0.91
-    smol   -> pythia  0.514  0.958   0.539           0.96
-    smol   -> qwen    0.575  0.967   0.551           1.07
-    qwen   -> gpt2    0.558  0.977   0.533           0.93
-    qwen   -> pythia  0.515  0.960   0.541           0.95
-    qwen   -> smol    0.670  0.983   0.582           0.83
-    mean-state baseline agree: gpt2 0.142  pythia 0.158  smol 0.042  qwen 0.043
+    gpt2   -> pythia  0.566  0.980   0.608           0.72
+    gpt2   -> smol    0.631  0.957   0.559           0.99
+    gpt2   -> qwen    0.543  0.949   0.541           1.24
+    pythia -> gpt2    0.587  0.985   0.565           0.79
+    pythia -> smol    0.606  0.960   0.541           1.09
+    pythia -> qwen    0.522  0.940   0.505           1.36
+    smol   -> gpt2    0.553  0.977   0.542           0.91
+    smol   -> pythia  0.514  0.961   0.538           0.96
+    smol   -> qwen    0.575  0.967   0.550           1.07
+    qwen   -> gpt2    0.558  0.979   0.532           0.93
+    qwen   -> pythia  0.515  0.959   0.540           0.95
+    qwen   -> smol    0.670  0.989   0.581           0.83
+    mean-state baseline agree: gpt2 0.142  pythia 0.157  smol 0.043  qwen 0.043
   pool: GCCA over whitened views (r=256), 2n = 8 maps vs n(n-1) = 12
-    k= 64  mean R2 via pool 0.411   (direct mean 0.570)
-    k=128  mean R2 via pool 0.479   (direct mean 0.570)
-    k=256  mean R2 via pool 0.527   (direct mean 0.570)
-    hub = qwen space: mean R2 A->qwen->B 0.540 vs direct 0.576 (same 6 pairs)
-    next-token agree: pool k=256 0.525 vs direct 0.551
+    k= 64  mean R2 via pool 0.411   (direct mean 0.570; val 0.408)
+    k=128  mean R2 via pool 0.479   (direct mean 0.570; val 0.477)
+    k=256  mean R2 via pool 0.527   (direct mean 0.570; val 0.526)
+    hub = qwen space: mean R2 A->qwen->B 0.541 vs direct 0.576 (same 6 pairs)
+    next-token agree: pool k=256 0.525 vs direct 0.550
     join: smol added to a 3-agent pool with 2 new maps: mean R2 0.549 (pool trained with smol: 0.552)
     relay around gpt2 -> pythia -> smol -> qwen -> gpt2 ..., R2 at each hop
       one map from gpt2: 0.566 0.631 0.543 1.000 0.566 0.631 0.543 1.000
-      direct relay     : 0.566 0.589 0.472 0.525 0.418 0.467 0.376 0.388
+      direct relay     : 0.566 0.590 0.472 0.526 0.418 0.467 0.376 0.389
       pool relay       : 0.513 0.589 0.485 0.566 0.443 0.510 0.414 0.446
 
 checks
@@ -95,4 +95,4 @@ checks
   (✓) [last] pool relay keeps more than direct relay after 8 hops
   (✓) [last] mapped states beat the mean-state baseline on next-token agreement for every pair
 
-16/16 checks hold; 870 s
+16/16 checks hold; 860 s

@@ -3,18 +3,18 @@
 **Question.** Agents talk in tokens. Two papers replace tokens with vectors: inside one model, Coconut ([arXiv 2412.06769](https://arxiv.org/html/2412.06769v4)) feeds the last hidden state back as the next input ("internal latent", input-output vectors). Between models, SwaT ([arXiv 2610.15095](https://arxiv.org/abs/2610.15095)) maps one model's KV cache into another family's ("external latent", mapped vector spaces). How much does each channel carry, what survives the trip, how do the maps scale with n agents, and what would an A2A extension for it look like? Related: WET-94 (distil-math-alg-principles).
 
 **Answer.**
-- A hidden vector can carry far more than a token: 15.6–17.2 bits per token against a Gaussian bound of 6,600–10,400 bits per fp16 vector. The bound is loose, but the gap is two to three orders of magnitude, and a committed token throws away 5.1–6.2 bits of next-token entropy on average.
+- A hidden vector can carry far more than a token: 15.6–17.2 bits per token against a Gaussian-channel estimate of 6,600–10,400 bits per fp16 vector. The estimate is rough, but the gap is two to three orders of magnitude, and a committed token throws away 5.1–6.2 bits of next-token entropy on average.
 - **Internal.** On frozen models, feeding back the raw hidden state is worse than feeding back the argmax token, in all four models. Feeding back the probability-weighted token embedding (soft thinking) is better than the argmax token in all four. Coconut's gain needs its training curriculum; it does not come for free.
-- **External.** Even a linear (ridge) map between frozen models from four families keeps 0.51–0.67 of the receiver's variance (R², last layer) and finds the right word among 1,000 by nearest neighbour 93–99% of the time. The receiver's next-token guess from the mapped state matches its guess from its own state 51–61% of the time, against 4–16% for a constant vector.
+- **External.** Even a linear (ridge) map between frozen models from four families keeps 0.51–0.67 of the receiver's variance (R², last layer) and finds the right word among 1,000 by nearest neighbour 94–99% of the time. The receiver's next-token guess from the mapped state matches its guess from its own state 51–61% of the time, against 4–16% for a constant vector.
 - **Scaling.** n(n − 1) pairwise maps can be replaced by a shared pool with 2n maps (one encoder, one decoder per agent) at 7–8% loss of R², and a new agent joins with 2 maps and almost no loss. A hub (route through one agent's space) costs 6% at the last layer and 22% at the mid layer.
 - **Relay.** Mapped vectors decay: after one lap of four hops back into the sender's own space, about half the variance is gone (less through the pool, but it still decays). Vectors should be re-read from each agent's own state, never forwarded.
 - **Protocol.** [`latent-a2a.md`](latent-a2a.md) drafts an A2A v1.0.1 `latent` extension: text stays the message of record; a `tmap1` data part of a new kind `latent` carries vectors bound to the text by hash and byte spans; affine maps are published as `tmap1` maps of kind `latent-map`; a receiver with no map reads the text.
 
-Numbers come from [`latent.py`](latent.py) (CPU, four models of 0.12–0.5 B parameters, 870 s on 8 cores); its output is [`latent.txt`](latent.txt). Every claim marked (✓) is asserted there; all 16 checks hold. A google/gemini-4-neon referee pass (OpenRouter, this session) found a train/test leak (words of one chunk on both sides of a word-level split), a global fp16 noise model and an unequal fit between direct and pool maps; all three are fixed and every number here is from the corrected run, along with its protocol and wording corrections.
+Numbers come from [`latent.py`](latent.py) (CPU, four models of 0.12–0.5 B parameters, 860 s on 8 cores); its output is [`latent.txt`](latent.txt). Every claim marked (✓) is asserted there; all 16 checks hold. A google/gemini-4-neon referee pass (OpenRouter, this session) found a train/test leak (words of one chunk on both sides of a word-level split), a global fp16 noise model and an unequal fit between direct and pool maps; all three are fixed and every number here is from the corrected run, along with its protocol and wording corrections.
 
 ## 1. What a channel carries
 
-A token from a vocabulary V carries at most log2 |V| bits. A d-dimensional hidden state h with covariance Σ, sent as floats, is bounded by a Gaussian channel whose noise N is the quantisation error, diagonal and measured per dimension (fp16: the actual rounding error of the states; int8: a uniform grid over ±4σ_i):
+A token from a vocabulary V carries at most log2 |V| bits. A d-dimensional hidden state h with covariance Σ, sent as floats, is estimated as a Gaussian channel whose noise N is the quantisation error, diagonal and measured per dimension (fp16: the actual rounding error of the states; int8: a uniform grid over ±4σ_i):
 
 C = ½ log2 det(I + N^(−1/2) Σ N^(−1/2)) bits per vector.
 
@@ -25,9 +25,9 @@ C = ½ log2 det(I + N^(−1/2) Σ N^(−1/2)) bits per vector.
 | SmolLM2-135M | 576 | 15.58 | 13.6 | 6,632 | 3,535 | 5.26 |
 | Qwen2.5-0.5B | 896 | 17.21 | 25.0 | 10,409 | 5,584 | 5.11 |
 
-Last layer, the word-final token of 49,920 words of WikiText-103 test (✓ ≥ 100× a token at fp16; ✓ ≥ 2 bits of entropy lost per commit).
+Last layer, the word-final token of 49,920 words of WikiText-103 test (✓ estimate ≥ 100× a token at fp16; ✓ ≥ 2 bits of entropy lost per commit).
 
-- C is an upper bound on what the receiver could decode, not what it can use. The participation ratio (Σλ)²/Σλ² shows how few directions hold most of the variance: GPT-2's last layer is dominated by one "massive activation" dimension. R² below is therefore averaged over the receiver's dimensions with equal weight, so that one dimension cannot dominate it.
+- C is an estimate, not a bound: rounding error depends on the value rounded, so it is not the independent Gaussian noise the formula assumes. It says how much a receiver could at most decode under that model, not what it can use. The participation ratio (Σλ)²/Σλ² shows how few directions hold most of the variance: GPT-2's last layer is dominated by one "massive activation" dimension. R² below is therefore averaged over the receiver's dimensions with equal weight, so that one dimension cannot dominate it.
 - The measure that matters for agents is what a receiver does with the vector. §2 and §3 measure that directly: the next-token distribution inside one model, and R², retrieval and next-token agreement across models.
 
 ## 2. Internal latent: input-output vectors (Coconut)
@@ -53,36 +53,36 @@ For a protocol this means an agent may think in latent mode internally if it was
 
 SwaT keeps sender and receiver frozen and trains a transformer mapper from the sender's KV cache to the receiver's, aligning tokens across tokenizers by character span; the receiver then skips prefill. Its limitation is the one this issue's "pool" asks about: one mapper per ordered pair.
 
-E2 is the linear, cheapest version of that idea, so its numbers are a floor. For each word it takes the hidden state at the word's last token in each model (the character-span alignment of SwaT §3.2), fits a ridge map A → B on 70% of the 520 chunks (λ chosen on another 10%), and tests on the other 20% (105 chunks, 10,080 words). The split is by chunk, so no test word shares context with a training word.
+E2 is the linear, cheapest version of that idea, so its numbers are a floor. For each word it takes the hidden state at the word's last token in each model (the character-span alignment of SwaT §3.2), fits a ridge map A → B on 70% of the 520 chunks (λ chosen on another 10%), and tests on the other 20% (104 chunks, 9,984 words). The split is by chunk, so no test word shares context with a training word.
 
 | | mid layer | last layer |
 |---|---|---|
 | direct maps, mean R² (12 ordered pairs) | 0.539 (0.42–0.61) | 0.570 (0.51–0.67) |
-| retrieval among 1,000 (nearest neighbour) | 0.89–0.99 | 0.93–0.99 |
-| receiver next-token agreement, direct | — | 0.51–0.61 (mean 0.551) |
+| retrieval among 1,000 (nearest neighbour) | 0.91–0.99 | 0.94–0.99 |
+| receiver next-token agreement, direct | — | 0.51–0.61 (mean 0.550) |
 | receiver next-token agreement, constant mean vector | — | 0.04–0.16 |
 | receiver KL(own ‖ mapped), bits | — | 0.72–1.36 |
-| pool, 8 maps, k = 64 / 128 / 256 | 0.367 / 0.442 / 0.501 | 0.411 / 0.479 / 0.527 |
+| pool, 8 maps, k = 64 / 128 / 256 | 0.368 / 0.443 / 0.502 | 0.411 / 0.479 / 0.527 |
 | pool next-token agreement, k = 256 | — | 0.525 |
-| hub (A → Qwen → B), 6 pairs, vs direct | 0.447 vs 0.575 | 0.540 vs 0.576 |
-| join: SmolLM2 added to a 3-agent pool, vs pool trained with it | 0.502 vs 0.510 | 0.549 vs 0.552 |
+| hub (A → Qwen → B), 6 pairs, vs direct | 0.447 vs 0.576 | 0.541 vs 0.576 |
+| join: SmolLM2 added to a 3-agent pool, vs pool trained with it | 0.503 vs 0.511 | 0.549 vs 0.552 |
 
 (✓) every direct map has R² > 0; (✓) the pool keeps ≥ 80% of direct R²; (✓) joining keeps ≥ 90% of a jointly trained pool; (✓) every mapped state beats the constant baseline on next-token agreement.
 
-**The pool.** Each agent's states are whitened to 256 dimensions. Shared coordinates G are the top k left singular vectors of the concatenated whitened views (the MAXVAR form of generalised CCA), and each agent fits one ridge encoder into G and one decoder out of it, on the training chunks with a fixed λ = 10⁻³ (scaled like the direct maps'), not tuned on validation. A message from A to B goes encode_A then decode_B. R² still rises at k = 256, the whitening width, so a wider pool would probably close more of the gap.
+**The pool.** Each agent's states are whitened to 256 dimensions. Shared coordinates G are the top k left singular vectors of the concatenated whitened views (the MAXVAR form of generalised CCA), and each agent fits one ridge encoder into G and one decoder out of it, on the training chunks with a fixed λ = 10⁻³ (scaled like the direct maps'), not tuned on validation. The width k used in the hub, join, relay and next-token rows is the one with the best validation R². A message from A to B goes encode_A then decode_B. R² still rises at k = 256, the whitening width, so a wider pool would probably close more of the gap.
 
 **Relay.** Vectors sent around the ring GPT-2 → Pythia → SmolLM2 → Qwen → GPT-2 → …, R² against the true state of each receiver:
 
 | hop | 1 | 2 | 3 | 4 (back in GPT-2) | 5 | 6 | 7 | 8 (back in GPT-2) |
 |---|---|---|---|---|---|---|---|---|
 | one map from GPT-2, last | 0.566 | 0.631 | 0.543 | 1 | 0.566 | 0.631 | 0.543 | 1 |
-| direct relay, last | 0.566 | 0.589 | 0.472 | 0.525 | 0.418 | 0.467 | 0.376 | 0.388 |
+| direct relay, last | 0.566 | 0.590 | 0.472 | 0.526 | 0.418 | 0.467 | 0.376 | 0.389 |
 | pool relay, last | 0.513 | 0.589 | 0.485 | 0.566 | 0.443 | 0.510 | 0.414 | 0.446 |
-| one map from GPT-2, mid | 0.613 | 0.591 | 0.421 | 1 | 0.613 | 0.591 | 0.421 | 1 |
-| direct relay, mid | 0.613 | 0.556 | 0.425 | 0.433 | 0.401 | 0.403 | 0.343 | 0.302 |
-| pool relay, mid | 0.541 | 0.542 | 0.434 | 0.479 | 0.421 | 0.434 | 0.365 | 0.346 |
+| one map from GPT-2, mid | 0.613 | 0.592 | 0.421 | 1 | 0.613 | 0.592 | 0.421 | 1 |
+| direct relay, mid | 0.613 | 0.557 | 0.425 | 0.434 | 0.402 | 0.403 | 0.344 | 0.302 |
+| pool relay, mid | 0.542 | 0.543 | 0.435 | 0.479 | 0.421 | 0.435 | 0.366 | 0.346 |
 
-(✓) R² back in GPT-2's own space falls from 1 to 0.43–0.57 after one lap and keeps falling after two. (✓) The pool relay keeps more than the direct relay after 8 hops at both layers (0.446 vs 0.388 last, 0.346 vs 0.302 mid): each pool hop loses more than a direct map, but its errors compound more slowly. Neither stops the decay; not forwarding vectors does.
+(✓) R² back in GPT-2's own space falls from 1 to 0.43–0.57 after one lap and keeps falling after two. (✓) The pool relay keeps more than the direct relay after 8 hops at both layers (0.446 vs 0.389 last, 0.346 vs 0.302 mid): each pool hop loses more than a direct map, but its errors compound more slowly. Neither stops the decay; not forwarding vectors does.
 
 ## 4. Scaling with n agents
 

@@ -64,7 +64,7 @@ Both kinds use the §14 byte form unchanged (magic `tmap1`, ascending names, Ten
 
 - `text` binds the vectors to the words: a receiver refuses a `latent` map whose `text` is not the hash of the message's text part (`root_mismatch`). `span` says which words each vector was read at, so an auditor can line them up.
 - A ridge map `y = (x − μ_x)W + μ_y` is stored as `w = W`, `b = μ_y − μ_x·W`. Nothing non-affine is in scope for draft 0 (SwaT's mapper is a learned transformer and would need its own kind).
-- float16 keeps 11 bits of significand (10 stored) per value. `latent.txt` E0 bounds what that carries (thousands of bits per vector) against 15–17 bits per token.
+- float16 keeps 11 bits of significand (10 stored) per value. `latent.txt` E0 estimates what that carries (thousands of bits per vector) against 15–17 bits per token.
 
 ## 4. Reading a message
 
