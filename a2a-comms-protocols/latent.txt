@@ -1,0 +1,98 @@
+corpus: 520 chunks x 96 words of WikiText-103 test
+
+E0 capacity (last layer, word-final states)
+  gpt2    d= 768 |V|= 50257 log2|V|=15.62  PR=   1.5  C_fp16=   8941 b  C_int8=  4846 b  H(next)=6.23 b  p_top1=0.29
+  pythia  d= 768 |V|= 50304 log2|V|=15.62  PR= 110.5  C_fp16=   6794 b  C_int8=  4870 b  H(next)=6.21 b  p_top1=0.29
+  smol    d= 576 |V|= 49152 log2|V|=15.58  PR=  13.6  C_fp16=   6632 b  C_int8=  3535 b  H(next)=5.26 b  p_top1=0.34
+  qwen    d= 896 |V|=151936 log2|V|=17.21  PR=  25.0  C_fp16=  10409 b  C_int8=  5584 b  H(next)=5.11 b  p_top1=0.36
+  words N=49920: train 34944, val 4896, test 10080 (split by chunk)
+  (✓) a hidden vector carries >= 100x the bits of one token at fp16 (Gaussian bound)
+  (✓) a committed token discards >= 2 bits of branch entropy on average
+
+E1 internal: next step after feeding back one input vector (prefix 40 tokens, K=16 branches)
+  gpt2    n=240  topK mass=0.66   KL(BFS||mode) bits   [argmax  soft  raw-h  raw-h-rescaled]   top1 agree [argmax soft raw-h]
+    all    H=5.63  KL = 2.666 2.109  6.883  3.343   agree = 0.64 0.64 0.10
+    H<med  H=3.37  KL = 2.054 1.705  6.543  3.707   agree = 0.78 0.77 0.12
+    H>=med H=7.89  KL = 3.278 2.512  7.223  2.978   agree = 0.50 0.51 0.08
+  pythia  n=240  topK mass=0.67   KL(BFS||mode) bits   [argmax  soft  raw-h  raw-h-rescaled]   top1 agree [argmax soft raw-h]
+    all    H=5.54  KL = 2.360 1.597  7.731  4.437   agree = 0.68 0.65 0.00
+    H<med  H=3.39  KL = 1.675 1.200  8.170  5.151   agree = 0.75 0.78 0.01
+    H>=med H=7.70  KL = 3.045 1.994  7.293  3.724   agree = 0.61 0.53 0.00
+  smol    n=240  topK mass=0.77   KL(BFS||mode) bits   [argmax  soft  raw-h  raw-h-rescaled]   top1 agree [argmax soft raw-h]
+    all    H=4.39  KL = 2.605 1.769  7.616  5.639   agree = 0.69 0.68 0.13
+    H<med  H=2.35  KL = 1.708 1.211  8.354  5.765   agree = 0.82 0.82 0.09
+    H>=med H=6.43  KL = 3.501 2.327  6.878  5.513   agree = 0.56 0.55 0.17
+  qwen    n=240  topK mass=0.78   KL(BFS||mode) bits   [argmax  soft  raw-h  raw-h-rescaled]   top1 agree [argmax soft raw-h]
+    all    H=4.23  KL = 2.998 2.167  8.230  5.938   agree = 0.75 0.73 0.04
+    H<med  H=1.98  KL = 1.615 1.217  8.936  5.820   agree = 0.88 0.85 0.06
+    H>=med H=6.48  KL = 4.381 3.117  7.523  6.055   agree = 0.63 0.62 0.02
+  (✓) soft (expected) embedding is closer to the BFS mixture than the argmax token in every model
+  (✓) committing costs more when the model is uncertain (KL argmax, H>=median > H<median)
+  (✓) raw last hidden state fed back untrained is worse than the argmax token in every model (Coconut needs its curriculum)
+
+E2 external, mid layer: direct ridge maps A -> B (test split)
+    A -> B          R2    retr@1k
+    gpt2   -> pythia  0.613  0.969
+    gpt2   -> smol    0.591  0.983
+    gpt2   -> qwen    0.421  0.885
+    pythia -> gpt2    0.600  0.989
+    pythia -> smol    0.584  0.983
+    pythia -> qwen    0.488  0.967
+    smol   -> gpt2    0.529  0.973
+    smol   -> pythia  0.533  0.946
+    smol   -> qwen    0.504  0.968
+    qwen   -> gpt2    0.520  0.980
+    qwen   -> pythia  0.535  0.961
+    qwen   -> smol    0.543  0.983
+  pool: GCCA over whitened views (r=256), 2n = 8 maps vs n(n-1) = 12
+    k= 64  mean R2 via pool 0.367   (direct mean 0.539)
+    k=128  mean R2 via pool 0.442   (direct mean 0.539)
+    k=256  mean R2 via pool 0.501   (direct mean 0.539)
+    hub = qwen space: mean R2 A->qwen->B 0.447 vs direct 0.575 (same 6 pairs)
+    join: smol added to a 3-agent pool with 2 new maps: mean R2 0.502 (pool trained with smol: 0.510)
+    relay around gpt2 -> pythia -> smol -> qwen -> gpt2 ..., R2 at each hop
+      one map from gpt2: 0.613 0.591 0.421 1.000 0.613 0.591 0.421 1.000
+      direct relay     : 0.613 0.556 0.425 0.433 0.401 0.403 0.343 0.302
+      pool relay       : 0.541 0.542 0.434 0.479 0.421 0.434 0.365 0.346
+
+E2 external, last layer: direct ridge maps A -> B (test split)
+    A -> B          R2    retr@1k   next-tok agree   KL bits
+    gpt2   -> pythia  0.566  0.981   0.609           0.72
+    gpt2   -> smol    0.631  0.969   0.560           0.99
+    gpt2   -> qwen    0.543  0.955   0.541           1.24
+    pythia -> gpt2    0.586  0.992   0.566           0.79
+    pythia -> smol    0.605  0.963   0.542           1.09
+    pythia -> qwen    0.521  0.929   0.505           1.36
+    smol   -> gpt2    0.553  0.983   0.542           0.91
+    smol   -> pythia  0.514  0.958   0.539           0.96
+    smol   -> qwen    0.575  0.967   0.551           1.07
+    qwen   -> gpt2    0.558  0.977   0.533           0.93
+    qwen   -> pythia  0.515  0.960   0.541           0.95
+    qwen   -> smol    0.670  0.983   0.582           0.83
+    mean-state baseline agree: gpt2 0.142  pythia 0.158  smol 0.042  qwen 0.043
+  pool: GCCA over whitened views (r=256), 2n = 8 maps vs n(n-1) = 12
+    k= 64  mean R2 via pool 0.411   (direct mean 0.570)
+    k=128  mean R2 via pool 0.479   (direct mean 0.570)
+    k=256  mean R2 via pool 0.527   (direct mean 0.570)
+    hub = qwen space: mean R2 A->qwen->B 0.540 vs direct 0.576 (same 6 pairs)
+    next-token agree: pool k=256 0.525 vs direct 0.551
+    join: smol added to a 3-agent pool with 2 new maps: mean R2 0.549 (pool trained with smol: 0.552)
+    relay around gpt2 -> pythia -> smol -> qwen -> gpt2 ..., R2 at each hop
+      one map from gpt2: 0.566 0.631 0.543 1.000 0.566 0.631 0.543 1.000
+      direct relay     : 0.566 0.589 0.472 0.525 0.418 0.467 0.376 0.388
+      pool relay       : 0.513 0.589 0.485 0.566 0.443 0.510 0.414 0.446
+
+checks
+  (✓) [mid] every direct map explains > 0 of the receiver's variance (R2 > 0, all 12 pairs)
+  (✓) [mid] a pool (2n maps) keeps >= 80% of the direct maps' mean R2
+  (✓) [mid] joining a new agent to a frozen pool keeps >= 90% of the jointly trained pool's R2
+  (✓) [mid] relay decays: back in gpt2 space, R2 after 8 hops < after 4 hops < 1
+  (✓) [mid] pool relay keeps more than direct relay after 8 hops
+  (✓) [last] every direct map explains > 0 of the receiver's variance (R2 > 0, all 12 pairs)
+  (✓) [last] a pool (2n maps) keeps >= 80% of the direct maps' mean R2
+  (✓) [last] joining a new agent to a frozen pool keeps >= 90% of the jointly trained pool's R2
+  (✓) [last] relay decays: back in gpt2 space, R2 after 8 hops < after 4 hops < 1
+  (✓) [last] pool relay keeps more than direct relay after 8 hops
+  (✓) [last] mapped states beat the mean-state baseline on next-token agreement for every pair
+
+16/16 checks hold; 870 s
