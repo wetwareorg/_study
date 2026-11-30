@@ -103,7 +103,44 @@ What this changes in §4–5:
 
 ## 7. Flatten, then upgrade: squads on a high-dimensional expander
 
-WET-153 comment: *"[assume] P=NP mod P. FLATTEN metaheuristics (SCALING agents); THEN UPGRADE architecture"* to a high-dimensional expander (HDX). This section makes no complexity claim. It reads the assumption as **construct, don't search**: every rule below is an explicit construction or a fixed test, and none needs the §6 proposer loop.
+WET-153 comment, revised: *"[assume] P==NP. FLATTEN metaheuristics (SCALING agents); THEN UPGRADE architecture"*, followed by a definition of a high-dimensional expander (HDX). §7.0 states both as definitions; google/gemini-4-neon refereed it and its six corrections are folded in (witness length bound, PCP constants, one-sided expansion, lazy walk, Cheeger by volume, agreement needs more than small γ in dimension 2). §7.1–7.4 are unchanged results.
+
+### 7.0 Definitions (assumption)
+
+**Assumption A (P = NP).** If a task has a polynomial-time checker V(x, y) and answers of length |y| ≤ p(|x|) for a fixed polynomial p, then a polynomial-time algorithm finds a y with V(x, y) = 1 whenever one exists. This is the search form of P = NP. It follows from the decision form by self-reduction on prefixes: fix y one bit at a time.
+
+What the note uses A for:
+
+- **Flatten.** The §6 proposer loop is a heuristic search over configurations. Under A, any search with a fast checker has a direct polynomial-time solver. So the design keeps only two fixed parts: constructions (R1–R6) and checkers. Metaheuristics drop out.
+- **Upgrade.** If finding an answer costs about as much as checking it, the cost that grows with the fleet is checking. The topology should then be picked for *local testability*: a constant number of local checks bounds how far the fleet is from global consistency. Definition H gives the expansion; the testability also needs coboundary expansion (last rows of the table below), and §7.3 measures it directly.
+
+What A does not do:
+
+- **Status.** A is open (a Clay Millennium problem), and most complexity theorists expect it to be false. It is a design stance here, not a premise. Every number in §6–§7 is a measurement or an exact computation that holds without A.
+- **Not constructive.** A says a polynomial algorithm exists. It doesn't name the algorithm or bound its exponent, so the agents still run fixed rules, not a solver.
+- **Not correctness.** A makes no LLM agent correct. R4's exact anchor stays.
+- **Testability is unconditional.** Proofs are locally checkable with no assumption at all: the PCP theorem gives NP = PCP(O(log n), O(1)). The HDX layer uses that unconditional fact, not A.
+
+The previous reading of the comment (*"P=NP mod P"*, read as "construct, don't search") is the Flatten bullet above.
+
+**Definition H (HDX squad system).** Let X be a pure 2-dimensional simplicial complex. Its vertices are agents, its triangles are squads, and its edges are pairs of agents that share a squad. The *link* X_v of agent v is the graph on v's squad-mates, with edge {u, w} whenever {v, u, w} is a squad. X is a **bounded-degree one-sided γ-local spectral expander** if:
+
+1. **Bounded degree.** Each agent is in at most D squads, with D fixed as n → ∞.
+2. **Local expansion.** Every link X_v, and the 1-skeleton (edges weighted by their number of squads), is connected and has second-largest random-walk eigenvalue λ₂ ≤ γ. One-sided means only λ₂ is bounded, not |λ_min|.
+
+Consequences, with the conditions each needs:
+
+| claim in the comment | precise form | condition | here |
+|---|---|---|---|
+| "local-to-global" | trickling down (Garland, Oppenheim): vertex links with λ₂ ≤ γ and a connected 1-skeleton give skeleton λ₂ ≤ γ/(1−γ) | γ < ½ | ko:1000 has γ = 1/√2, so the bound is vacuous; skeleton λ₂ = 0.540 is measured directly (§7.2) |
+| "mixes in O(log N) hops" | 1-skeleton diameter and lazy-walk mixing time are O(log n / log(2/(1+λ₂))) | skeleton λ₂ < 1, fixed (the lazy walk avoids the bipartite case λ_min = −1) | holds for ko (0.540); fails for the torus (λ₂ → 1) |
+| "zero bottlenecks" | Cheeger: every agent set S with vol(S) ≤ vol(X)/2 has edge boundary ≥ ((1 − λ₂)/2)·vol(S) | skeleton λ₂ < 1 | a bottleneck still exists, but no cut is cheaper than this |
+| "each link is itself an expander, so squads are tight and no echo chambers" | every vertex link is connected with λ₂ ≤ γ | definition, item 2 | ko:1000 link λ₂ = 0.707; random squads fail (links disconnected) |
+| "auditing O(1) squads certifies global coherence" | if two random squads sharing an edge agree with probability 1 − ε, one global assignment agrees with all but O(ε) of the squads | **not** implied by small γ in dimension 2: a nontrivial cover (H¹(X; F₂) ≠ 0) passes every check with ε = 0 and has no global assignment. Needs coboundary or cosystolic expansion; the Dinur–Kaufman agreement theorem needs a d-dimensional HDX with d large | the torus seams of §7.2 are such a cover. H¹ of the coset complexes is not computed, so only §7.3's planted-coalition rejection is measured. Even when it holds, it certifies *consistency*, not correctness |
+| "Ramanujan simplicial complex" | Lubotzky–Samuels–Vishne complexes are one HDX family | — | not built; LPS Ramanujan *graphs* have no triangles (§7.2), so Kaufman–Oppenheim coset complexes are used |
+| "underpin optimal LTCs and quantum LDPC codes" | c³-LTCs (Dinur–Evra–Livne–Lubotzky–Mozes, arXiv 2111.04808) and good qLDPC/LTC codes (Panteleev–Kalachev, arXiv 2111.03654) | they use 2-dimensional *square* (left-right Cayley) complexes, not simplicial HDX | context only; not used by the swarm |
+
+"Without central orchestration" holds in one limited sense: an audit samples two squads that share an edge and compares them, with no aggregator. Some sampler still draws the random pairs.
 
 ### 7.1 Flattened rules (what §6 leaves once the loop is removed)
 
@@ -174,4 +211,4 @@ On the torus, a coalition of radius r has boundary ~r against area ~r², so dete
 
 ## Sources
 
-Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests).
+Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests) · Dinur–Evra–Livne–Lubotzky–Mozes, arXiv 2111.04808 (c³-LTCs) · Panteleev–Kalachev, arXiv 2111.03654 (good qLDPC and LTCs) · Arora–Safra / Arora–Lund–Motwani–Sudan–Szegedy, *J. ACM* 45 (1998) (PCP theorem).
