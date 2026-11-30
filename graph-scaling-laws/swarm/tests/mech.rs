@@ -170,3 +170,27 @@ fn pruning_keeps_neighbour_order() {
         assert_eq!(&kept, b);
     }
 }
+
+#[test]
+fn robust_curve_statistics_resist_outliers() {
+    use swarm::score::{robust, Stat};
+    let mut v: Vec<f64> = (1..=9).map(f64::from).chain([2666.0]).collect();
+    assert!(robust(&mut v.clone(), Stat::Mean) > 250.0);
+    assert_eq!(robust(&mut v.clone(), Stat::Median), 6.0);
+    assert!(robust(&mut v.clone(), Stat::Trimmed) < 10.0);
+    assert_eq!(robust(&mut v, Stat::P90), 9.0);
+}
+
+#[test]
+fn equal_budget_metrics_are_recorded_per_target() {
+    let c = cfg("complete:16", Task::Avg, "noisy:2", Some(Mech { name: "base".into(), ..Default::default() }));
+    let o = run(&c, &agents(&c), None, 4).unwrap();
+    for t in ["0.3", "0.1", "0.03"] {
+        assert!(o.result["tokens_to_error"].get(t).is_some(), "missing tokens_to_error[{t}]");
+        assert!(o.result["cost_to_error"].get(t).is_some(), "missing cost_to_error[{t}]");
+    }
+    // the local agent spends nothing, so a reached target costs 0 tokens
+    assert_eq!(o.result["tokens_to_error"]["0.3"], serde_json::json!(0.0));
+    let table = swarm::score::pareto_table(&[o], "0.1");
+    assert!(table.contains("| complete:16 | Avg | noisy:2 | base | 1 |"), "{table}");
+}

@@ -144,6 +144,9 @@ fn accept(task: Task, inp: &[i64], raw: &str) -> (i64, bool, bool) {
 }
 
 /// Agents of every tier: `Config::agent` first, then the escalation ladder.
+/// rms-disagreement targets (fraction of the start) for `tokens_to_error` / `cost_to_error`
+pub const ERROR_TARGETS: [f64; 3] = [0.3, 0.1, 0.03];
+
 pub fn tiers(cfg: &Config) -> Vec<String> {
     std::iter::once(cfg.agent.clone()).chain(cfg.mech.iter().flat_map(|m| m.ladder.clone())).collect()
 }
@@ -188,7 +191,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
 
     let mut x = x0.clone();
     let (mut tokens, mut cost, mut calls, mut fails, mut clamps) = (0u64, 0f64, 0u64, 0u64, 0u64);
-    let mut series: Vec<(f64, f64)> = vec![(msd0, 0.0)]; // (msd, cumulative tokens) after round r
+    let mut series: Vec<(f64, f64, f64)> = vec![(msd0, 0.0, 0.0)]; // (msd, cumulative tokens, cumulative $) after round r
     let mut errs: Vec<Vec<(u64, f64)>> = vec![vec![]; n]; // per node: (round, got - exact)
     // agents that start in agreement are already done (Max: everyone holds the max) and make no calls
     let done0 = x0.iter().all(|&v| v == x0[0]);
@@ -237,7 +240,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
         x = nx;
         let (pm, msd) = pi_stats(&op.pi, &x);
         let correct = x.iter().filter(|&&v| v == max0).count() as f64 / n as f64;
-        series.push((msd, tokens as f64));
+        series.push((msd, tokens as f64, cost));
         tr.push("round", json!({
             "r": r, "msd": msd, "rms_rel": (msd / msd0).sqrt(), "pi_mean": pm, "err_true": pm - true_mean,
             "frac_max": correct, "tokens": tokens, "cost": cost,
@@ -264,6 +267,22 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
         "fail_rate": fails as f64 / calls.max(1) as f64, "clamp_rate": clamps as f64 / calls.max(1) as f64,
         "final_err_true": pi_stats(&op.pi, &x).0 - true_mean,
     });
+    // equal-budget scoring (issue #10): tokens and $ spent until the rms disagreement first falls
+    // to each target fraction of its start (avg), or until every agent holds the max (max)
+    let reach_at = |r: Option<usize>| r.map(|r| (series[r].1, series[r].2));
+    let mut tte = serde_json::Map::new();
+    let mut cte = serde_json::Map::new();
+    let targets: Vec<(String, Option<usize>)> = match cfg.task {
+        Task::Avg => ERROR_TARGETS.iter().map(|&f| (format!("{f}"), first_below(f))).collect(),
+        Task::Max => vec![("all".into(), r_all.map(|r| r as usize))],
+    };
+    for (key, r) in targets {
+        let (t, c) = reach_at(r).unzip();
+        tte.insert(key.clone(), json!(t));
+        cte.insert(key, json!(c));
+    }
+    result["tokens_to_error"] = Value::Object(tte);
+    result["cost_to_error"] = Value::Object(cte);
     // consensus drift: W preserves the pi-weighted mean, so every bit of drift is injected agent error;
     // independent errors predict E[drift^2] = sum_t sum_i pi_i^2 e_it^2
     let pm0 = pi_stats(&op.pi, &x0).0;

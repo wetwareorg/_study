@@ -1,0 +1,181 @@
+[
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 1,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 1,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 2,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 2,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 3,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 3,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 4,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 4,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 5,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 5,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 2,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ },
+ {
+  "graph": "complete:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 8,
+  "seed": 3,
+  "why": "#10 equal-budget ladder",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 4.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-4-neon"
+   ]
+  }
+ }
+]
