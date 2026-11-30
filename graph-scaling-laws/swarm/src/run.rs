@@ -128,9 +128,11 @@ pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usiz
     let (mut tokens, mut cost, mut calls, mut fails, mut clamps) = (0u64, 0f64, 0u64, 0u64, 0u64);
     let mut series: Vec<(f64, f64)> = vec![(msd0, 0.0)]; // (msd, cumulative tokens) after round r
     let mut errs: Vec<Vec<(u64, f64)>> = vec![vec![]; n]; // per node: (round, got - exact)
-    let mut r_all: Option<u64> = None;
-    let mut stopped = cfg.rounds;
-    for r in 1..=cfg.rounds {
+    // agents that start in agreement are already done (Max: everyone holds the max) and make no calls
+    let done0 = x0.iter().all(|&v| v == x0[0]);
+    let mut r_all: Option<u64> = (done0 && cfg.task == Task::Max).then_some(0);
+    let mut stopped = if done0 { 0 } else { cfg.rounds };
+    for r in 1..=stopped {
         let replies = call_all(agent, cfg.task, r, &g, &x, threads);
         let mut nx = x.clone();
         for (i, rep) in replies.iter().enumerate() {
