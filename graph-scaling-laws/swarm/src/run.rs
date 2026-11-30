@@ -383,8 +383,9 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
         result["calls_by_tier"] = json!(by_tier);
         result["k_sum"] = json!(k_sum);
         result["m_used"] = json!(g.adj.iter().map(Vec::len).sum::<usize>() / 2);
-        // effective parallelism: mean calls per executed round = N^lambda (sync without skips: lambda = 1)
-        let per_round = calls as f64 / stopped.max(1) as f64;
+        // effective parallelism: mean nodes called per executed round = N^lambda (sync without skips: lambda = 1);
+        // first-tier calls only, so escalations within a node do not count as extra parallel work
+        let per_round = by_tier.first().map_or(calls as f64, |&c| c as f64) / stopped.max(1) as f64;
         result["lambda"] = json!(if per_round > 0.0 && n > 1 { per_round.ln() / (n as f64).ln() } else { 0.0 });
         if occ {
             result["stale"] = json!(stale);
