@@ -114,7 +114,8 @@ impl Agent {
 fn llm(http: &ureq::Agent, key: &str, model: &str, content: &str) -> Reply {
     let body = json!({
         "model": model,
-        "max_tokens": 8,
+        // reasoning is mandatory on gemini-4-neon and spends the budget before the answer
+        "max_tokens": if model.starts_with("google/gemini") { 2000 } else { 8 },
         "temperature": 0,
         "usage": {"include": true},
         "messages": [{"role": "user", "content": content}],

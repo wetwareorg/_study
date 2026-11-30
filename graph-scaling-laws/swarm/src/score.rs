@@ -1,5 +1,6 @@
 //! Objective tests over the ledger of runs. Each test compares a prediction the measure agent
 //! wrote before the run with what the swarm did, and passes or fails on a fixed threshold.
+use crate::agent::Task;
 use crate::run::Outcome;
 use crate::trace::read;
 use std::path::Path;
@@ -57,6 +58,9 @@ pub struct Test {
 }
 
 pub fn tests(runs: &[Outcome]) -> Vec<Test> {
+    // the objective tests are about the plain round loop; mechanics are scored by `mech_table`
+    let runs: Vec<Outcome> = runs.iter().filter(|o| o.config.mech.is_none()).cloned().collect();
+    let runs = &runs[..];
     let mut out = vec![];
     let avg: Vec<&Outcome> = runs.iter().filter(|o| o.prediction.get("rounds_1pct").is_some()).collect();
     let max: Vec<&Outcome> = runs.iter().filter(|o| o.prediction.get("rounds_all").is_some()).collect();
@@ -187,6 +191,36 @@ pub fn runs_table(runs: &[Outcome]) -> String {
         s += &format!("| {k} | {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {:.4} |\n",
             o.config.graph, o.config.task, o.config.agent.trim_start_matches("llm:"), r["rounds_run"], num(&pred), num(reach),
             num(&r["msd_ss"]), num(&r["msd_pred"]), num(&r["drift"]), num(&r["drift_pred"]), r["tokens"], r["cost"].as_f64().unwrap_or(0.0));
+    }
+    s
+}
+
+/// Calibrated mean |error| by inputs k per agent, from round-1 calls of averaging runs without
+/// mechanics (round-1 inputs are iid, so error depends only on k). Feeds `Mech::curve`.
+pub fn curve(runs: &[Outcome]) -> BTreeMap<String, Vec<(usize, f64)>> {
+    let mut acc: BTreeMap<String, BTreeMap<usize, (f64, f64)>> = BTreeMap::new();
+    for o in runs.iter().filter(|o| o.config.task == Task::Avg && o.config.mech.is_none()) {
+        let Ok(ev) = read(Path::new(&o.trace)) else { continue };
+        for b in ev.iter().filter(|e| e.kind == "call" && e.body["r"] == 1).map(|e| &e.body) {
+            let s = acc.entry(o.config.agent.clone()).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default();
+            *s = (s.0 + (f(&b["got"]).unwrap() - f(&b["exact"]).unwrap()).abs(), s.1 + 1.0);
+        }
+    }
+    acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, s)| (k, s.0 / s.1)).collect())).collect()
+}
+
+/// Mechanics vs. their baseline (same graph, task, first agent, seed, no mechanics).
+pub fn mech_table(runs: &[Outcome]) -> String {
+    let mut s = String::from("| graph | task | agent | mech | m | calls | skips | by tier | tokens | $ | reach | drift | tokens vs base | $ vs base |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    let reach = |o: &Outcome| { let r = &o.result; if r.get("r10").is_some() { r["r10"].clone() } else { r["r_all"].clone() } };
+    for o in runs.iter().filter(|o| o.config.mech.is_some()) {
+        let c = &o.config;
+        let base = runs.iter().find(|b| b.config.mech.is_none() && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed);
+        let rel = |key: &str| base.and_then(|b| Some(f(&o.result[key])? / f(&b.result[key])?)).map_or("-".into(), |x| format!("{x:.2}"));
+        let m = c.mech.as_ref().unwrap();
+        s += &format!("| {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {:.4} | {} | {} | {} | {} |\n",
+            c.graph, c.task, c.agent.trim_start_matches("llm:"), m.name, o.result["m_used"], o.result["calls"], o.result["skips"], o.result["calls_by_tier"],
+            o.result["tokens"], f(&o.result["cost"]).unwrap_or(0.0), reach(o), f(&o.result["drift"]).map_or("-".into(), |x| format!("{x:.2}")), rel("tokens"), rel("cost"));
     }
     s
 }

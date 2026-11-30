@@ -168,3 +168,20 @@ pub fn measure(g: &Graph) -> Metrics {
         w_gain,
     }
 }
+
+/// (S_vn, lazy-walk gap) of an adjacency list: the two quantities the pruning conditions read.
+pub fn svn_gap(adj: &crate::graph::Adj) -> (f64, f64) {
+    let n = adj.len();
+    let mut a = DMatrix::<f64>::zeros(n, n);
+    for (u, vs) in adj.iter().enumerate() {
+        for &v in vs {
+            a[(u, v)] += 1.0;
+        }
+    }
+    let deg: Vec<f64> = adj.iter().map(|v| v.len() as f64).collect();
+    let mu = sorted_eigs(DMatrix::from_fn(n, n, |i, j| if i == j { deg[i] } else { 0.0 } - a[(i, j)]));
+    let tr: f64 = mu.iter().map(|x| x.max(0.0)).sum();
+    let s: Vec<f64> = deg.iter().map(|d| 1.0 / d.sqrt()).collect();
+    let nu = sorted_eigs(DMatrix::from_fn(n, n, |i, j| a[(i, j)] * s[i] * s[j]));
+    (shannon(mu.iter().map(|x| x.max(0.0) / tr)), (1.0 - nu[n - 2]) / 2.0)
+}
