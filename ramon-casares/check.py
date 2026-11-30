@@ -1,7 +1,7 @@
 """Check ramon-casares/*.md: DOI table, cross-links, pins; optionally quotations and DOIs.
 
 python3 ramon-casares/check.py                  offline checks
-python3 ramon-casares/check.py --sources DIR    also check quotations against DIR/<ID>.txt (text of the Figshare PDF and the paper page)
+python3 ramon-casares/check.py --sources DIR    also check quotations against DIR/<ID>.txt (Casares: Figshare PDF text plus the paper page; arXiv IDs: the paper text)
 python3 ramon-casares/check.py --online         also resolve every DOI with the doi.org handle API
 """
 import json
@@ -40,7 +40,7 @@ PINS = {
     "ramoncasares/UTM": "2c68e946a561c1b6657d865dc021e7a3deb0d4b4",
 }
 
-# Every quotation in the notes, with the paper whose text must contain it.
+# Every quotation in the notes, with the source whose text must contain it: a paper ID or an arXiv ID.
 QUOTES = [
     ("PT", "a resolution is a transition from uncertainty to certainty"),
     ("PT", "is an exhaustive search"),
@@ -67,6 +67,13 @@ QUOTES = [
     ("GT", "every Turing complete language is Gödel incomplete"),
     ("MR", "Merge by itself does not iterate"),
     ("CH", "in every complete language, there is an inexpressible program"),
+    ("PT", "program halting is a condition that cannot be expressed as a predicate"),
+    ("PT", "in some environments"),
+    ("PT", "when the current one fails"),
+    ("TC", "why we are so many"),
+    ("2505.22954", "is impossible in practice"),
+    ("2610.10611", "A self-improving agent can find accepted solutions more often without expanding the tasks its verification interface can accept"),
+    ("2610.23977", "the evolutionary advantage largely vanishes"),
 ]
 
 LINKS = {
