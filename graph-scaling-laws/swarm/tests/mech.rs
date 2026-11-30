@@ -194,3 +194,31 @@ fn equal_budget_metrics_are_recorded_per_target() {
     let table = swarm::score::pareto_table(&[o], "0.1");
     assert!(table.contains("| complete:16 | Avg | noisy:2 | base | 1 |"), "{table}");
 }
+
+#[test]
+fn event_gate_calls_only_when_an_input_moved() {
+    use swarm::mech::moved;
+    assert!(moved(Task::Avg, &[5, 3], None, 2.0));
+    assert!(!moved(Task::Avg, &[5, 4], Some(&vec![5, 3]), 2.0));
+    assert!(moved(Task::Avg, &[5, 6], Some(&vec![5, 3]), 2.0));
+    assert!(!moved(Task::Max, &[5, 2], Some(&vec![5, 3]), 0.0));
+    assert!(moved(Task::Max, &[5, 4], Some(&vec![5, 3]), 0.0));
+}
+
+#[test]
+fn event_gated_occ_runs_replay_and_save_calls() {
+    let dir = std::env::temp_dir().join(format!("occ-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (g, agent) in [("rand:64:6:1", "exact"), ("lps:13:5", "noisy:2")] {
+        let base = cfg(g, Task::Avg, agent, Some(Mech { name: "base".into(), ..Default::default() }));
+        let ev = cfg(g, Task::Avg, agent, Some(Mech { name: "event-occ".into(), event: Some(2.0), occ: true, ..Default::default() }));
+        let ob = run(&base, &agents(&base), None, 4).unwrap();
+        let p = dir.join(format!("{}.jsonl", g.replace(':', "_")));
+        let oe = run(&ev, &agents(&ev), Some(&p), 4).unwrap();
+        verify(&p).expect("event-gated OCC run replays deterministically");
+        assert!(oe.result["stale"].is_number());
+        assert!(oe.result["calls"].as_f64().unwrap() <= ob.result["calls"].as_f64().unwrap(), "{g}: gated run made more calls");
+        assert!(oe.result["lambda"].as_f64().unwrap() <= 1.0 + 1e-9);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

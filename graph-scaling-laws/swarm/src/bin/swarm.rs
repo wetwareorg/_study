@@ -239,6 +239,9 @@ fn main() {
             if mech {
                 println!("{}", score::mech_table(&rs));
                 println!("{}", score::pareto_table(&rs, &target));
+                if rs.iter().any(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
+                    println!("{}", score::async_table(&rs));
+                }
             } else {
                 println!("{}", score::table(&rs));
             }
