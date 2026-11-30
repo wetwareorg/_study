@@ -489,7 +489,8 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
         if cursor == ne {
             break;
         }
-        if (free / 64 + 1) as u64 * 8 * ne as u64 > H1_MEM_BUDGET {
+        // rows are kept for one direction of each edge only
+        if (free / 64 + 1) as u64 * 8 * (ne as u64 / 2) > H1_MEM_BUDGET {
             return None;
         }
         let mut x = vec![0u64; free / 64 + 1];
