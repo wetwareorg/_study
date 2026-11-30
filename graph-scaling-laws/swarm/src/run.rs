@@ -256,6 +256,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
                 // dropped: keep the value and force a fresh read next round
                 stale += 1;
                 last[i] = None;
+                errs[i].push((r, nx[i] as f64 - ex));
                 continue;
             }
             if mech.is_some_and(|m| m.boundary || m.event.is_some()) && !tu.calls.is_empty() {
