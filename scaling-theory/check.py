@@ -5,6 +5,7 @@
 3. The derived numbers (Conway's 99-graph, the d-optimum) are recomputed and must appear in the note.
 """
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +39,7 @@ FIGURES = [
     ("$ 0.31–0.53×", GSL, "$ 0.31–0.53×"),
     ("rand:64:6 0.90× (163 unchanged-input skips)", GSL, "rand:64:6 $ 0.90× (163 unchanged-input skips)"),
     ("1.6% of agents vs 48%", GSL, "48% of agents at the max"),
+    ("1.6% of agents vs 48%", GSL, "ended at 1.6%"),
     ("ko:1000: 0.964 → 0.514", GSL, "| ko:1000 | 0.964 | 0.909 | 0.865 | 0.828 | 0.713 | 0.514 |"),
     ("Membership degree is 64 (128 squads per agent) at q = 2", GSL, "membership degree is 64 (128 squads per agent) at q = 2"),
     ("at most 15.6–17.2 bits", A2A, "15.6–17.2 bits per token"),
@@ -114,6 +116,11 @@ CITED = [
 ]
 
 
+def has(text, needle):
+    """needle occurs in text as a whole figure: 1024 does not match inside 10240 or 1,024."""
+    return re.search(r"(?<![\w.,])" + re.escape(needle) + r"(?![\w]|[.,]\d)", text) is not None
+
+
 def srg_eigenvalues(k, lam, mu):
     disc = math.isqrt((lam - mu) ** 2 + 4 * (k - mu))
     assert disc * disc == (lam - mu) ** 2 + 4 * (k - mu)
@@ -130,11 +137,11 @@ def main():
         return texts.setdefault(rel, (ROOT / rel).read_text(encoding="utf-8"))
 
     for rel, needle in CITED:
-        ok = needle in text(rel)
+        ok = has(text(rel), needle)
         failures += not ok
         print(f"{'ok ' if ok else 'MISSING'} {rel}: {needle[:70]}")
     for in_note, rel, needle in FIGURES:
-        ok = in_note in text(NOTE) and needle in text(rel)
+        ok = has(text(NOTE), in_note) and has(text(rel), needle)
         failures += not ok
         print(f"{'ok ' if ok else 'MISSING'} note + {rel}: {in_note[:60]}")
 
@@ -159,7 +166,7 @@ def main():
     checks.append(("degree 3 -> 7 cuts messages 2.4x", round(f[3] / f[7], 1) == 2.4))
     for fig in ["14, 3 and −4", "2√13 ≈ 7.21", "693 edges, 231 triangles", "14 squad-mates in 7 squads",
                 f"d = 8 is {f[8] / f[7] - 1:.1%} above and d = 6 {f[6] / f[7] - 1:.1%} above"]:
-        checks.append((f"note states the derived figure: {fig}", fig in text(NOTE)))
+        checks.append((f"note states the derived figure: {fig}", has(text(NOTE), fig)))
     for name, ok in checks:
         failures += not ok
         print(f"{'ok ' if ok else 'FAIL'} {name}")
