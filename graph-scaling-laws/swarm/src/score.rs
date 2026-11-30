@@ -1,6 +1,6 @@
 //! Objective tests over the ledger of runs. Each test compares a prediction the measure agent
 //! wrote before the run with what the swarm did, and passes or fails on a fixed threshold.
-use crate::agent::Task;
+use crate::agent::{parse_int, Task};
 use crate::run::Outcome;
 use crate::trace::read;
 use std::path::Path;
@@ -203,7 +203,9 @@ pub fn curve(runs: &[Outcome]) -> BTreeMap<String, Vec<(usize, f64)>> {
         let Ok(ev) = read(Path::new(&o.trace)) else { continue };
         for b in ev.iter().filter(|e| e.kind == "call" && e.body["r"] == 1).map(|e| &e.body) {
             let s = acc.entry(o.config.agent.clone()).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default();
-            *s = (s.0 + (f(&b["got"]).unwrap() - f(&b["exact"]).unwrap()).abs(), s.1 + 1.0);
+            // the unclamped reply: what the local check (M2) sees
+            let Some(v) = b["raw"].as_str().and_then(parse_int) else { continue };
+            *s = (s.0 + (v as f64 - f(&b["exact"]).unwrap()).abs(), s.1 + 1.0);
         }
     }
     acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, s)| (k, s.0 / s.1)).collect())).collect()
