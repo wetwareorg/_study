@@ -1,3 +1,3 @@
 # research
 
-welcome to the research repository of wetware 🦋
+Welcome to the research repository of wetware 🦋
