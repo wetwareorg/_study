@@ -108,7 +108,7 @@ pub fn check(task: Task, inp: &[i64], raw: &str, tau: f64) -> (Option<i64>, f64,
         Task::Avg => err <= tau,
         Task::Max | Task::Mode => err == 0.0,
     };
-    (Some(v), if task == Task::Mode { err.signum() } else { err }, pass)
+    (Some(v), if task == Task::Mode { (err > 0.0) as u8 as f64 } else { err }, pass)
 }
 
 /// EVENT gate: true when the call can change something, i.e. an input moved since `last`

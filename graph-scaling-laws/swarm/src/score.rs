@@ -250,7 +250,7 @@ pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTre
             acc.entry(agent).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default()
                 .push({
                     let e = (v as f64 - f(&b["exact"]).unwrap()).abs();
-                    if task == Task::Mode { e.signum() } else { e }
+                    if task == Task::Mode { (e > 0.0) as u8 as f64 } else { e }
                 });
         }
     }
