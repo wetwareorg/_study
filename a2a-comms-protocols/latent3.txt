@@ -13,7 +13,7 @@ E6 next-token accuracy at the same text budget (test positions)
     pythia -> smol    0.9   0.218      0.269        0.269        0.257  (0.03)     0.354
     qwen   -> smol    1.0   0.218      0.287        0.287        0.271  (0.04)     0.354
     gpt2   -> qwen    0.9   0.223      0.282        0.286        0.271  (0.04)     0.381
-    pythia -> qwen    0.9   0.223      0.278        0.272        0.258  (0.04)     0.381
+    pythia -> qwen    0.9   0.223      0.277        0.272        0.258  (0.04)     0.381
     smol   -> qwen    0.9   0.223      0.295        0.300        0.286  (0.04)     0.381
     mean            text only 0.207  vector only 0.265  text+latent 0.265  +gate 0.253  oracle 0.336
     text+latent - text only: mean +0.059, min +0.047, max +0.077; share of the oracle gap closed 0.45
@@ -24,4 +24,4 @@ checks
   (✓) E6 text+latent beats text only for every ordered pair
   (✗) E6 the gate costs at most 1 point of text+latent accuracy
 
-2/3 checks hold; 1541 s
+2/3 checks hold; 1435 s
