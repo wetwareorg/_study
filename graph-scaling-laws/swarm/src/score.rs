@@ -60,7 +60,9 @@ pub fn tests(runs: &[Outcome]) -> Vec<Test> {
     let mut out = vec![];
     let avg: Vec<&Outcome> = runs.iter().filter(|o| o.prediction.get("rounds_1pct").is_some()).collect();
     let max: Vec<&Outcome> = runs.iter().filter(|o| o.prediction.get("rounds_all").is_some()).collect();
-    let censor = |o: &Outcome, v: &Value| f(v).unwrap_or(o.config.rounds as f64 + 1.0);
+    // unfinished runs rank after every finisher: censor at the largest round limit in the ledger
+    let cap = runs.iter().map(|o| o.config.rounds).max().unwrap_or(0) as f64 + 1.0;
+    let censor = |_: &Outcome, v: &Value| f(v).unwrap_or(cap);
 
     // T1 reach (max): exact agents finish in exactly ecc(argmax) rounds
     let ex: Vec<_> = max.iter().filter(|o| !is_llm(o)).collect();
@@ -88,9 +90,13 @@ pub fn tests(runs: &[Outcome]) -> Vec<Test> {
     let (p, y): (Vec<f64>, Vec<f64>) = ll.iter().map(|o| (f(&o.prediction["rounds_10pct"]).unwrap_or(1e9), censor(o, &o.result["r10"]))).unzip();
     let rho = spearman(&p, &y);
     out.push(Test { id: "T2b", claim: "LLM averaging: rounds to 10% rank with the spectral prediction (rho >= 0.7)", stat: format!("rho = {rho:.2}"), n: ll.len(), pass: (ll.len() >= 4).then_some(rho >= 0.7) });
-    let (s, y2): (Vec<f64>, Vec<f64>) = ll.iter().map(|o| (o.metrics.s_vn - (o.metrics.n as f64).log2(), censor(o, &o.result["r10"]))).unzip();
+    // S_vn is recomputed from the graph so ledgers written before the trace(L) fix score correctly
+    let svn = |o: &Outcome| crate::graph::parse(&o.config.graph).map(|g| crate::measure::measure(&g).s_vn).unwrap_or(o.metrics.s_vn);
+    let (s, y2): (Vec<f64>, Vec<f64>) = ll.iter().map(|o| (svn(o) - (o.metrics.n as f64).log2(), censor(o, &o.result["r10"]))).unzip();
     let rho_s = spearman(&s, &y2);
-    out.push(Test { id: "T2c", claim: "control: S_vn - log2 n predicts rounds worse than the gap (|rho_S| < rho_gap)", stat: format!("rho_S = {rho_s:.2} vs {rho:.2}"), n: ll.len(), pass: (ll.len() >= 4).then_some(rho_s.abs() < rho) });
+    let (gp, y3): (Vec<f64>, Vec<f64>) = ll.iter().map(|o| (o.metrics.gap, censor(o, &o.result["r10"]))).unzip();
+    let rho_g = spearman(&gp, &y3);
+    out.push(Test { id: "T2c", claim: "control: S_vn - log2 n predicts rounds worse than the spectral prediction (|rho_S| < rho_pred); raw gap shown for reference", stat: format!("rho_S = {rho_s:.2} vs rho_pred = {rho:.2} (raw gap rho = {rho_g:.2})"), n: ll.len(), pass: (ll.len() >= 4).then_some(rho_s.abs() < rho) });
 
     // T3 noise: steady-state disagreement = sum_i c_i sigma_i^2 (Xiao-Boyd-Kim, pi-weighted)
     for (id, claim, pick, tol) in [

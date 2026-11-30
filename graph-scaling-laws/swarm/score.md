@@ -5,8 +5,8 @@
 | T1c | pass | 18 | completed LLM max runs: rounds rank with ecc(argmax) (rho >= 0.7) | rho = 0.96 |
 | T2a | FAIL | 31 | exact (integer-rounded) averaging: rounds to 10% within 1 round of the real-valued operator on the same x0 | 27/31 within 1 |
 | T2a' | FAIL | 31 | exact averaging: rounds to 10% within max(1, 25%) of the eigenmode expectation over random x0 | 26/31 within |
-| T2b | pass | 315 | LLM averaging: rounds to 10% rank with the spectral prediction (rho >= 0.7) | rho = 0.71 |
-| T2c | FAIL | 315 | control: S_vn - log2 n predicts rounds worse than the gap (|rho_S| < rho_gap) | rho_S = -0.75 vs 0.71 |
+| T2b | FAIL | 315 | LLM averaging: rounds to 10% rank with the spectral prediction (rho >= 0.7) | rho = 0.59 |
+| T2c | FAIL | 315 | control: S_vn - log2 n predicts rounds worse than the spectral prediction (|rho_S| < rho_pred); raw gap shown for reference | rho_S = -0.68 vs rho_pred = 0.59 (raw gap rho = -0.21) |
 | T3a | pass | 25 | noisy:sigma agents: steady MSD within 1.5x of prediction | 25/25 within, median obs/pred = 0.95 |
 | T3b | FAIL | 154 | LLM agents: steady MSD within 3x of prediction | 103/154 within, median obs/pred = 2.56 |
 | T3c | pass | 220 | LLM agents: steady MSD ranks with prediction (rho >= 0.7) | rho = 0.97 |

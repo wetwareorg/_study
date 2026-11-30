@@ -158,7 +158,8 @@ pub fn measure(g: &Graph) -> Metrics {
         diam: diameter(&g.adj),
         kirch,
         h_deg: shannon(deg.iter().map(|d| d / two_m)),
-        s_vn: shannon(mu.iter().map(|x| x.max(0.0) / two_m)),
+        // tr L = 2m only without self-loops
+        s_vn: { let tr: f64 = mu.iter().map(|x| x.max(0.0)).sum(); shannon(mu.iter().map(|x| x.max(0.0) / tr)) },
         h_rw: deg.iter().map(|d| d / two_m * d.log2()).sum(),
         h_top,
         w_slem,

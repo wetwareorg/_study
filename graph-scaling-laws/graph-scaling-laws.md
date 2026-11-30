@@ -85,8 +85,8 @@ Diameter is optional (only for flooding protocols; on expanders it is implied by
 |---|---|---|
 | Reach (max) = eccentricity | **holds** for exact agents and for LLM runs that finish | T1a 32/32 exact; T1c ρ = 0.96 over completed LLM runs |
 | LLM flooding finishes | **fails** | T1b: 18/93 runs reach every agent; mean final share holding the max 0.58 |
-| Gap predicts averaging rounds | **holds as a ranking** | T2b ρ = 0.71 over 315 LLM runs; exact agents match the real-valued operator on the same x₀ in 27/31 runs |
-| Entropy is not a predictor | **fails** | T2c: S_vn − log₂ n ranks rounds about as well as the gap (ρ = −0.75 vs 0.71). On these families both are functions of the same spectrum |
+| Spectral prediction ranks averaging rounds | **weak (fails ρ ≥ 0.7)** | T2b ρ = 0.59 over 315 LLM runs (unfinished runs censored at the largest round limit); the raw gap alone gives ρ = −0.21. Exact agents match the real-valued operator on the same x₀ in 27/31 runs |
+| Entropy is not a predictor | **fails** | T2c: S_vn − log₂ n (normalised by tr L, so graphs with self-loops are correct) ranks rounds better than the spectral prediction (ρ = −0.68 vs 0.59). On these families both are functions of the same spectrum |
 | Noise ∝ Xiao–Boyd–Kim | **holds** for Gaussian agents; **ranking only** for LLMs | T3a 25/25 within 1.5×; T3c ρ = 0.97, but T3b absolute level ×2.6 too low (103/154 within 3×). tr(L⁺)/n alone gives ρ = 0.46 (T3d) |
 | Load: error grows with k | **model-dependent** | T4 ρ: ministral 0.89, gemma-4b 0.51, llama 0.25, gemma-12b 0.16 (its error *falls* from k = 2 to k ≈ 15) |
 | Token optimum at d ≈ 7 | **holds for 3 of 4 models** | T5 best d: gemma-4b and gemma-12b 10 (n = 64, 256, 512), llama 6–8; ministral 16–20 |
@@ -94,7 +94,7 @@ Diameter is optional (only for flooding protocols; on expanders it is implied by
 
 What this changes in §4–5:
 
-- **Reach and noise are confirmed as ranking objectives**, not as absolute laws, for LLM agents. Use the gap and the noise operator to *order* topologies, then measure the level per model.
+- **Noise is confirmed as a ranking objective** (T3c ρ = 0.97), not as an absolute law, for LLM agents. Reach is only a weak ranking (T2b ρ = 0.59). Use the noise operator, and the spectral prediction as a tie-breaker, to *order* topologies, then measure the level per model.
 - **LLM errors are biased and state-dependent**, not zero-mean. The consensus drifts ≈ 6× more than independent noise predicts, and hub weight does not explain it. A fleet needs an exact anchor (a tool call, a checker or a re-sum) rather than more averaging rounds.
 - **Max degree is a per-model objective.** For weak models, more inputs per call hurt; for gemma-12b they help up to k ≈ 15. Measure the k-error curve once per model, then choose d.
 - **Degree 6–10 random regular graphs are the token-optimal default** across n = 64–512 for three of four models.
@@ -148,7 +148,7 @@ Consequences, with the conditions each needs:
 |---|---|---|
 | R1 | Pairwise routing: a random d-regular graph, d = 6–10 (LPS when n fits a prime pair) | T5, §2 |
 | R2 | Measure the k-error curve once per model, then set d below that model's knee | T4 |
-| R3 | Rank candidate topologies by gap and noise; never trust their absolute level for LLMs | T2b, T3c |
+| R3 | Rank candidate topologies by noise (strong) and the spectral prediction (weak); never trust their absolute level for LLMs | T3c, T2b |
 | R4 | Every answer travels with provenance and is checked exactly (tool, checker or re-sum); never gossip "best answer wins" | T1b, T6 |
 | R5 | n ≲ 20: topology is irrelevant (log_{d−1} n < 2); use a small complete graph | §3 |
 | R6 | n ≳ 10²: add the squad layer of §7.2 for auditing | §7.3 |
