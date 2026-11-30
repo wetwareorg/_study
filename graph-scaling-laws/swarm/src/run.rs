@@ -71,14 +71,16 @@ struct Turn {
     calls: Vec<(usize, Vec<i64>, Reply)>,
     value: Option<i64>,
     skipped: bool,
+    /// false when every rung failed the local check: the agent kept its value and retries
+    accepted: bool,
 }
 
 fn turn(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round: u64, i: usize, inp: Vec<i64>, last: Option<&Vec<i64>>) -> Turn {
     let Some(m) = m else {
         let rep = agents[0].call(task, round, i, &inp);
-        return Turn { calls: vec![(0, inp, rep)], value: None, skipped: false };
+        return Turn { calls: vec![(0, inp, rep)], value: None, skipped: false, accepted: true };
     };
-    let skip = Turn { calls: vec![], value: None, skipped: true };
+    let skip = Turn { calls: vec![], value: None, skipped: true, accepted: true };
     let inp = if m.boundary {
         match boundary(task, &inp) {
             Some(b) if last != Some(&b) => b,
@@ -94,13 +96,13 @@ fn turn(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round:
         let rep = agents[t].call(task, round, i, &inp);
         let raw = rep.raw.clone();
         calls.push((t, inp.clone(), rep));
-        let Some(tau) = m.verify else { return Turn { calls, value: None, skipped: false } };
+        let Some(tau) = m.verify else { return Turn { calls, value: None, skipped: false, accepted: true } };
         let (v, err, pass) = check(task, &inp, &raw, tau);
         if pass {
-            return Turn { calls, value: v, skipped: false };
+            return Turn { calls, value: v, skipped: false, accepted: true };
         }
         if t + 1 >= agents.len() || err <= m.threshold(j) {
-            return Turn { calls, value: Some(inp[0]), skipped: false };
+            return Turn { calls, value: Some(inp[0]), skipped: false, accepted: false };
         }
         t += 1;
         j += 1;
@@ -193,7 +195,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
     let mut r_all: Option<u64> = (done0 && cfg.task == Task::Max).then_some(0);
     let mut stopped = if done0 { 0 } else { cfg.rounds };
     let mut last: Vec<Option<Vec<i64>>> = vec![None; n];
-    let (mut skips, mut by_tier) = (0u64, vec![0u64; tiers.len()]);
+    let (mut skips, mut by_tier, mut k_sum) = (0u64, vec![0u64; tiers.len()], 0u64);
     for r in 1..=stopped {
         let turns = call_all(agents, &tiers, mech, cfg.task, r, &g, &x, &last, threads);
         let mut nx = x.clone();
@@ -201,17 +203,19 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             let inp = inputs(&g, &x, i);
             let ex = exact(cfg.task, &inp);
             skips += tu.skipped as u64;
-            let mut got = x[i];
+            let (mut got, mut fin_ok) = (x[i], true);
             for (c, (t, sent, rep)) in tu.calls.iter().enumerate() {
                 let (g1, ok, clamped) = accept(cfg.task, sent, &rep.raw);
                 let fin = c + 1 == tu.calls.len();
                 if fin {
                     got = tu.value.unwrap_or(g1);
+                    fin_ok = ok;
                 }
                 tokens += rep.ptok + rep.ctok;
                 cost += rep.cost;
                 calls += 1;
                 by_tier[*t] += 1;
+                k_sum += sent.len() as u64;
                 fails += !ok as u64;
                 clamps += clamped as u64;
                 let mut body = json!({
@@ -225,7 +229,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
                 tr.push("call", body);
             }
             if mech.is_some_and(|m| m.boundary) && !tu.calls.is_empty() {
-                last[i] = Some(tu.calls[0].1.clone());
+                last[i] = (tu.accepted && fin_ok).then(|| tu.calls[0].1.clone());
             }
             nx[i] = got;
             errs[i].push((r, got as f64 - ex));
@@ -323,6 +327,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
     if mech.is_some() {
         result["skips"] = json!(skips);
         result["calls_by_tier"] = json!(by_tier);
+        result["k_sum"] = json!(k_sum);
         result["m_used"] = json!(g.adj.iter().map(Vec::len).sum::<usize>() / 2);
     }
     tr.push("result", result.clone());

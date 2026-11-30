@@ -209,18 +209,24 @@ pub fn curve(runs: &[Outcome]) -> BTreeMap<String, Vec<(usize, f64)>> {
     acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, s)| (k, s.0 / s.1)).collect())).collect()
 }
 
-/// Mechanics vs. their baseline (same graph, task, first agent, seed, no mechanics).
+/// Mechanics vs. their baseline: the run with the same graph, task, first agent and seed whose
+/// mechanics are named "base" (all switches off, so it records the same counters).
 pub fn mech_table(runs: &[Outcome]) -> String {
-    let mut s = String::from("| graph | task | agent | mech | m | calls | skips | by tier | tokens | $ | reach | drift | tokens vs base | $ vs base |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
-    let reach = |o: &Outcome| { let r = &o.result; if r.get("r10").is_some() { r["r10"].clone() } else { r["r_all"].clone() } };
+    let mut s = String::from("| graph | task | agent | seed | mech | m | calls | skips | by tier | inputs | tokens | $ | reach | drift | inputs/base | calls/base | $/base |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    let reach = |o: &Outcome| {
+        let r = &o.result;
+        if r.get("r10").is_some() { r["r10"].clone() } else { r["r_all"].clone() }
+    };
     for o in runs.iter().filter(|o| o.config.mech.is_some()) {
         let c = &o.config;
-        let base = runs.iter().find(|b| b.config.mech.is_none() && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed);
-        let rel = |key: &str| base.and_then(|b| Some(f(&o.result[key])? / f(&b.result[key])?)).map_or("-".into(), |x| format!("{x:.2}"));
         let m = c.mech.as_ref().unwrap();
-        s += &format!("| {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {:.4} | {} | {} | {} | {} |\n",
-            c.graph, c.task, c.agent.trim_start_matches("llm:"), m.name, o.result["m_used"], o.result["calls"], o.result["skips"], o.result["calls_by_tier"],
-            o.result["tokens"], f(&o.result["cost"]).unwrap_or(0.0), reach(o), f(&o.result["drift"]).map_or("-".into(), |x| format!("{x:.2}")), rel("tokens"), rel("cost"));
+        let base = runs.iter().find(|b| {
+            b.config.mech.as_ref().is_some_and(|m| m.name == "base") && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed
+        });
+        let rel = |key: &str| base.and_then(|b| Some(f(&o.result[key])? / f(&b.result[key])?)).filter(|x| x.is_finite()).map_or("-".into(), |x| format!("{x:.2}"));
+        s += &format!("| {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {:.4} | {} | {} | {} | {} | {} |\n",
+            c.graph, c.task, c.agent.trim_start_matches("llm:"), c.seed, m.name, o.result["m_used"], o.result["calls"], o.result["skips"], o.result["calls_by_tier"], o.result["k_sum"],
+            o.result["tokens"], f(&o.result["cost"]).unwrap_or(0.0), reach(o), f(&o.result["drift"]).map_or("-".into(), |x| format!("{x:.2}")), rel("k_sum"), rel("calls"), rel("cost"));
     }
     s
 }
