@@ -158,8 +158,10 @@ def main():
             hv = kl_bits(f(S[a][va]), Yb[va], hb)
             tau = float(np.quantile(hv, 0.95))
             ht = kl_bits(f(S[a][te]), Yb[te], hb)
-            other = RNG.permutation(te)
-            other = np.where(other == te, np.roll(other, 1), other)
+            # vectors read at the same word position of a different test chunk (never the message's own text)
+            tc = RNG.permutation(np.unique(te // L.CHUNK_WORDS))
+            perm = dict(zip(tc, np.roll(tc, 1)))  # a cyclic shift of distinct chunks: no chunk is its own donor
+            other = np.array([perm[i // L.CHUNK_WORDS] * L.CHUNK_WORDS + i % L.CHUNK_WORDS for i in te])
             atk = {"other text": kl_bits(f(S[a][other]), Yb[te], hb)}
             mapped = f(S[a][te])
             scale = np.linalg.norm(mapped - Yb[tr].mean(0), axis=1).mean()
