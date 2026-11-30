@@ -226,8 +226,8 @@ pub fn robust(v: &mut [f64], stat: Stat) -> f64 {
 /// iid, so error depends only on k). Feeds `Mech::curve`.
 ///
 /// With `post_prune`, runs whose mechanics prune the graph are read too, so the curve is
-/// measured at the degrees the pruned graph actually has (issue #10); only first-rung replies
-/// count, since escalated calls are selected by the failure of the rung below.
+/// measured at the degrees the pruned graph actually has (issue #10); only each node's first
+/// call counts, keyed by the tier it was routed to.
 pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTreeMap<String, Vec<(usize, f64)>> {
     let mut acc: BTreeMap<String, BTreeMap<usize, Vec<f64>>> = BTreeMap::new();
     for o in runs.iter().filter(|o| o.config.task == task) {
@@ -237,14 +237,16 @@ pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTre
         }
         let tiers = crate::run::tiers(&o.config);
         let Ok(ev) = read(Path::new(&o.trace)) else { continue };
+        let mut seen = std::collections::HashSet::new();
         for b in ev.iter().filter(|e| e.kind == "call" && e.body["r"] == 1).map(|e| &e.body) {
-            // the unclamped reply, as the local check (M2) parses it; failed calls carry no error
-            // higher rungs only see replies the rung below failed: a biased sample, so skip them
-            if b["t"].as_u64().unwrap_or(0) > 0 {
+            // a node's first call of the round, at whatever tier it was routed to; later calls are
+            // escalations, which see only replies the rung below failed (a biased sample)
+            if !seen.insert(b["i"].as_u64()) {
                 continue;
             }
+            // the unclamped reply, as the local check (M2) parses it; failed calls carry no error
             let Some(v) = b["raw"].as_str().filter(|r| !r.starts_with("ERR ")).and_then(parse_int) else { continue };
-            let agent = tiers[0].clone();
+            let agent = tiers[b["t"].as_u64().unwrap_or(0) as usize].clone();
             acc.entry(agent).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default()
                 .push((v as f64 - f(&b["exact"]).unwrap()).abs());
         }
