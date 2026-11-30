@@ -65,8 +65,9 @@ pub fn parse(task: Task, raw: &str) -> Option<i64> {
     }
     match task {
         Task::Mode => {
+            // whole words only, so "occurred" is not a vote for red
             let low = raw.to_ascii_lowercase();
-            LABELS.iter().enumerate().filter_map(|(i, w)| low.find(w).map(|p| (p, i as i64))).min().map(|p| p.1)
+            low.split(|c: char| !c.is_ascii_alphabetic()).find_map(|w| LABELS.iter().position(|l| *l == w)).map(|i| i as i64)
         }
         _ => parse_int(raw),
     }
