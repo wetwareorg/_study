@@ -176,18 +176,18 @@ def main():
     print("    A -> B          tau   false reject  " + "  ".join(f"{k}: FA / AUC" for k in kinds))
     for a, b, tau, fr, at in rows:
         print(f"    {a:6s} -> {b:6s}  {tau:5.2f}  {fr:.3f}         " + "  ".join(f"{at[k][0]:.3f} / {at[k][1]:.3f}" for k in kinds))
-    mfa = {k: np.mean([r[4][k][0] for r in rows]) for k in kinds}
-    mauc = {k: np.mean([r[4][k][1] for r in rows]) for k in kinds}
+    fa_mean = {k: np.mean([r[4][k][0] for r in rows]) for k in kinds}
+    auc_mean = {k: np.mean([r[4][k][1] for r in rows]) for k in kinds}
     print("    mean: false reject {:.3f}; ".format(np.mean([r[3] for r in rows])) +
-          "; ".join(f"{k} false accept {mfa[k]:.3f} AUC {mauc[k]:.3f}" for k in kinds))
+          "; ".join(f"{k} false accept {fa_mean[k]:.3f} AUC {auc_mean[k]:.3f}" for k in kinds))
 
     print("\nchecks")
     check("E4 the low-rank MLP adapter does not lose R2 against the affine map it extends", mm[0] >= am[0] - 1e-3)
     check("E4 a wider pool (k=512) does not lose validation R2 against k=256", pools[512][1] >= pools[256][1] - 1e-3)
     check("E5 test false rejects stay within 2 points of the 5% calibration target",
           abs(np.mean([r[3] for r in rows]) - 0.05) <= 0.02)
-    check("E5 the gate separates vectors from other text (mean AUC >= 0.9)", mauc["other text"] >= 0.9)
-    check("E5 the gate catches a full-strength steering map (mean false accept <= 10%)", mfa["steer 1.0"] <= 0.10)
+    check("E5 the gate separates vectors from other text (mean AUC >= 0.9)", auc_mean["other text"] >= 0.9)
+    check("E5 the gate catches a full-strength steering map (mean false accept <= 10%)", fa_mean["steer 1.0"] <= 0.10)
     print(f"\n{sum(ok for _, ok in CHECKS)}/{len(CHECKS)} checks hold; {time.time() - t0:.0f} s")
 
 
