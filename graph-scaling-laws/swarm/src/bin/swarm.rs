@@ -121,7 +121,8 @@ fn est_cost(c: &Config) -> Result<f64, String> {
         .iter()
         .enumerate()
         .map(|(t, a)| {
-            let share = if t == 0 { 1.0 } else { 0.1 };
+            // k-aware routing (eps) may start every call on any rung
+            let share = if t == 0 || c.mech.as_ref().is_some_and(|m| m.eps.is_some()) { 1.0 } else { 0.1 };
             match a.strip_prefix("llm:") {
                 None => 0.0,
                 Some(m) if LADDER_ONLY.contains(&m) => share * calls * 0.006,
