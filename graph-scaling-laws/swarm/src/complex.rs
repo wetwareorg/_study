@@ -553,7 +553,8 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
 /// F free variables. R is evaluated 64 columns at a time and compressed by a sparse random sketch
 /// S (each residual row is added to 3 of F + 64 rows), so rank(SR) <= rank(R). The kernel of SR is
 /// then checked against every residual triangle; if all of its basis vectors pass,
-/// ker SR = ker R and the dimension is exact. Otherwise it returns None.
+/// ker SR = ker R and the dimension is exact. Otherwise, or if the sketch would pass
+/// `H1_MEM_BUDGET`, it returns None.
 /// Returns (dim, one nontrivial cocycle if dim > 0).
 pub fn h1_sketch(c: &Complex, seed: u64) -> Option<(usize, Option<Vec<bool>>)> {
     let ne = c.nbr.len();
@@ -646,6 +647,10 @@ pub fn h1_sketch(c: &Complex, seed: u64) -> Option<(usize, Option<Vec<bool>>)> {
     };
     let words = f.div_ceil(64).max(1);
     let m = f + 64;
+    // the sketch is held twice (columns, then rows) while it is transposed
+    if 2 * (m as u64) * (words as u64) * 8 > H1_MEM_BUDGET {
+        return None;
+    }
     let mut rng = ChaCha8Rng::seed_from_u64(seed);
     let hash: Vec<[u32; 3]> = (0..res.len())
         .map(|_| [0; 3].map(|_| rng.gen_range(0..m as u32)))
