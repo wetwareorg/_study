@@ -196,6 +196,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
 
     let mut x = x0.clone();
     let (mut tokens, mut cost, mut calls, mut fails, mut clamps) = (0u64, 0f64, 0u64, 0u64, 0u64);
+    let mut active = 0u64;
     // (msd, cumulative tokens, $, calls, inputs sent) after round r
     let mut series: Vec<(f64, f64, f64, f64, f64)> = vec![(msd0, 0.0, 0.0, 0.0, 0.0)];
     let occ = mech.is_some_and(|m| m.occ);
@@ -225,6 +226,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             let ex = exact(cfg.task, &inp);
             skips += tu.skipped as u64;
             let (mut got, mut fin_ok) = (x[i], true);
+            active += !tu.calls.is_empty() as u64;
             for (c, (t, sent, rep)) in tu.calls.iter().enumerate() {
                 let (g1, ok, clamped) = accept(cfg.task, sent, &rep.raw);
                 let fin = c + 1 == tu.calls.len();
@@ -384,8 +386,8 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
         result["k_sum"] = json!(k_sum);
         result["m_used"] = json!(g.adj.iter().map(Vec::len).sum::<usize>() / 2);
         // effective parallelism: mean nodes called per executed round = N^lambda (sync without skips: lambda = 1);
-        // first-tier calls only, so escalations within a node do not count as extra parallel work
-        let per_round = by_tier.first().map_or(calls as f64, |&c| c as f64) / stopped.max(1) as f64;
+        // a node counts once per round whatever tier it starts at or escalates to
+        let per_round = active as f64 / stopped.max(1) as f64;
         result["lambda"] = json!(if per_round > 0.0 && n > 1 { per_round.ln() / (n as f64).ln() } else { 0.0 });
         if occ {
             result["stale"] = json!(stale);
