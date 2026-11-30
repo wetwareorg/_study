@@ -202,6 +202,25 @@ pub fn eccentricity(adj: &Adj, s: usize) -> usize {
     *bfs(adj, s).iter().max().unwrap()
 }
 
+/// Rounds until every vertex is reached from the nearest of several sources (multi-source BFS).
+pub fn flood_time(adj: &Adj, sources: &[usize]) -> usize {
+    let mut dist = vec![usize::MAX; adj.len()];
+    let mut q = std::collections::VecDeque::new();
+    for &s in sources {
+        dist[s] = 0;
+        q.push_back(s);
+    }
+    while let Some(u) = q.pop_front() {
+        for &v in &adj[u] {
+            if dist[v] == usize::MAX {
+                dist[v] = dist[u] + 1;
+                q.push_back(v);
+            }
+        }
+    }
+    *dist.iter().max().unwrap()
+}
+
 pub fn diameter(adj: &Adj) -> usize {
     (0..adj.len()).map(|s| eccentricity(adj, s)).max().unwrap()
 }
