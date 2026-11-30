@@ -423,11 +423,11 @@ pub fn link(c: &Complex, v: usize) -> (Vec<f64>, usize) {
 /// dim H^1(X; F2) by gauge-fixed propagation: cocycles vanishing on a BFS spanning tree
 /// represent H^1 exactly; triangle constraints are propagated, a fresh free variable is
 /// introduced whenever propagation stalls, and the leftover linear constraints on the free
-/// variables are eliminated at the end. Returns (dim, one nontrivial cocycle if dim > 0),
-/// or None if more than 64 free variables are needed.
+/// variables are eliminated at the end (sparse bitset Gaussian elimination, no size cap).
+/// Returns (dim, one nontrivial cocycle if dim > 0).
 pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
     let ne = c.nbr.len();
-    let mut val: Vec<u128> = vec![0; ne];
+    let mut val: Vec<Vec<u64>> = vec![vec![]; ne];
     let mut known = vec![false; ne];
     let mut seen = vec![false; c.n];
     let mut q = VecDeque::new();
@@ -451,29 +451,17 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
         }
     }
     let mut free = 0usize;
-    let mut basis: Vec<u128> = vec![];
-    let reduce = |basis: &mut Vec<u128>, mut x: u128| {
-        for &b in basis.iter() {
-            let p = 127 - b.leading_zeros();
-            if x >> p & 1 == 1 {
-                x ^= b;
-            }
-        }
-        if x != 0 {
-            basis.push(x);
-            basis.sort_unstable_by(|a, b| b.cmp(a));
-        }
-    };
     let mut cursor = 0usize;
     loop {
         while let Some(t) = work.pop() {
             let es = c.tri_edges(&c.tri[t as usize]);
             let unk: Vec<usize> = es.iter().copied().filter(|&e| !known[e]).collect();
             if unk.len() == 1 {
-                let x = es
-                    .iter()
-                    .filter(|&&e| known[e])
-                    .fold(0u128, |a, &e| a ^ val[e]);
+                let mut x = vec![];
+                for &e in es.iter().filter(|&&e| known[e]) {
+                    xor_into(&mut x, &val[e]);
+                }
+                trim(&mut x);
                 val[unk[0]] = x;
                 known[unk[0]] = true;
                 let (a, b) = (upper_src(c, unk[0]), c.nbr[unk[0]]);
@@ -498,10 +486,9 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
         if cursor == ne {
             break;
         }
-        if free == 128 {
-            return None;
-        }
-        val[cursor] = 1u128 << free;
+        let mut x = vec![0u64; free / 64 + 1];
+        x[free / 64] = 1u64 << (free % 64);
+        val[cursor] = x;
         known[cursor] = true;
         free += 1;
         let u = upper_src(c, cursor);
@@ -512,28 +499,67 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
                 .filter(|t| c.tri[**t as usize].contains(&v)),
         );
     }
+    // echelon basis keyed by pivot (highest set bit)
+    let mut basis: std::collections::BTreeMap<usize, Vec<u64>> = Default::default();
     for t in &c.tri {
         let es = c.tri_edges(t);
-        reduce(&mut basis, val[es[0]] ^ val[es[1]] ^ val[es[2]]);
+        let mut x = val[es[0]].clone();
+        xor_into(&mut x, &val[es[1]]);
+        xor_into(&mut x, &val[es[2]]);
+        trim(&mut x);
+        while let Some(p) = top(&x) {
+            match basis.get(&p) {
+                Some(b) => {
+                    xor_into(&mut x, b);
+                    trim(&mut x);
+                }
+                None => {
+                    basis.insert(p, x);
+                    break;
+                }
+            }
+        }
     }
     let dim = free - basis.len();
     if dim == 0 {
         return Some((0, None));
     }
-    // a free-variable assignment in the kernel of the constraints that is nonzero
-    let pivots: Vec<u32> = basis.iter().map(|b| 127 - b.leading_zeros()).collect();
-    let fv = (0..free as u32).find(|p| !pivots.contains(p)).unwrap();
-    let mut x = 1u128 << fv;
-    // back-substitute pivots from the lowest basis vector up
-    for (b, &p) in basis.iter().zip(&pivots).rev() {
-        if (b & x).count_ones() % 2 == 1 {
-            x ^= 1u128 << p;
+    // a nonzero free-variable assignment in the kernel: set one non-pivot bit, then
+    // back-substitute pivots from the lowest up (row p has no bits above p)
+    let fv = (0..free).find(|p| !basis.contains_key(p)).unwrap();
+    let mut x = vec![0u64; free / 64 + 1];
+    x[fv / 64] |= 1u64 << (fv % 64);
+    for (&p, b) in &basis {
+        if dot(b, &x) {
+            x[p / 64] ^= 1u64 << (p % 64);
         }
     }
-    let z: Vec<bool> = (0..ne)
-        .map(|e| (val[e] & x).count_ones() % 2 == 1)
-        .collect();
+    let z: Vec<bool> = (0..ne).map(|e| dot(&val[e], &x)).collect();
     Some((dim, Some(z)))
+}
+
+fn xor_into(x: &mut Vec<u64>, y: &[u64]) {
+    if x.len() < y.len() {
+        x.resize(y.len(), 0);
+    }
+    for (a, b) in x.iter_mut().zip(y) {
+        *a ^= b;
+    }
+}
+
+fn trim(x: &mut Vec<u64>) {
+    while x.last() == Some(&0) {
+        x.pop();
+    }
+}
+
+fn top(x: &[u64]) -> Option<usize> {
+    let w = x.iter().rposition(|&w| w != 0)?;
+    Some(w * 64 + 63 - x[w].leading_zeros() as usize)
+}
+
+fn dot(a: &[u64], b: &[u64]) -> bool {
+    a.iter().zip(b).fold(0u32, |s, (x, y)| s + (x & y).count_ones()) % 2 == 1
 }
 
 /// source vertex of CSR position e

@@ -41,3 +41,24 @@ fn ko_coalitions_cannot_hide_but_torus_ones_can() {
     let k = audit(&parse_complex("ko:100").unwrap(), &fr, 2);
     assert!(t[1] < 0.1 && k[1] > 0.5, "torus {t:?} ko {k:?}");
 }
+
+#[test]
+fn h1_past_128_free_variables() {
+    // torus:24 has 1 728 edges and 1 152 squads: rank leaves well over 128 free variables
+    let c = parse_complex("torus:24").unwrap();
+    let (dim, z) = h1(&c).unwrap();
+    assert_eq!(dim, 2);
+    assert_eq!(parity_reject(&c, &z.unwrap()), 0.0);
+}
+
+#[test]
+fn h1_on_coset_complexes() {
+    // KO coset complexes outside the theorem's range (s = 2 and F_4); ko:1000 needs sparse elimination
+    for (name, want) in [("ko:100", 212), ("ko:111", 22)] {
+        let (dim, z) = h1(&parse_complex(name).unwrap()).unwrap();
+        assert_eq!(dim, want, "{name}");
+        if let Some(z) = z {
+            assert_eq!(parity_reject(&parse_complex(name).unwrap(), &z), 0.0);
+        }
+    }
+}
