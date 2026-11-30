@@ -84,6 +84,18 @@ E2 is the linear, cheapest version of that idea, so its numbers are a floor. For
 
 (✓) R² back in GPT-2's own space falls from 1 to 0.43–0.57 after one lap and keeps falling after two. (✓) The pool relay keeps more than the direct relay after 8 hops at both layers (0.446 vs 0.389 last, 0.346 vs 0.302 mid): each pool hop loses more than a direct map, but its errors compound more slowly. Neither stops the decay; not forwarding vectors does.
 
+**Draft 1 (`latent2.txt`, 300 chunks, last layer, 12 ordered pairs).** E3 runs the draft-1 receiver gate on every provenance case; it returns the codes §3/§7 of [`latent-a2a.md`](latent-a2a.md) give (✓). E4 widens the pool and tries one nonlinear adapter:
+
+| map | R² | next-token agreement |
+|---|---|---|
+| direct affine | 0.566 | 0.558 |
+| direct affine + low-rank residual MLP (r = 64) | 0.547 | 0.560 |
+| pool k = 256 / 512 / 1024 | 0.528 / 0.548 / 0.555 | 0.536 / 0.553 / 0.554 |
+
+(✓) widening the pool helps: k = 1024 keeps 98% of direct R², against 93% at k = 256. (✗) the residual MLP loses R² against the affine map it extends, so draft 1 defines no `latent-map-mlp` kind. None of these kinds saves prefill: they carry one vector per word, so the receiver still prefills the whole text. Saving prefill needs a multi-span or KV-summary kind, which is not built.
+
+E5 calibrates the per-vector contradiction gate D = KL(p_own ‖ p_mapped) at 5% false rejects on validation word positions, then tests it per vector (mean over pairs): false rejects 4.7% (✓), vectors from the same word position of a different test chunk false accept 4.2%, AUC 0.989 (✓). Hostile maps: steering a quarter of the way to a target state, false accept 32%, AUC 0.86; full steering 23%, AUC 0.91 (✗, the target was ≤ 10%); a bias shift of 0.5 passes 66% of the time, AUC 0.77. With Pythia as receiver every hostile map passes about 94% of the time. The gate is a consistency check, not a defence against maps: trusting a map stays a pinning decision (`latent-a2a.md` §6).
+
 ## 4. Scaling with n agents
 
 | Topology | maps to train | hops per message | joining agent needs | measured cost |
@@ -109,6 +121,7 @@ For n = 4 that is 12 vs 6 vs 8 maps; for a fleet of 20 it is 380 vs 38 vs 40. A 
 - Four models of 0.12–0.5 B parameters, one corpus, CPU, one seed. A frontier-size pair, another domain or another seed may move every number here.
 - Linear maps on single word-final vectors, not SwaT's transformer mapper on full KV caches; no prefill is saved here. E2 is a floor for what a mapper can keep, not a reproduction of SwaT.
 - E1 tests untrained models only. Whether a Coconut-trained agent's thoughts map across models better or worse than its token states is open.
+- The E5 gate misses hostile maps (above), most of all with Pythia as receiver.
 - R² and next-token agreement are proxies. Whether a receiver answers a task better with vectors plus text than with text alone is the test that would decide whether the extension is worth shipping.
 - The `latent` and `latent-map` kinds are not in the web contract §14. Adding them needs an owner repository and a row there.
 
@@ -118,4 +131,5 @@ For n = 4 that is 12 vs 6 vs 8 maps; for a fleet of 20 it is 380 vs 38 vs 40. A 
 python3 -m venv .venv-a2a && .venv-a2a/bin/pip install torch==2.15.0 transformers==5.24.1 numpy==2.5.5 pyarrow==26.0.1
 cd a2a-comms-protocols && ../.venv-a2a/bin/python latent.py > latent.txt   # 520 chunks, ~15 min on 8 CPU cores
 ../.venv-a2a/bin/python latent.py 30                                      # quick run, ~2 min, weaker numbers
+../.venv-a2a/bin/python latent2.py 300 > latent2.txt  # draft-1 E3-E5, ~32 min on 8 CPU cores
 ```
