@@ -1,0 +1,866 @@
+[
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "exp:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "ring:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "tree:63",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "exp:64",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "ring:64",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "tree:63",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "exp:64",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:12:1",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "rand:64:16:1",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "ring:64",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "tree:63",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "max",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 1,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 30,
+  "seed": 2,
+  "why": "T2b/T3/T4/T5/T6 LLM averaging"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "max",
+  "agent": "llm:mistralai/ministral-8b-2512",
+  "rounds": 20,
+  "seed": 1,
+  "why": "T1b LLM flooding"
+ }
+]

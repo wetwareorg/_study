@@ -1,0 +1,706 @@
+[
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "star:128",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "star:128",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "star:128",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "star:128",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "star:128",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "star:128",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "exp:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "exp:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "exp:64",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "exp:128",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "exp:128",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "exp:128",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "exp:128",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "exp:128",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "exp:128",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:4:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:4:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:4:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:4:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:4:1",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:4:1",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:6:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:6:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:6:1",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:6:1",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:8:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:8:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:8:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:8:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:8:1",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:8:1",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:10:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:10:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:10:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:10:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:10:1",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:10:1",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:16:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:16:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:16:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "rand:128:16:1",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "rand:128:16:1",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "rand:128:16:1",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "ring:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "ring:64",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "ring:64",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "ring:128",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "ring:128",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "ring:128",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "ring:128",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "tree:63",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "tree:63",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "tree:63",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "tree:127",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "tree:127",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "tree:127",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 1500,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "tree:127",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 1,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "T2a spectral prediction"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "max",
+  "agent": "exact",
+  "rounds": 200,
+  "seed": 2,
+  "why": "T1a eccentricity"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "noisy:1.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ },
+ {
+  "graph": "lps:17:5",
+  "task": "avg",
+  "agent": "noisy:3.0",
+  "rounds": 80,
+  "seed": 1,
+  "why": "T3a additive-noise prediction"
+ }
+]

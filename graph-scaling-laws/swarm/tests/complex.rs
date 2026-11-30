@@ -1,0 +1,43 @@
+use swarm::complex::{audit, dist_to_coboundary, h1, link, parity_reject, parse_complex, report};
+
+#[test]
+fn torus_has_hexagon_links_and_two_dim_h1() {
+    let c = parse_complex("torus:8").unwrap();
+    assert_eq!((c.n, c.edges(), c.tri.len()), (64, 192, 128));
+    let (vals, comps) = link(&c, 0);
+    assert_eq!(comps, 1);
+    assert!((vals[1] - 0.5).abs() < 1e-9);
+    let (dim, z) = h1(&c).unwrap();
+    assert_eq!(dim, 2);
+    let z = z.unwrap();
+    // a nontrivial cocycle passes every squad parity check yet is far from any coboundary
+    assert_eq!(parity_reject(&c, &z), 0.0);
+    assert!(dist_to_coboundary(&c, &z) >= 8);
+}
+
+#[test]
+fn ko_link_gap_matches_kaufman_oppenheim() {
+    // EL_3(F2[t]/t^2): |SL_3(F2)| * 2^8 squads, every link connected, link λ₂ = 1/√2 = 1/√q
+    let c = parse_complex("ko:100").unwrap();
+    assert_eq!(c.tri.len(), 168 * 256);
+    let r = report(&c, 64, 1);
+    assert!(r.pure);
+    assert_eq!(r.squads_per_edge, (4, 4));
+    assert!((r.link_l2 - 0.5f64.sqrt()).abs() < 1e-6);
+    assert!(r.skel_l2 < 0.6);
+}
+
+#[test]
+fn random_squads_have_no_overlap_to_audit() {
+    let c = parse_complex("rand3:3000:4:1").unwrap();
+    assert!(!report(&c, 64, 1).pure);
+    assert!(audit(&c, &[0.1], 2)[0] < 1e-9);
+}
+
+#[test]
+fn ko_coalitions_cannot_hide_but_torus_ones_can() {
+    let fr = [0.01, 0.1];
+    let t = audit(&parse_complex("torus:128").unwrap(), &fr, 2);
+    let k = audit(&parse_complex("ko:100").unwrap(), &fr, 2);
+    assert!(t[1] < 0.1 && k[1] > 0.5, "torus {t:?} ko {k:?}");
+}
