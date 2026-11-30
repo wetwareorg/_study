@@ -202,9 +202,9 @@ pub fn curve(runs: &[Outcome]) -> BTreeMap<String, Vec<(usize, f64)>> {
     for o in runs.iter().filter(|o| o.config.task == Task::Avg && o.config.mech.is_none()) {
         let Ok(ev) = read(Path::new(&o.trace)) else { continue };
         for b in ev.iter().filter(|e| e.kind == "call" && e.body["r"] == 1).map(|e| &e.body) {
+            // the unclamped reply, as the local check (M2) parses it; failed calls carry no error
+            let Some(v) = b["raw"].as_str().filter(|r| !r.starts_with("ERR ")).and_then(parse_int) else { continue };
             let s = acc.entry(o.config.agent.clone()).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default();
-            // the unclamped reply: what the local check (M2) sees
-            let Some(v) = b["raw"].as_str().and_then(parse_int) else { continue };
             *s = (s.0 + (v as f64 - f(&b["exact"]).unwrap()).abs(), s.1 + 1.0);
         }
     }
