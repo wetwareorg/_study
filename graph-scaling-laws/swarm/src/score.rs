@@ -1,6 +1,6 @@
 //! Objective tests over the ledger of runs. Each test compares a prediction the measure agent
 //! wrote before the run with what the swarm did, and passes or fails on a fixed threshold.
-use crate::agent::{parse_int, Task};
+use crate::agent::{parse, Task};
 use crate::run::Outcome;
 use crate::trace::read;
 use std::path::Path;
@@ -245,10 +245,13 @@ pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTre
                 continue;
             }
             // the unclamped reply, as the local check (M2) parses it; failed calls carry no error
-            let Some(v) = b["raw"].as_str().filter(|r| !r.starts_with("ERR ")).and_then(parse_int) else { continue };
+            let Some(v) = b["raw"].as_str().and_then(|r| parse(task, r)) else { continue };
             let agent = tiers[b["t"].as_u64().unwrap_or(0) as usize].clone();
             acc.entry(agent).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default()
-                .push((v as f64 - f(&b["exact"]).unwrap()).abs());
+                .push({
+                    let e = (v as f64 - f(&b["exact"]).unwrap()).abs();
+                    if task == Task::Mode { e.signum() } else { e }
+                });
         }
     }
     acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, mut e)| (k, robust(&mut e, stat))).collect())).collect()
