@@ -224,12 +224,12 @@ M2 is a checker, not a solver: here the check costs one sum, far less than a mod
 
 ### 8.1 Calibration (round 1, iid inputs)
 
-Mean |error| by k (`suites/mech-curve.json`):
+Mean |error| of the unclamped reply (what M2 checks) by k (`suites/mech-curve.json`). A few replies far outside the input range dominate some gemma cells (4b at k = 9, 12b at k = 2):
 
 | model | k=2 | 5 | 9 | 16 | 32 | 64 | $/call |
 |---|---|---|---|---|---|---|---|
-| gemma-3-4b-it | 106 | 116 | 86 | 68 | 113 | 192 | 2.5·10⁻⁶ |
-| gemma-3-12b-it | 116 | 91 | 56 | 48 | 22 | 36 | 3·10⁻⁶ |
+| gemma-3-4b-it | 168 | 427 | 8,653 | 68 | 113 | 192 | 2.5·10⁻⁶ |
+| gemma-3-12b-it | 2,666 | 91 | 56 | 48 | 22 | 36 | 3·10⁻⁶ |
 | gemini-4-neon | 0.27 | 0.25 | 0.22 | 0.13 | — | — | 4–8·10⁻³ |
 
 Gemini 4 Neon is close to exact, but its reasoning is mandatory (it cannot be switched off) and costs about 1,600× a gemma call. With ε = 60, M5 starts k ≥ 9 calls on gemma-12b and all smaller calls on gemini. The gemma curves are not monotone in k, so T4's rising-error law fails for gemma-12b here.
@@ -242,7 +242,7 @@ Ratios are against a "base" run with the same graph, task, first agent and seed 
 |---|---|---|
 | M1 boundary, max | same flooding round on 7 of 8 runs, calls 0.24–0.34×, inputs 0.16–0.24×. LPS seed 2: base never finished in 60 rounds, boundary flooded in 16 (calls 0.06×) | $ 0.31–0.53×. No max run finished in 20 rounds, base or not |
 | M1 boundary, avg | no saving except star (leaves agree with the hub): calls 0.38–0.40× | star $ 0.57×, rand:64:6 $ 0.90× (163 unchanged-input skips), complete/LPS 1.0× |
-| M2 verify (γ = 1) | avg: calls 1.62–1.66×; drift near 0 on rand/LPS but not better than base on complete and star. max: no escalations; on LPS seed 2 the check blocked valid-but-wrong replies and the run flooded in 16 rounds (base never) | avg rand:16: final error −27 → −2 at 830× $. max: rand:16 floods in 4 rounds and complete:16 in 1 (base never), at 36× $ ($0.01–0.03) |
+| M2 verify (γ = 1) | avg: calls 1.60–1.66×; drift near 0 on rand/LPS but not better than base on complete and star. max: no escalations; on LPS seed 2 the check blocked valid-but-wrong replies and the run flooded in 16 rounds (base never) | avg rand:16: final error −27 → −2 at 830× $. max: rand:16 floods in 4 rounds and complete:16 in 1 (base never), at 36× $ ($0.01–0.03) |
 | M3 escalate (γ = 4) | fewer top-rung calls (0 vs 155), drift grows | avg rand:16: top-rung calls 59 → 38, $ 0.61× of M2, final error −13 |
 | M4 vN, δ = 0.05 bits | K64: 2016 → 423 edges; rand:64:6: 192 → 149 | rand:64:6 avg never reached 10% (spread 1,102 vs 0.3) |
 | M4 gap, g = 0.15 | K64: 2016 → 140; rand:64:6 and star untouched | complete:64 max $ 0.18×; LPS avg $ 0.71× with rounds to 10% 3 → 6 and final error 59 → 9; complete:64 avg $ 1.96× (rounds to 10% 1 → 6, final error 191 → −6) |
@@ -259,7 +259,7 @@ What holds:
 
 What does not hold:
 
-- Single LLM seeds vary a lot run to run: star:64 max base ended with 48% of agents at the max, and all four variants (two with M1, two with pruning that removed no edge, so the same graph) ended at 1.6%. That failure is not specific to M1. LLM ratios above are single-seed measurements, not effect sizes.
+- Single LLM seeds vary a lot run to run: star:64 max base ended with 48% of agents at the max, and all four variants (two with M1, two with pruning that removed no edge, so the same graph, though those two runs listed neighbours in a different order) ended at 1.6%. That failure is not specific to M1. LLM ratios above are single-seed measurements, not effect sizes.
 - No run measured tokens to a fixed error at equal budget. All runs used fixed round caps (or stopped at agreement) and ended at different errors, so $ ratios and errors must be read together. M5 was tested only on n = 16 LLM averaging.
 
 ### 8.3 Rules (extend §7.1)
