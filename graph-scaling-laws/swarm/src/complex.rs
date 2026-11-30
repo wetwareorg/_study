@@ -421,7 +421,7 @@ pub fn link(c: &Complex, v: usize) -> (Vec<f64>, usize) {
 // ---------- cohomology ----------
 /// Dense peeling stores up to one `free`-bit row per edge; past this many bytes `h1` gives up
 /// (returns `None`) instead of exhausting memory, as on ko:1000.
-const H1_MEM_BUDGET: usize = 4 << 30;
+const H1_MEM_BUDGET: u64 = 4 << 30;
 
 /// dim H^1(X; F2) by gauge-fixed propagation: cocycles vanishing on a BFS spanning tree
 /// represent H^1 exactly; triangle constraints are propagated, a fresh free variable is
@@ -489,7 +489,7 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
         if cursor == ne {
             break;
         }
-        if (free / 64 + 1) * 8 * ne > H1_MEM_BUDGET {
+        if (free / 64 + 1) as u64 * 8 * ne as u64 > H1_MEM_BUDGET {
             return None;
         }
         let mut x = vec![0u64; free / 64 + 1];
