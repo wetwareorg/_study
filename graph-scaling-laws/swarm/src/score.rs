@@ -346,7 +346,7 @@ pub fn async_table(runs: &[Outcome]) -> String {
     let num = |v: Option<f64>, p: usize| v.filter(|x| x.is_finite()).map_or("-".to_string(), |x| format!("{x:.p$}"));
     for o in runs.iter().filter(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
         let c = &o.config;
-        let base = runs.iter().find(|b| b.config.mech.as_ref().is_some_and(|m| m.name == "base")
+        let base = runs.iter().rev().find(|b| b.config.mech.as_ref().is_some_and(|m| m.name == "base")
             && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed);
         let (k, kb) = (ki(o), base.and_then(ki));
         s += &format!("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", c.graph, c.agent.trim_start_matches("llm:"), c.seed,
