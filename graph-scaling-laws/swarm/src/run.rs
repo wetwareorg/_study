@@ -1,6 +1,6 @@
 //! One swarm experiment: n mini-agents on a graph, synchronous rounds, every call traced.
 use crate::agent::{exact, parse_int, Agent, Kind, Reply, Task};
-use crate::graph::{eccentricity, parse, Graph};
+use crate::graph::{flood_time, parse, Graph};
 use crate::measure::{measure, operator, Metrics, Operator};
 use crate::trace::{read, verify_chain, Trace};
 use rand::{Rng, SeedableRng};
@@ -87,7 +87,8 @@ fn call_all(agent: &Agent, task: Task, round: u64, g: &Graph, x: &[i64], threads
 fn accept(task: Task, inp: &[i64], raw: &str) -> (i64, bool, bool) {
     let own = inp[0];
     let (lo, hi) = (*inp.iter().min().unwrap(), *inp.iter().max().unwrap());
-    match (parse_int(raw), task) {
+    let parsed = if raw.starts_with("ERR ") { None } else { parse_int(raw) };
+    match (parsed, task) {
         (None, _) => (own, false, false),
         (Some(v), Task::Avg) => (v.clamp(lo, hi), true, v < lo || v > hi),
         (Some(v), Task::Max) if inp.contains(&v) => (v, true, false),
@@ -105,7 +106,8 @@ pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usiz
     let true_mean = x0.iter().sum::<i64>() as f64 / n as f64;
     let max0 = *x0.iter().max().unwrap();
     let (_, msd0) = pi_stats(&op.pi, &x0);
-    let pred_ecc = (0..n).filter(|&i| x0[i] == max0).map(|i| eccentricity(&g.adj, i)).min().unwrap();
+    let sources: Vec<usize> = (0..n).filter(|&i| x0[i] == max0).collect();
+    let pred_ecc = flood_time(&g.adj, &sources);
     let prediction = match cfg.task {
         Task::Avg => json!({
             "rounds_10pct_x0": float_rounds(&g, &op.pi, &x0, 0.1, cfg.rounds.max(5000)),
@@ -159,7 +161,7 @@ pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usiz
             r_all = Some(r);
         }
         let done = match cfg.task {
-            Task::Avg => msd == 0.0,
+            Task::Avg => x.iter().all(|&v| v == x[0]),
             Task::Max => correct == 1.0,
         };
         if done {
@@ -283,10 +285,14 @@ pub fn verify(path: &Path) -> Result<String, String> {
         let rep: Reply = serde_json::from_value(b.clone()).map_err(|e| e.to_string())?;
         replies.insert((b["r"].as_u64().unwrap(), b["i"].as_u64().unwrap() as usize), rep);
     }
-    let tmp = std::env::temp_dir().join(format!("replay-{}.jsonl", std::process::id()));
-    run(&cfg, &Agent::Replay(replies), Some(&tmp), 1)?;
-    let re = read(&tmp)?;
-    let _ = std::fs::remove_file(&tmp);
+    // fresh private dir: create_dir fails if the name exists, so a planted symlink is never followed
+    let dir = std::env::temp_dir().join(format!("replay-{}-{}", std::process::id(), &head[..16]));
+    std::fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let tmp = dir.join("replay.jsonl");
+    let res = run(&cfg, &Agent::Replay(replies), Some(&tmp), 1);
+    let re = res.and_then(|_| read(&tmp));
+    let _ = std::fs::remove_dir_all(&dir);
+    let re = re?;
     if re.len() != ev.len() {
         return Err(format!("replay has {} events, trace has {}", re.len(), ev.len()));
     }
