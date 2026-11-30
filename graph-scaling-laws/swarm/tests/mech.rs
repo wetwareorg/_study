@@ -158,3 +158,15 @@ fn old_configs_without_mech_still_parse() {
     assert!(c.mech.is_none());
     assert!(!serde_json::to_string(&c).unwrap().contains("mech"));
 }
+
+#[test]
+fn pruning_keeps_neighbour_order() {
+    let g = parse("star:16").unwrap();
+    assert_eq!(prune(&g.adj, &Prune { svn_loss: Some(0.05), gap_min: None }), g.adj);
+    let g = parse("complete:16").unwrap();
+    let p = prune(&g.adj, &Prune { svn_loss: None, gap_min: Some(0.25) });
+    for (a, b) in g.adj.iter().zip(&p) {
+        let kept: Vec<usize> = a.iter().copied().filter(|v| b.contains(v)).collect();
+        assert_eq!(&kept, b);
+    }
+}

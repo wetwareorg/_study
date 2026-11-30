@@ -6,7 +6,7 @@ use crate::agent::{exact, parse_int, Task};
 use crate::graph::Adj;
 use crate::measure::svn_gap;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 fn one() -> f64 {
     1.0
@@ -195,6 +195,29 @@ pub fn prune(adj: &Adj, p: &Prune) -> Adj {
             fails += 1;
         }
     }
-    let all: Vec<(usize, usize)> = keep.into_iter().chain(frozen).collect();
-    build(n, &all)
+    // drop the removed edges from the original lists, so surviving neighbours keep their order
+    let mut left: HashMap<(usize, usize), usize> = HashMap::new();
+    for (u, v) in keep.into_iter().chain(frozen) {
+        *left.entry((u, v)).or_default() += 1;
+        if u != v {
+            *left.entry((v, u)).or_default() += 1;
+        } else {
+            *left.entry((u, u)).or_default() += 1;
+        }
+    }
+    adj.iter()
+        .enumerate()
+        .map(|(u, vs)| {
+            vs.iter()
+                .copied()
+                .filter(|&v| match left.get_mut(&(u, v)) {
+                    Some(c) if *c > 0 => {
+                        *c -= 1;
+                        true
+                    }
+                    _ => false,
+                })
+                .collect()
+        })
+        .collect()
 }
