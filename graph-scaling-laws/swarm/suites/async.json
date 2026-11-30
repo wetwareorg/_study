@@ -1,0 +1,722 @@
+[
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "exact",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:2",
+  "rounds": 60,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2-occ",
+   "event": 2.0,
+   "occ": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event0",
+   "event": 0.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event0",
+   "event": 0.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event0",
+   "event": 0.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event0",
+   "event": 0.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 2,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event0",
+   "event": 0.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event2",
+   "event": 2.0
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 3,
+  "why": "#8 sync vs event-gated (OCC)",
+  "mech": {
+   "name": "event0",
+   "event": 0.0
+  }
+ }
+]

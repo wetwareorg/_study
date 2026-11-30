@@ -350,3 +350,23 @@ pub fn mech_table(runs: &[Outcome]) -> String {
     }
     s
 }
+
+/// Synchronous vs. event-gated / OCC rounds (issue #8): each gated run against the "base" run
+/// with the same graph, task, agent and seed. Calls and inputs to 10% count local agents too
+/// (they spend no tokens); lambda is ln(mean calls per round) / ln N.
+pub fn async_table(runs: &[Outcome]) -> String {
+    let mut s = String::from("| graph | agent | seed | mech | calls to 0.1 | inputs to 0.1 | tokens to 0.1 | vs base (inputs) | lambda | stale | drift | base drift |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    let ki = |o: &Outcome| o.result["calls_inputs_to_error"]["0.1"].as_array().map(|a| (f(&a[0]).unwrap_or(f64::NAN), f(&a[1]).unwrap_or(f64::NAN)));
+    let num = |v: Option<f64>, p: usize| v.filter(|x| x.is_finite()).map_or("-".to_string(), |x| format!("{x:.p$}"));
+    for o in runs.iter().filter(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
+        let c = &o.config;
+        let base = runs.iter().rev().find(|b| b.config.mech.as_ref().is_some_and(|m| m.name == "base")
+            && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed);
+        let (k, kb) = (ki(o), base.and_then(ki));
+        s += &format!("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", c.graph, c.agent.trim_start_matches("llm:"), c.seed,
+            c.mech.as_ref().unwrap().name, num(k.map(|x| x.0), 0), num(k.map(|x| x.1), 0), num(f(&o.result["tokens_to_error"]["0.1"]), 0),
+            num(k.zip(kb).map(|(a, b)| a.1 / b.1), 2), num(f(&o.result["lambda"]), 2), o.result["stale"],
+            num(f(&o.result["drift"]), 2), num(base.and_then(|b| f(&b.result["drift"])), 2));
+    }
+    s
+}
