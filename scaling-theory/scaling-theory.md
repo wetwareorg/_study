@@ -153,5 +153,5 @@ MCHU-91 runs a **swarm** in development (RED team) and a **fleet** in production
 ## Reproduce
 
 ```sh
-python3 scaling-theory/check.py   # 44 checks; exits 1 if any quoted figure is missing from its source
+python3 scaling-theory/check.py   # 92 checks; exits 1 if a quoted figure is missing from the note or its source
 ```
