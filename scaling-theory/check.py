@@ -118,7 +118,9 @@ CITED = [
 
 def has(text, needle):
     """needle occurs in text as a whole figure: 1024 does not match inside 10240 or 1,024."""
-    return re.search(r"(?<![\w.,])" + re.escape(needle) + r"(?![\w]|[.,]\d)", text) is not None
+    pre = r"(?<![\w.,])" if needle[0].isalnum() else ""
+    post = r"(?![\w]|[.,]\d)" if needle[-1].isalnum() else ""
+    return re.search(pre + re.escape(needle) + post, text) is not None
 
 
 def srg_eigenvalues(k, lam, mu):
