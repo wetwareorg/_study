@@ -84,7 +84,8 @@ enum Cmd {
 }
 
 pub const AGENTS: [&str; 4] = ["google/gemma-3-4b-it", "meta-llama/llama-3.1-8b-instruct", "mistralai/ministral-8b-2512", "google/gemma-3-12b-it"];
-/// allowed only above the first rung of an escalation ladder (≈$0.006 per call with reasoning)
+/// allowed only above the first rung of an escalation ladder, or for one-round calibration
+/// (≈$0.006 per call with reasoning)
 pub const LADDER_ONLY: [&str; 1] = ["google/gemini-4-neon"];
 
 fn agents(c: &Config) -> Result<Vec<Agent>, String> {
@@ -143,7 +144,7 @@ fn validate(c: &Config) -> Result<(), String> {
     }
     for (t, a) in tiers(c).iter().enumerate() {
         match Kind::parse(a)? {
-            Kind::Llm(m) if !(AGENTS.contains(&m.as_str()) || t > 0 && LADDER_ONLY.contains(&m.as_str())) => return Err(format!("model {m} not allowed at tier {t}")),
+            Kind::Llm(m) if !(AGENTS.contains(&m.as_str()) || (t > 0 || c.rounds == 1) && LADDER_ONLY.contains(&m.as_str())) => return Err(format!("model {m} not allowed at tier {t}")),
             Kind::Noisy(s) if !(0.0..=200.0).contains(&s) => return Err("sigma must be in 0..=200".into()),
             _ => {}
         }

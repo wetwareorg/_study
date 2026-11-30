@@ -1,0 +1,106 @@
+[
+ {
+  "graph": "star:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "complete:32",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "star:16",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-12b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "rand:64:4:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-12b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "rand:64:8:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-12b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "complete:32",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-12b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-12b-it",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration"
+ },
+ {
+  "graph": "star:16",
+  "task": "avg",
+  "agent": "llm:google/gemini-4-neon",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration (top rung)"
+ },
+ {
+  "graph": "rand:16:4:1",
+  "task": "avg",
+  "agent": "llm:google/gemini-4-neon",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration (top rung)"
+ },
+ {
+  "graph": "rand:16:8:1",
+  "task": "avg",
+  "agent": "llm:google/gemini-4-neon",
+  "rounds": 1,
+  "seed": 1,
+  "why": "\u00a78 k-calibration (top rung)"
+ }
+]
