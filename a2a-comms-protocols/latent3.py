@@ -43,12 +43,12 @@ def window_logits(tok, model, chunks, idx, W):
 
 @torch.no_grad()
 def full_logits(tok, model, chunks, idx):
-    """Oracle: the receiver reads the whole chunk up to word p."""
+    """Oracle: the receiver reads the whole chunk up to word p; returns its top-1 token ids."""
     out = []
     for c, p in idx:
         words = chunks[c].split()
         a = tok(" ".join(words[: p + 1]), return_tensors="pt")["input_ids"]
-        out.append(torch.log_softmax(model(input_ids=a).logits[0, -1], -1).numpy())
+        out.append(int(model(input_ids=a).logits[0, -1].argmax()))
     return np.array(out)
 
 
@@ -82,22 +82,25 @@ def main():
             f = L.fit(S[a], S[b], tr, va)
             res = {}
             for k, v in idx.items():
-                X = S[a][[c * L.CHUNK_WORDS + p for c, p in v]]
+                X = S[a][[c * L.CHUNK_WORDS + p for c, p in v]].astype(np.float16).astype(np.float32)  # wire precision
                 res[k] = torch.log_softmax(torch.as_tensor(f(X), dtype=torch.float32) @ hb.T, -1).numpy()
             # E5 gate on the receiver's own window prediction: D = KL(p_own || p_mapped) in bits
-            def D(k):
-                po = own[k][0]
-                return (np.exp(po) * (po - res[k])).sum(-1) / math.log(2)
-            tau = float(np.quantile(D("va"), 0.95))
+            def D(k, n=128):
+                po, pm = own[k][0], res[k]
+                return np.concatenate([(np.exp(po[i:i + n]) * (po[i:i + n] - pm[i:i + n])).sum(-1)
+                                       for i in range(0, len(po), n)]) / math.log(2)
+            Dv = {k: D(k) for k in idx}
+            tau = float(np.quantile(Dv["va"], 0.95))
             ok_va, ok_te = own["va"][1] >= 0, own["te"][1] >= 0
 
             def acc(lp, k, ok):
                 return float((lp.argmax(-1) == own[k][1])[ok].mean())
             lam = max(np.linspace(0, 1, 11), key=lambda l: acc((1 - l) * own["va"][0] + l * res["va"], "va", ok_va))
             mix = (1 - lam) * own["te"][0] + lam * res["te"]
-            gated = np.where((D("te") > tau)[:, None], own["te"][0], mix)
+            gated = np.where((Dv["te"] > tau)[:, None], own["te"][0], mix)
             rows.append((a, b, lam, acc(own["te"][0], "te", ok_te), acc(res["te"], "te", ok_te), acc(mix, "te", ok_te),
-                         acc(gated, "te", ok_te), acc(full, "te", ok_te), float((D("te") > tau).mean())))
+                         acc(gated, "te", ok_te), float((full == own["te"][1])[ok_te].mean()),
+                         float((Dv["te"] > tau).mean())))
         del model
     print("\nE6 next-token accuracy at the same text budget (test positions)")
     print("    A -> B          lam   text only  vector only  text+latent  +gate  (dropped)  oracle (full text)")
