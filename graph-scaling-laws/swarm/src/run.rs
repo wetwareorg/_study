@@ -2,6 +2,7 @@
 use crate::agent::{exact, parse_int, Agent, Kind, Reply, Task};
 use crate::graph::{flood_time, parse, Graph};
 use crate::measure::{measure, operator, Metrics, Operator};
+use crate::mech::{boundary, check, prune, Mech};
 use crate::trace::{read, verify_chain, Trace};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -21,6 +22,8 @@ pub struct Config {
     pub seed: u64,
     #[serde(default)]
     pub why: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mech: Option<Mech>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -62,10 +65,54 @@ fn pi_stats(pi: &[f64], x: &[i64]) -> (f64, f64) {
     (mean, msd)
 }
 
-fn call_all(agent: &Agent, task: Task, round: u64, g: &Graph, x: &[i64], threads: usize) -> Vec<Reply> {
+/// One agent's turn: the calls it made as (tier, inputs sent, reply) and its accepted value
+/// (None: keep its own value).
+struct Turn {
+    calls: Vec<(usize, Vec<i64>, Reply)>,
+    value: Option<i64>,
+    skipped: bool,
+    /// false when every rung failed the local check: the agent kept its value and retries
+    accepted: bool,
+}
+
+fn turn(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round: u64, i: usize, inp: Vec<i64>, last: Option<&Vec<i64>>) -> Turn {
+    let Some(m) = m else {
+        let rep = agents[0].call(task, round, i, &inp);
+        return Turn { calls: vec![(0, inp, rep)], value: None, skipped: false, accepted: true };
+    };
+    let skip = Turn { calls: vec![], value: None, skipped: true, accepted: true };
+    let inp = if m.boundary {
+        match boundary(task, &inp) {
+            Some(b) if last != Some(&b) => b,
+            _ => return skip,
+        }
+    } else {
+        inp
+    };
+    let mut t = m.start_tier(tiers, inp.len());
+    let mut calls = vec![];
+    let mut j = 0;
+    loop {
+        let rep = agents[t].call(task, round, i, &inp);
+        let raw = rep.raw.clone();
+        calls.push((t, inp.clone(), rep));
+        let Some(tau) = m.verify else { return Turn { calls, value: None, skipped: false, accepted: true } };
+        let (_, err, pass) = check(task, &inp, &raw, tau);
+        if pass {
+            return Turn { calls, value: None, skipped: false, accepted: true };
+        }
+        if t + 1 >= agents.len() || err <= m.threshold(j) {
+            return Turn { calls, value: Some(inp[0]), skipped: false, accepted: false };
+        }
+        t += 1;
+        j += 1;
+    }
+}
+
+fn call_all(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round: u64, g: &Graph, x: &[i64], last: &[Option<Vec<i64>>], threads: usize) -> Vec<Turn> {
     let n = g.adj.len();
     let next = AtomicUsize::new(0);
-    let out: Mutex<Vec<Option<Reply>>> = Mutex::new(vec![None; n]);
+    let out: Mutex<Vec<Option<Turn>>> = Mutex::new((0..n).map(|_| None).collect());
     std::thread::scope(|s| {
         for _ in 0..threads.clamp(1, n) {
             s.spawn(|| loop {
@@ -73,7 +120,7 @@ fn call_all(agent: &Agent, task: Task, round: u64, g: &Graph, x: &[i64], threads
                 if i >= n {
                     break;
                 }
-                let r = agent.call(task, round, i, &inputs(g, x, i));
+                let r = turn(agents, tiers, m, task, round, i, inputs(g, x, i), last[i].as_ref());
                 out.lock().unwrap()[i] = Some(r);
             });
         }
@@ -96,9 +143,24 @@ fn accept(task: Task, inp: &[i64], raw: &str) -> (i64, bool, bool) {
     }
 }
 
-pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usize) -> Result<Outcome, String> {
-    Kind::parse(&cfg.agent)?;
-    let g = parse(&cfg.graph)?;
+/// Agents of every tier: `Config::agent` first, then the escalation ladder.
+pub fn tiers(cfg: &Config) -> Vec<String> {
+    std::iter::once(cfg.agent.clone()).chain(cfg.mech.iter().flat_map(|m| m.ladder.clone())).collect()
+}
+
+pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: usize) -> Result<Outcome, String> {
+    let tiers = tiers(cfg);
+    for a in &tiers {
+        Kind::parse(a)?;
+    }
+    if agents.len() != tiers.len() {
+        return Err(format!("{} agents for {} tiers", agents.len(), tiers.len()));
+    }
+    let mech = cfg.mech.as_ref();
+    let mut g = parse(&cfg.graph)?;
+    if let Some(p) = mech.and_then(|m| m.prune.as_ref()) {
+        g.adj = prune(&g.adj, p);
+    }
     let n = g.adj.len();
     let metrics = measure(&g);
     let op: Operator = operator(&g);
@@ -132,24 +194,45 @@ pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usiz
     let done0 = x0.iter().all(|&v| v == x0[0]);
     let mut r_all: Option<u64> = (done0 && cfg.task == Task::Max).then_some(0);
     let mut stopped = if done0 { 0 } else { cfg.rounds };
+    let mut last: Vec<Option<Vec<i64>>> = vec![None; n];
+    let (mut skips, mut by_tier, mut k_sum) = (0u64, vec![0u64; tiers.len()], 0u64);
     for r in 1..=stopped {
-        let replies = call_all(agent, cfg.task, r, &g, &x, threads);
+        let turns = call_all(agents, &tiers, mech, cfg.task, r, &g, &x, &last, threads);
         let mut nx = x.clone();
-        for (i, rep) in replies.iter().enumerate() {
+        for (i, tu) in turns.iter().enumerate() {
             let inp = inputs(&g, &x, i);
             let ex = exact(cfg.task, &inp);
-            let (got, ok, clamped) = accept(cfg.task, &inp, &rep.raw);
+            skips += tu.skipped as u64;
+            let (mut got, mut fin_ok) = (x[i], true);
+            for (c, (t, sent, rep)) in tu.calls.iter().enumerate() {
+                let (g1, ok, clamped) = accept(cfg.task, sent, &rep.raw);
+                let fin = c + 1 == tu.calls.len();
+                if fin {
+                    got = tu.value.unwrap_or(g1);
+                    fin_ok = ok;
+                }
+                tokens += rep.ptok + rep.ctok;
+                cost += rep.cost;
+                calls += 1;
+                by_tier[*t] += 1;
+                k_sum += sent.len() as u64;
+                fails += !ok as u64;
+                clamps += clamped as u64;
+                let mut body = json!({
+                    "r": r, "i": i, "k": sent.len(), "exact": exact(cfg.task, sent), "got": if fin { got } else { g1 }, "ok": ok, "clamped": clamped,
+                    "raw": rep.raw, "ptok": rep.ptok, "ctok": rep.ctok, "cost": rep.cost, "ms": rep.ms,
+                });
+                if mech.is_some() {
+                    body["t"] = json!(t);
+                    body["final"] = json!(fin);
+                }
+                tr.push("call", body);
+            }
+            if mech.is_some_and(|m| m.boundary) && !tu.calls.is_empty() {
+                last[i] = (tu.accepted && fin_ok).then(|| tu.calls[0].1.clone());
+            }
             nx[i] = got;
             errs[i].push((r, got as f64 - ex));
-            tokens += rep.ptok + rep.ctok;
-            cost += rep.cost;
-            calls += 1;
-            fails += !ok as u64;
-            clamps += clamped as u64;
-            tr.push("call", json!({
-                "r": r, "i": i, "k": inp.len(), "exact": ex, "got": got, "ok": ok, "clamped": clamped,
-                "raw": rep.raw, "ptok": rep.ptok, "ctok": rep.ctok, "cost": rep.cost, "ms": rep.ms,
-            }));
         }
         x = nx;
         let (pm, msd) = pi_stats(&op.pi, &x);
@@ -241,6 +324,12 @@ pub fn run(cfg: &Config, agent: &Agent, trace_path: Option<&Path>, threads: usiz
     let mut ak: Vec<(usize, f64, f64, f64)> = all_k.into_iter().map(|(k, s)| (k, s.0 / s.2, s.1 / s.2, s.2)).collect();
     ak.sort_by_key(|p| p.0);
     result["err_by_k"] = json!(ak);
+    if mech.is_some() {
+        result["skips"] = json!(skips);
+        result["calls_by_tier"] = json!(by_tier);
+        result["k_sum"] = json!(k_sum);
+        result["m_used"] = json!(g.adj.iter().map(Vec::len).sum::<usize>() / 2);
+    }
     tr.push("result", result.clone());
     tr.flush();
     Ok(Outcome {
@@ -281,17 +370,19 @@ pub fn verify(path: &Path) -> Result<String, String> {
     let head = verify_chain(&ev)?;
     let cfg: Config = serde_json::from_value(ev.first().ok_or("empty trace")?.body["config"].clone())
         .map_err(|e| e.to_string())?;
-    let mut replies = HashMap::new();
+    let mut replies: Vec<HashMap<(u64, usize), Reply>> = vec![HashMap::new(); tiers(&cfg).len()];
     for e in ev.iter().filter(|e| e.kind == "call") {
         let b = &e.body;
         let rep: Reply = serde_json::from_value(b.clone()).map_err(|e| e.to_string())?;
-        replies.insert((b["r"].as_u64().unwrap(), b["i"].as_u64().unwrap() as usize), rep);
+        let t = b["t"].as_u64().unwrap_or(0) as usize;
+        replies.get_mut(t).ok_or("tier out of range")?.insert((b["r"].as_u64().unwrap(), b["i"].as_u64().unwrap() as usize), rep);
     }
     // fresh private dir: create_dir fails if the name exists, so a planted symlink is never followed
     let dir = std::env::temp_dir().join(format!("replay-{}-{}", std::process::id(), &head[..16]));
     std::fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let tmp = dir.join("replay.jsonl");
-    let res = run(&cfg, &Agent::Replay(replies), Some(&tmp), 1);
+    let agents: Vec<Agent> = replies.into_iter().map(Agent::Replay).collect();
+    let res = run(&cfg, &agents, Some(&tmp), 1);
     let re = res.and_then(|_| read(&tmp));
     let _ = std::fs::remove_dir_all(&dir);
     let re = re?;

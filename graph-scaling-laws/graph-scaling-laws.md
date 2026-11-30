@@ -7,6 +7,7 @@
 - The entropy that scales is the topological entropy of the non-backtracking walk, h_top = log2(d − 1) bits per round. Information reaches all n agents in about log2 n / h_top rounds.
 - Ramanujan graphs (template: LPS) meet this bound at constant degree. So a swarm should run on a sparse Ramanujan or random regular graph with d ≈ 6–8.
 - Minimal objective set: **+** spectral gap; **−** maximum degree; **−** noise amplification tr(L⁺)/n.
+- Token mechanics (§8): send only the boundary that can change an answer (max: 0.24–0.34× calls), prune dense graphs under a spectral-gap floor (not an S_vn floor), and check each reply on its own simplex before escalating to a dearer model.
 
 Numbers come from [`scaling.py`](scaling.py) (numpy only, ~20 s); its output is in [`scaling.txt`](scaling.txt). Every claim marked (✓) is asserted there.
 
@@ -203,11 +204,80 @@ On the torus, a coalition of radius r has boundary ~r against area ~r², so dete
 - **Cost:** membership degree is 64 (128 squads per agent) at q = 2. That is above the d = 6–10 of R1, but it is a membership count, not per-call fan-in: each squad call sees three agents, and an audit touches two squads.
 - **Not measured:** H¹ of the coset complexes. The peeling F₂ solver in `complex.rs` stops at 128 free variables, so the audit table is the direct evidence. LLM squads were not run (no OpenRouter credit spent). The next test is to compare T6 drift with and without an exact anchor on ko:111 versus torus:64 at equal tokens.
 
+## 8. Token-efficient scaling mechanics
+
+WET-153 comment: *"[recurse] token-efficient-scaling-mechanics"* with five items: { AGENT, minimal_boundary }, { SIMPLEX, local-first_verification }, { ESCALATION, increasing-breakthrough_threshold }, { PRUNING, condition: von-Neumann_entropy }, { COMPLEXITY, k-simplex_scaling_model-choice }. Each is a switch on the round loop (`swarm/src/mech.rs`, `Config::mech`). google/gemini-4-neon is the top rung of the ladder and refereed this section; its ten corrections are folded in (cost total, seed-2 LPS outcome, M2 on max, the complete:64 pruning cost, M5 escalation count, the M4 and M1 causal claims, M5 on max untested, the star:64 variant count, the fixed-error claim).
+
+### 8.0 Definitions
+
+Agent i's *simplex* in round r is its call σ_i = {i} ∪ N(i), with k = |σ_i| inputs.
+
+| item | rule | parameter |
+|---|---|---|
+| **M1 minimal boundary** | send only the inputs that can change the answer. Max: own value plus the strictly larger neighbours, and no call if there are none. Avg: no call if the neighbourhood agrees. Any task: no call if the inputs equal those of the agent's last *accepted* call | — |
+| **M2 local-first verification** | before a reply spreads, check it against its own simplex: avg \|v − mean(σ)\| ≤ τ, max v = max(σ). A failed reply is not sent; the agent keeps its value | τ |
+| **M3 escalation** | a failed check climbs a model ladder (gemma-3-4b → gemma-3-12b → gemini-4-neon). The j-th climb of one call needs \|error\| > τ·γʲ, so a rung must miss by more each time | γ ≥ 1 |
+| **M4 pruning** | before the run, remove edges between the highest-degree agents while the graph stays connected and a condition holds: (vN) S_vn(G′) ≥ S_vn(G) − δ, or (gap) lazy-walk gap(G′) ≥ g | δ, g |
+| **M5 k-aware model choice** | each call starts at the cheapest rung whose calibrated mean \|error\| at its k is ≤ ε (`swarm curve`, round-1 calls) | ε |
+
+M2 is a checker, not a solver: here the check costs one sum, far less than a model call. This is the §7.0 stance (cheap checking, so the budget goes to checking) in its plainest form. On tasks without a cheap exact check, M2 needs the §7 squad audit instead and certifies consistency only.
+
+### 8.1 Calibration (round 1, iid inputs)
+
+Mean |error| of the unclamped reply (what M2 checks) by k (`suites/mech-curve.json`). A few replies far outside the input range dominate some gemma cells (4b at k = 9, 12b at k = 2):
+
+| model | k=2 | 5 | 9 | 16 | 32 | 64 | $/call |
+|---|---|---|---|---|---|---|---|
+| gemma-3-4b-it | 168 | 427 | 8,653 | 68 | 113 | 192 | 2.5·10⁻⁶ |
+| gemma-3-12b-it | 2,666 | 91 | 56 | 48 | 22 | 36 | 3·10⁻⁶ |
+| gemini-4-neon | 0.27 | 0.25 | 0.22 | 0.13 | — | — | 4–8·10⁻³ |
+
+Gemini 4 Neon is close to exact, but its reasoning is mandatory (it cannot be switched off) and costs about 1,600× a gemma call. With ε = 60, M5 starts k ≥ 9 calls on gemma-12b and all smaller calls on gemini. The gemma curves are not monotone in k, so T4's rising-error law fails for gemma-12b here.
+
+### 8.2 Results
+
+Ratios are against a "base" run with the same graph, task, first agent and seed (`swarm score --mech`). Free agents (noisy:8 avg, noisy:1 max, 60 rounds, 2 seeds, `ledger/mech-free.jsonl`), and gemma-3-4b (20 rounds at n ≥ 64, 8 rounds with ladders at n = 16, 1 seed, `ledger/mech-llm.jsonl`, $3.33 with calibration).
+
+| item | free agents | LLM (gemma-3-4b first) |
+|---|---|---|
+| M1 boundary, max | same flooding round on 7 of 8 runs, calls 0.24–0.34×, inputs 0.16–0.24×. LPS seed 2: base never finished in 60 rounds, boundary flooded in 16 (calls 0.06×) | $ 0.31–0.53×. No max run finished in 20 rounds, base or not |
+| M1 boundary, avg | no saving except star (leaves agree with the hub): calls 0.38–0.40× | star $ 0.57×, rand:64:6 $ 0.90× (163 unchanged-input skips), complete/LPS 1.0× |
+| M2 verify (γ = 1) | avg: calls 1.60–1.66×; drift near 0 on rand/LPS but not better than base on complete and star. max: no escalations; on LPS seed 2 the check blocked valid-but-wrong replies and the run flooded in 16 rounds (base never) | avg rand:16: final error −27 → −2 at 830× $. max: rand:16 floods in 4 rounds and complete:16 in 1 (base never), at 36× $ ($0.01–0.03) |
+| M3 escalate (γ = 4) | fewer top-rung calls (0 vs 155), drift grows | avg rand:16: top-rung calls 59 → 38, $ 0.61× of M2, final error −13 |
+| M4 vN, δ = 0.05 bits | K64: 2016 → 423 edges; rand:64:6: 192 → 149 | rand:64:6 avg never reached 10% (spread 1,102 vs 0.3) |
+| M4 gap, g = 0.15 | K64: 2016 → 140; rand:64:6 and star untouched | complete:64 max $ 0.18×; LPS avg $ 0.71× with rounds to 10% 3 → 6 and final error 59 → 9; complete:64 avg $ 1.96× (rounds to 10% 1 → 6, final error 191 → −6) |
+| M1 + M4 gap | — | LPS max $ 0.15× and 86% vs 33% of agents at the max; complete:64 max $ 0.05× |
+| M5 k-choice (ε = 60) | — | rand:16 avg: all calls on gemini, final error 0.2, 1,800× $. complete:16: k = 16 starts on gemma-12b, but all 16 of its calls escalate to gemini (32 calls) |
+| all five | — | complete:16 avg: pruning drops k to ≈ 3, so M5 sends every call to gemini (128 calls, $0.48) |
+
+What holds:
+
+1. **M4 needs the gap condition, not S_vn.** On a sparse graph S_vn stays near log₂ n as edges go (§1): the vN rule pruned 43 of 192 edges of rand:64:6, the gap rule none. Free averaging still reached 10% in 5 rounds (base 4–5), but the gemma-3-4b run on the vN-pruned graph never did (spread 1,102 vs 0.3). On a dense graph the vN rule stops too early (423 edges left on K64 vs 140). PRUNING keeps its form, with the condition replaced: *prune while gap ≥ g*.
+2. **M1 is the cheap win for monotone tasks.** For max it cuts calls 3–4× at no loss in rounds with free agents and halves LLM cost. For averaging it saves only where neighbours agree exactly (stars) or a deterministic model repeats itself (13% of calls on rand:64:6).
+3. **M2 + M3 buy correctness, not tokens.** The local check is free; the rungs above it are not. With gemini on top, any ladder costs 30–1,800× a gemma run. It is worth it only where a wrong answer is expensive (max flooding finished only with the ladder). γ trades top-rung calls for error.
+4. **M5 is only as good as its curve.** It routes by k, and pruning changes k. Calibrate after pruning. M5 was tested only on averaging, with the averaging curve.
+
+What does not hold:
+
+- Single LLM seeds vary a lot run to run: star:64 max base ended with 48% of agents at the max, and all four variants (two with M1, two with pruning that removed no edge, so the same graph, though those two runs listed neighbours in a different order) ended at 1.6%. That failure is not specific to M1. LLM ratios above are single-seed measurements, not effect sizes.
+- No run measured tokens to a fixed error at equal budget. All runs used fixed round caps (or stopped at agreement) and ended at different errors, so $ ratios and errors must be read together. M5 was tested only on n = 16 LLM averaging.
+
+### 8.3 Rules (extend §7.1)
+
+| # | Rule | From |
+|---|---|---|
+| R7 | Monotone tasks (max, union, reachability): send only the boundary that can change the answer; skip calls whose inputs are unchanged | M1 |
+| R8 | Check each reply on its own simplex before it spreads, when a cheap check exists | M2 |
+| R9 | Escalate on failed checks, with γ > 1 and a top rung priced into the budget | M2, M3 |
+| R10 | Sparsify dense graphs under a spectral-gap floor, never an S_vn floor | M4 |
+| R11 | Recalibrate the k-error curve after pruning and per task, then route by k | M5 |
+
 ## Open questions
 
 1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets.
 2. Directed or asynchronous routing (Random-NoDup re-samples each round) uses the spectral gap of a product of random matrices, not that of a fixed graph.
 3. For n ≈ 20 (a fleet), log_{d−1} n < 2, so topology barely matters. The laws above apply from about 10² agents.
+4. §8 at equal budget: tokens to a fixed error for each mechanic, several LLM seeds, and a ladder whose top rung is priced near the bottom one (gemini's mandatory reasoning makes it ≈1,600× gemma).
 
 ## Sources
 

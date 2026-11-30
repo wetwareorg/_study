@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use swarm::agent::{Agent, Kind, Task};
 use swarm::graph::parse;
-use swarm::run::{run, Config, Outcome};
+use swarm::run::{run, tiers, Config, Outcome};
 use swarm::score;
 use swarm::trace::Trace;
 
@@ -72,10 +72,25 @@ enum Cmd {
         ledger: PathBuf,
         #[arg(long)]
         runs: bool,
+        /// mechanics vs. baseline table (note §8)
+        #[arg(long)]
+        mech: bool,
+    },
+    /// calibrated |error| by inputs k per agent from round-1 averaging calls, as Mech::curve JSON
+    Curve {
+        #[arg(long)]
+        ledger: PathBuf,
     },
 }
 
 pub const AGENTS: [&str; 4] = ["google/gemma-3-4b-it", "meta-llama/llama-3.1-8b-instruct", "mistralai/ministral-8b-2512", "google/gemma-3-12b-it"];
+/// allowed only above the first rung of an escalation ladder, or for one-round calibration
+/// (≈$0.006 per call with reasoning)
+pub const LADDER_ONLY: [&str; 1] = ["google/gemini-4-neon"];
+
+fn agents(c: &Config) -> Result<Vec<Agent>, String> {
+    tiers(c).iter().map(|a| Agent::new(&Kind::parse(a)?, c.seed)).collect()
+}
 
 fn load(ledger: &Path) -> Vec<Outcome> {
     let Ok(f) = std::fs::File::open(ledger) else { return vec![] };
@@ -88,7 +103,8 @@ fn append(ledger: &Path, o: &Outcome) {
 }
 
 fn slug(c: &Config) -> String {
-    format!("{}-{:?}-{}-s{}", c.graph, c.task, c.agent.trim_start_matches("llm:"), c.seed)
+    let m = c.mech.as_ref().map_or(String::new(), |m| format!("-{}", m.name));
+    format!("{}-{:?}-{}{m}-s{}", c.graph, c.task, c.agent.trim_start_matches("llm:"), c.seed)
         .to_lowercase()
         .chars()
         .map(|ch| if ch.is_ascii_alphanumeric() || ch == '-' || ch == '.' { ch } else { '_' })
@@ -98,11 +114,22 @@ fn slug(c: &Config) -> String {
 /// Rough upper bound on a run's cost, used to reject runaway proposals.
 fn est_cost(c: &Config) -> Result<f64, String> {
     let g = parse(&c.graph)?;
-    if !c.agent.starts_with("llm:") {
-        return Ok(0.0);
-    }
     let toks: usize = g.adj.iter().map(|v| 30 + 2 * (v.len() + 1)).sum();
-    Ok(toks as f64 * c.rounds as f64 * 0.2e-6)
+    let calls = (g.adj.len() as u64 * c.rounds) as f64;
+    // ladder rungs are charged as if 10% of calls reach each of them
+    Ok(tiers(c)
+        .iter()
+        .enumerate()
+        .map(|(t, a)| {
+            // k-aware routing (eps) may start every call on any rung
+            let share = if t == 0 || c.mech.as_ref().is_some_and(|m| m.eps.is_some()) { 1.0 } else { 0.1 };
+            match a.strip_prefix("llm:") {
+                None => 0.0,
+                Some(m) if LADDER_ONLY.contains(&m) => share * calls * 0.006,
+                Some(_) => share * toks as f64 * c.rounds as f64 * 0.2e-6,
+            }
+        })
+        .sum())
 }
 
 fn validate(c: &Config) -> Result<(), String> {
@@ -112,14 +139,16 @@ fn validate(c: &Config) -> Result<(), String> {
     if n > 512 || edges > 70_000 {
         return Err(format!("{}: too large (n {n}, 2m {edges})", c.graph));
     }
-    let cap = if c.agent.starts_with("llm:") { 60 } else { 5000 };
+    let cap = if tiers(c).iter().any(|a| a.starts_with("llm:")) { 60 } else { 5000 };
     if c.rounds == 0 || c.rounds > cap {
         return Err(format!("rounds must be 1..={cap}"));
     }
-    match Kind::parse(&c.agent)? {
-        Kind::Llm(m) if !AGENTS.contains(&m.as_str()) => return Err(format!("model {m} not allowed")),
-        Kind::Noisy(s) if !(0.0..=200.0).contains(&s) => return Err("sigma must be in 0..=200".into()),
-        _ => {}
+    for (t, a) in tiers(c).iter().enumerate() {
+        match Kind::parse(a)? {
+            Kind::Llm(m) if !(AGENTS.contains(&m.as_str()) || (t > 0 || c.rounds == 1) && LADDER_ONLY.contains(&m.as_str())) => return Err(format!("model {m} not allowed at tier {t}")),
+            Kind::Noisy(s) if !(0.0..=200.0).contains(&s) => return Err("sigma must be in 0..=200".into()),
+            _ => {}
+        }
     }
     if est_cost(c)? > 1.5 {
         return Err(format!("{}: estimated cost too high", c.graph));
@@ -130,9 +159,9 @@ fn validate(c: &Config) -> Result<(), String> {
 fn execute(c: &Config, ledger: &Path, traces: &Path, threads: usize) -> Result<Outcome, String> {
     let k = load(ledger).len();
     let path = traces.join(format!("{k:04}-{}.jsonl", slug(c)));
-    let agent = Agent::new(&Kind::parse(&c.agent)?, c.seed)?;
+    let agents = agents(c)?;
     let t0 = Instant::now();
-    let o = run(c, &agent, Some(&path), threads)?;
+    let o = run(c, &agents, Some(&path), threads)?;
     append(ledger, &o);
     eprintln!("[{k}] {} {:?} {} -> {} ({:.0}s, ${:.4})", c.graph, c.task, c.agent, o.result, t0.elapsed().as_secs_f64(), o.result["cost"].as_f64().unwrap_or(0.0));
     Ok(o)
@@ -168,11 +197,11 @@ fn main() {
     match cli.cmd {
         Cmd::Run { graph, task, agent, rounds, seed, ledger, traces, threads } => {
             let task: Task = serde_json::from_value(json!(task)).expect("task avg|max");
-            let c = Config { graph, task, agent, rounds, seed, why: String::new() };
+            let c = Config { graph, task, agent, rounds, seed, why: String::new(), mech: None };
             match ledger {
                 Some(l) => { execute(&c, &l, &traces, threads).unwrap(); }
                 None => {
-                    let o = run(&c, &Agent::new(&Kind::parse(&c.agent).unwrap(), seed).unwrap(), None, threads).unwrap();
+                    let o = run(&c, &agents(&c).unwrap(), None, threads).unwrap();
                     println!("{}", serde_json::to_string_pretty(&json!({"prediction": o.prediction, "result": o.result})).unwrap());
                 }
             }
@@ -188,13 +217,18 @@ fn main() {
                 }
             }
         }
-        Cmd::Score { ledger, runs } => {
+        Cmd::Score { ledger, runs, mech } => {
             let rs = load(&ledger);
             if runs {
                 println!("{}", score::runs_table(&rs));
             }
-            println!("{}", score::table(&rs));
+            if mech {
+                println!("{}", score::mech_table(&rs));
+            } else {
+                println!("{}", score::table(&rs));
+            }
         }
+        Cmd::Curve { ledger } => println!("{}", serde_json::to_string_pretty(&score::curve(&load(&ledger))).unwrap()),
         Cmd::Loop { ledger, traces, proposer, claims, budget, hours, threads } => {
             let t0 = Instant::now();
             let mut log = Trace::new(Some(&traces.join(format!("proposer-{}.jsonl", load(&ledger).len())))).unwrap();

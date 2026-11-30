@@ -1,0 +1,1698 @@
+[
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "noisy:8",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:2",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 1,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "verify",
+   "verify": 4.0,
+   "gamma": 1.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "escalate",
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ]
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "noisy:1",
+  "rounds": 60,
+  "seed": 2,
+  "why": "\u00a78 mechanics, free calibration",
+  "mech": {
+   "name": "all",
+   "boundary": true,
+   "verify": 4.0,
+   "gamma": 2.0,
+   "ladder": [
+    "noisy:0.3",
+    "exact"
+   ],
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ }
+]

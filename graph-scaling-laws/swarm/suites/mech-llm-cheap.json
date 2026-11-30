@@ -1,0 +1,530 @@
+[
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "complete:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "star:64",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "avg",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary",
+   "boundary": true
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-svn",
+   "prune": {
+    "svn_loss": 0.05
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "prune-gap",
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "max",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 20,
+  "seed": 1,
+  "why": "\u00a78 gemma-only mechanics",
+  "mech": {
+   "name": "boundary+prune-gap",
+   "boundary": true,
+   "prune": {
+    "gap_min": 0.15
+   }
+  }
+ }
+]
