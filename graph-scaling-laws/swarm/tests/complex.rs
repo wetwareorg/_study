@@ -62,3 +62,10 @@ fn h1_on_coset_complexes() {
         }
     }
 }
+
+#[test]
+#[ignore]
+fn h1_gives_up_on_ko1000() {
+    // ~25 s to build; must return None within the memory budget instead of being killed
+    assert!(h1(&parse_complex("ko:1000").unwrap()).is_none());
+}
