@@ -97,9 +97,9 @@ fn turn(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round:
         let raw = rep.raw.clone();
         calls.push((t, inp.clone(), rep));
         let Some(tau) = m.verify else { return Turn { calls, value: None, skipped: false, accepted: true } };
-        let (v, err, pass) = check(task, &inp, &raw, tau);
+        let (_, err, pass) = check(task, &inp, &raw, tau);
         if pass {
-            return Turn { calls, value: v, skipped: false, accepted: true };
+            return Turn { calls, value: None, skipped: false, accepted: true };
         }
         if t + 1 >= agents.len() || err <= m.threshold(j) {
             return Turn { calls, value: Some(inp[0]), skipped: false, accepted: false };
