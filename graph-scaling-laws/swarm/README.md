@@ -9,14 +9,17 @@ Tests the claims in [`../graph-scaling-laws.md`](../graph-scaling-laws.md) with 
 | `swarm suite <file.json>` | runs every config in a JSON array that is not yet in the ledger |
 | `swarm loop` | auto-research: a proposer model reads [`claims.md`](claims.md), the test table and the ledger, then picks configs that could falsify the note; stops at the OpenRouter key's usage budget or time limit |
 | `swarm score` | objective tests T1–T6 over a ledger (`--runs` adds the per-run table) |
+| `complex <spec>... [--audit]` | builds a 2-complex of squads and prints degree, link and skeleton spectra, H¹(F₂) and seam rejection; `--audit` prints the planted-coalition table of note §7.3 |
 | `trace verify <file>...` | checks every SHA-256 link, then replays the run offline from the recorded replies and compares every event (proposer logs are chain-checked only) |
 
 Graph specs: `ring:n`, `star:n`, `tree:n`, `complete:n`, `exp:n`, `rand:n:d:seed` (even d), `lps:p:q` (distinct primes ≡ 1 mod 4).
+Complex specs: `ko:<f in binary>` (Kaufman–Oppenheim coset complex of EL₃(F₂[t]/f), e.g. `ko:1000` = t³), `torus:m`, `rand3:n:k:seed` (k random partitions into squads), `clique:<graph spec>`.
 Agents: `exact`, `noisy:<sigma>`, `llm:<openrouter-model>`.
 
 ```sh
 cargo build --release && cargo test --release
 ./target/release/measure lps:13:5 rand:128:6:1 star:128
+./target/release/complex torus:256 rand3:65536:6:1 ko:111 ko:1000 && ./target/release/complex --audit torus:256 ko:111 ko:1000
 ./target/release/swarm suite suites/exact.json --ledger ledger/exact.jsonl --traces traces/exact   # free, deterministic
 OPENROUTER_KEY=... ./target/release/swarm suite suites/llm.json --ledger ledger/llm.jsonl --traces traces/llm
 OPENROUTER_KEY=... ./target/release/swarm loop --ledger ledger/all.jsonl --traces traces/loop --claims claims.md --budget 45 --hours 7

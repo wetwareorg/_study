@@ -101,6 +101,71 @@ What this changes in §4–5:
 - **LLM max-propagation is unreliable.** 82% of runs never spread the max, even on expanders. Do not rely on gossip for "best answer wins". Carry the answer with its provenance and check it exactly.
 - Slow graphs (ring, tree) are censored at the round limit, so they test reach and not steady-state noise.
 
+## 7. Flatten, then upgrade: squads on a high-dimensional expander
+
+WET-153 comment: *"[assume] P=NP mod P. FLATTEN metaheuristics (SCALING agents); THEN UPGRADE architecture"* to a high-dimensional expander (HDX). This section makes no complexity claim. It reads the assumption as **construct, don't search**: every rule below is an explicit construction or a fixed test, and none needs the §6 proposer loop.
+
+### 7.1 Flattened rules (what §6 leaves once the loop is removed)
+
+| # | Rule | From |
+|---|---|---|
+| R1 | Pairwise routing: a random d-regular graph, d = 6–10 (LPS when n fits a prime pair) | T5, §2 |
+| R2 | Measure the k-error curve once per model, then set d below that model's knee | T4 |
+| R3 | Rank candidate topologies by gap and noise; never trust their absolute level for LLMs | T2b, T3c |
+| R4 | Every answer travels with provenance and is checked exactly (tool, checker or re-sum); never gossip "best answer wins" | T1b, T6 |
+| R5 | n ≲ 20: topology is irrelevant (log_{d−1} n < 2); use a small complete graph | §3 |
+| R6 | n ≳ 10²: add the squad layer of §7.2 for auditing | §7.3 |
+
+### 7.2 Upgrade: squads as triangles of a 2-dimensional HDX
+
+A *squad* is three agents that answer the same sub-task together. A squad system is a pure 2-complex X (vertices = agents, triangles = squads). The HDX properties that matter, each measured by `swarm/target/release/complex`:
+
+- **Bounded degree.** Each agent sits in a constant number of squads as n → ∞.
+- **Local expansion.** The *link* of agent v (the graph on its squad-mates, with an edge for each squad) is connected and has a second walk eigenvalue λ₂ bounded away from 1.
+- **Global expansion (trickling down).** By Garland and Oppenheim, connected links with λ₂ ≤ λ < ½ force the 1-skeleton to have λ₂ ≤ λ/(1−λ).
+- **Overlap.** Each pair of squad-mates shares a constant number of squads, so two squads can be compared on a shared edge.
+
+LPS graphs cannot be used for this. Their girth is about log n, so they have no triangles and their clique complex is empty (`clique:lps:13:5` → 0 squads). The construction used is the **Kaufman–Oppenheim coset complex** (arXiv:1710.05304). Take G = EL₃(F_q[t]/⟨f⟩) and K_i = ⟨e_{j,j+1}(a + bt) : j ≠ i⟩ (indices mod 3, so j = 2 is the corner entry e_{2,0}). Vertices are the cosets gK_i and squads are the triples {gK₀, gK₁, gK₂}. For f = tˢ with s > 2 the theorem gives bounded degree, connected links with λ₂ ≤ 1/√q, and one-sided local spectral expansion. The construction is explicit: `ko:1000` (q = 2, f = t³) has 258 048 agents and 11 010 048 squads and builds in about 25 s.
+
+| complex | agents | squads | agent degree | squads/agent | squads/edge | links connected | link λ₂ | 1-skeleton λ₂ |
+|---|---|---|---|---|---|---|---|---|
+| torus:256 (triangulated grid) | 65 536 | 131 072 | 6 | 6 | 2 | yes | 0.500 | 0.9998 → 1 |
+| rand3:65536:6:1 (6 random squad partitions) | 65 535 | 131 070 | 12 | 6 | 1–2 | **no** | 1 | 0.610 |
+| clique:complete:24 | 24 | 2 024 | 23 | 253 | 22 | yes | 0 | −0.04 |
+| ko:100 (s = 2, outside the theorem) | 2 016 | 43 008 | 32 | 64 | 4 | yes | 0.707 | 0.540 |
+| ko:111 (f = t² + t + 1, so F₄; outside the theorem) | 2 835 | 60 480 | 32 | 64 | 4 | yes | 0.500 | 0.422 |
+| **ko:1000 (s = 3)** | **258 048** | **11 010 048** | **64** | **128** | **4** | **yes** | **0.707 = 1/√2** | **0.540** |
+
+Link λ₂ = 1/√2 matches the theorem's 1/√q bound exactly. With q = 2 that is above ½, so the Garland bound is vacuous and the skeleton gap is measured directly. Larger q (q = 4 gives link λ₂ ≤ ½) needs F_q arithmetic that `complex.rs` does not implement yet.
+
+Each baseline fails one HDX property:
+
+- **Torus:** expanding links, but the skeleton gap closes as n grows, and H¹(X; F₂) = F₂² gives two global "seams". A seam is an edge labelling that passes every squad parity check (rejection 0) yet is 682 edge-flips from any consistent labelling.
+- **Random squads:** no two squads share an edge, so links are disjoint matchings and no overlap exists to audit.
+- **Complete complex:** a perfect HDX, but its degree is n − 1.
+
+### 7.3 Audit: can a coalition of squads hide?
+
+Plant a coalition, a connected ball of squads (BFS over shared edges) that all report the same wrong but self-consistent view. The auditor samples one uniform pair of squads sharing an edge and rejects if their views disagree, i.e. exactly one squad is in the coalition. The table gives the exact rejection probability divided by the coalition's share of squads, minimised over 4 ball centres (`complex --audit`). The coalition's share upper-bounds its distance to a consistent assignment, so each entry is a lower bound on rejection/distance for that coalition.
+
+| coalition share | 0.1% | 1% | 5% | 10% | 25% | 50% |
+|---|---|---|---|---|---|---|
+| torus:64 | 0.815 | 0.244 | 0.124 | 0.078 | 0.050 | 0.040 |
+| torus:256 | 0.192 | 0.068 | 0.032 | 0.021 | 0.014 | 0.009 |
+| rand3:65536:6:1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ko:100 | 1.061 | 0.834 | 0.784 | 0.769 | 0.673 | 0.512 |
+| ko:111 | 1.126 | 0.905 | 0.853 | 0.833 | 0.772 | 0.582 |
+| ko:1000 | 0.964 | 0.909 | 0.865 | 0.828 | 0.713 | 0.514 |
+
+On the torus, a coalition of radius r has boundary ~r against area ~r², so detection per corrupted squad falls like 1/r and gets worse with n. On the coset complexes it stays above 0.5 up to half the fleet and does not drop from 2 016 to 258 048 agents. A constant number of sampled squad pairs therefore detects any planted coalition of constant share. Random squads give the auditor nothing to compare.
+
+### 7.4 What the upgrade does and does not buy
+
+- **Does:** the audit's cost per check is fixed (two squads, three agents each, one shared edge), however large the fleet. Its detection rate per corrupted squad is a constant set by the algebra, not by a proposer.
+- **Does not:** agreement certifies consistency, not correctness. A fleet-wide consistent error (the §6 T6 drift is biased, not random) passes every agreement test. R4's exact anchor is still required.
+- **Cost:** membership degree is 64 (128 squads per agent) at q = 2. That is above the d = 6–10 of R1, but it is a membership count, not per-call fan-in: each squad call sees three agents, and an audit touches two squads.
+- **Not measured:** H¹ of the coset complexes. The peeling F₂ solver in `complex.rs` stops at 128 free variables, so the audit table is the direct evidence. LLM squads were not run (no OpenRouter credit spent). The next test is to compare T6 drift with and without an exact anchor on ko:111 versus torus:64 at equal tokens.
+
 ## Open questions
 
 1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets.
@@ -109,4 +174,4 @@ What this changes in §4–5:
 
 ## Sources
 
-Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150.
+Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests).
