@@ -96,6 +96,8 @@ E2 is the linear, cheapest version of that idea, so its numbers are a floor. For
 
 E5 calibrates the per-vector contradiction gate D = KL(p_own ‖ p_mapped) at 5% false rejects on validation word positions, then tests it per vector (mean over pairs): false rejects 4.7% (✓), vectors from the same word position of a different test chunk false accept 4.2%, AUC 0.989 (✓). Hostile maps: steering a quarter of the way to a target state, false accept 32%, AUC 0.86; full steering 23%, AUC 0.91 (✗, the target was ≤ 10%); a bias shift of 0.5 passes 66% of the time, AUC 0.77. With Pythia as receiver every hostile map passes about 94% of the time. The gate is a consistency check, not a defence against maps: trusting a map stays a pinning decision (`latent-a2a.md` §6).
 
+**Task benchmark (`latent3.txt`, research#11).** E6 asks whether one mapped vector helps a receiver at a fixed text budget. The sender has read a whole 96-word chunk; the receiver gets only the last W = 4 words before position p, plus (latent arm) the sender's word-final state at p mapped by the E2 ridge map, and mixes the two next-token distributions with a weight chosen on validation positions. Top-1 next-token accuracy on test positions (mean over 12 ordered pairs): text only 0.207, text + latent 0.265, full-text oracle 0.336. The vector adds +0.059 (range +0.047 to +0.077) and closes 45% of the gap to reading the whole chunk, for 1.2–1.8 KB of float16 on the wire and the same 4-word prefill (✓ mean, ✓ every pair). The E5 gate drops about 4% of vectors and costs 1.2 points (0.253; ✗, the target was ≤ 1 point), so at a 5% false-reject target it trades some accuracy for the consistency check.
+
 ## 4. Scaling with n agents
 
 | Topology | maps to train | hops per message | joining agent needs | measured cost |
@@ -132,4 +134,5 @@ python3 -m venv .venv-a2a && .venv-a2a/bin/pip install torch==2.15.0 transformer
 cd a2a-comms-protocols && ../.venv-a2a/bin/python latent.py > latent.txt   # 520 chunks, ~15 min on 8 CPU cores
 ../.venv-a2a/bin/python latent.py 30                                      # quick run, ~2 min, weaker numbers
 ../.venv-a2a/bin/python latent2.py 300 > latent2.txt  # draft-1 E3-E5, ~32 min on 8 CPU cores
+../.venv-a2a/bin/python latent3.py 300 4 > latent3.txt  # E6 task benchmark, ~26 min on 8 CPU cores
 ```
