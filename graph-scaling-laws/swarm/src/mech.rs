@@ -46,6 +46,16 @@ pub struct Mech {
     /// COMPLEXITY: start each call at the cheapest tier whose calibrated |error|(k) <= eps
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub eps: Option<f64>,
+    /// EVENT (issue #8): an agent calls only when one of its inputs moved since its last call:
+    /// by more than theta (avg) or up (max). `Some(0.0)` skips only exactly repeated inputs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event: Option<f64>,
+    /// OCC (issue #8): replies commit one at a time in a seeded order. Each reply is based on the
+    /// revisions of its own neighbourhood when it was read; if any of them moved before it commits
+    /// it is dropped (stale) and re-planned next round. Revisions are per agent, so the check is
+    /// local to N(i) and there is no global counter to contend on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub occ: bool,
     /// calibrated mean |error| by inputs k per agent: [[k, err], ...] (from `swarm curve`)
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub curve: BTreeMap<String, Vec<(usize, f64)>>,
@@ -104,6 +114,17 @@ pub fn check(task: Task, inp: &[i64], raw: &str, tau: f64) -> (Option<i64>, f64,
         Task::Max => err == 0.0,
     };
     (Some(v), err, pass)
+}
+
+/// EVENT gate: true when the call can change something, i.e. an input moved since `last`
+/// (by more than theta for avg, upwards for max). No previous call, or a different input
+/// shape, always calls.
+pub fn moved(task: Task, inp: &[i64], last: Option<&Vec<i64>>, theta: f64) -> bool {
+    let Some(prev) = last.filter(|p| p.len() == inp.len()) else { return true };
+    match task {
+        Task::Avg => inp.iter().zip(prev).any(|(a, b)| (a - b).abs() as f64 > theta),
+        Task::Max => inp.iter().zip(prev).any(|(a, b)| a > b),
+    }
 }
 
 /// Minimal boundary of agent i: its own value first, then only the neighbours that can change

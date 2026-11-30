@@ -195,20 +195,138 @@ pub fn runs_table(runs: &[Outcome]) -> String {
     s
 }
 
-/// Calibrated mean |error| by inputs k per agent, from round-1 calls of averaging runs without
-/// mechanics (round-1 inputs are iid, so error depends only on k). Feeds `Mech::curve`.
-pub fn curve(runs: &[Outcome]) -> BTreeMap<String, Vec<(usize, f64)>> {
-    let mut acc: BTreeMap<String, BTreeMap<usize, (f64, f64)>> = BTreeMap::new();
-    for o in runs.iter().filter(|o| o.config.task == Task::Avg && o.config.mech.is_none()) {
+/// Robust statistic of a sample of |error|s for `curve`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+pub enum Stat {
+    /// the raw mean (the original calibration, sensitive to unclamped outliers)
+    Mean,
+    /// mean after dropping the top and bottom 10%
+    Trimmed,
+    Median,
+    P90,
+}
+
+pub fn robust(v: &mut [f64], stat: Stat) -> f64 {
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let n = v.len();
+    let q = |p: f64| v[((p * (n - 1) as f64).round() as usize).min(n - 1)];
+    match stat {
+        Stat::Mean => v.iter().sum::<f64>() / n as f64,
+        Stat::Trimmed => {
+            let cut = n / 10;
+            let w = &v[cut..n - cut];
+            w.iter().sum::<f64>() / w.len() as f64
+        }
+        Stat::Median => q(0.5),
+        Stat::P90 => q(0.9),
+    }
+}
+
+/// Calibrated |error| by inputs k per agent and task, from round-1 calls (round-1 inputs are
+/// iid, so error depends only on k). Feeds `Mech::curve`.
+///
+/// With `post_prune`, runs whose mechanics prune the graph are read too, so the curve is
+/// measured at the degrees the pruned graph actually has (issue #10); only each node's first
+/// call counts, keyed by the tier it was routed to.
+pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTreeMap<String, Vec<(usize, f64)>> {
+    let mut acc: BTreeMap<String, BTreeMap<usize, Vec<f64>>> = BTreeMap::new();
+    for o in runs.iter().filter(|o| o.config.task == task) {
+        let pruned = o.config.mech.as_ref().is_some_and(|m| m.prune.is_some());
+        if !(o.config.mech.is_none() || post_prune && pruned) {
+            continue;
+        }
+        let tiers = crate::run::tiers(&o.config);
         let Ok(ev) = read(Path::new(&o.trace)) else { continue };
+        let mut seen = std::collections::HashSet::new();
         for b in ev.iter().filter(|e| e.kind == "call" && e.body["r"] == 1).map(|e| &e.body) {
+            // a node's first call of the round, at whatever tier it was routed to; later calls are
+            // escalations, which see only replies the rung below failed (a biased sample)
+            if !seen.insert(b["i"].as_u64()) {
+                continue;
+            }
             // the unclamped reply, as the local check (M2) parses it; failed calls carry no error
             let Some(v) = b["raw"].as_str().filter(|r| !r.starts_with("ERR ")).and_then(parse_int) else { continue };
-            let s = acc.entry(o.config.agent.clone()).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default();
-            *s = (s.0 + (v as f64 - f(&b["exact"]).unwrap()).abs(), s.1 + 1.0);
+            let agent = tiers[b["t"].as_u64().unwrap_or(0) as usize].clone();
+            acc.entry(agent).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default()
+                .push((v as f64 - f(&b["exact"]).unwrap()).abs());
         }
     }
-    acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, s)| (k, s.0 / s.1)).collect())).collect()
+    acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, mut e)| (k, robust(&mut e, stat))).collect())).collect()
+}
+
+/// Mean and 95% normal-approximation half-width.
+fn ci(v: &[f64]) -> (f64, f64) {
+    let n = v.len() as f64;
+    let m = v.iter().sum::<f64>() / n;
+    if v.len() < 2 {
+        return (m, f64::NAN);
+    }
+    let sd = (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0)).sqrt();
+    (m, 1.96 * sd / n.sqrt())
+}
+
+/// tokens and $ to reach `target` (avg: rms fraction such as "0.1"; max: "all"). Ledgers written
+/// before `tokens_to_error` existed fall back to `tokens_r10` and the run's mean $/token.
+fn to_error(o: &Outcome, target: &str) -> Option<(f64, f64)> {
+    let r = &o.result;
+    if let (Some(t), Some(c)) = (f(&r["tokens_to_error"][target]), f(&r["cost_to_error"][target])) {
+        return Some((t, c));
+    }
+    if r.get("tokens_to_error").is_some() {
+        return None;
+    }
+    let t = match (o.config.task, target) {
+        (Task::Avg, "0.1") => f(&r["tokens_r10"])?,
+        (Task::Max, "all") if r["r_all"].is_number() => f(&r["tokens"])?,
+        _ => return None,
+    };
+    let per = f(&r["cost"]).unwrap_or(0.0) / f(&r["tokens"]).filter(|x| *x > 0.0).unwrap_or(1.0);
+    Some((t, t * per))
+}
+
+/// Equal-budget comparison of mechanics (issue #10): for each (graph, task, first agent) and
+/// mechanic, over all seeds, the share of runs that reach the target and the mean tokens and $
+/// to get there with 95% intervals. A row is on the Pareto front when no other mechanic on the
+/// same graph reaches the target at least as often for at most the same mean $, strictly better
+/// in one.
+/// Whether the run's ledger row can say if it reached `target` (older rows only know 0.1 / all).
+fn measured(o: &Outcome, target: &str) -> bool {
+    o.result.get("tokens_to_error").is_some() || matches!((o.config.task, target), (Task::Avg, "0.1") | (Task::Max, "all"))
+}
+
+pub fn pareto_table(runs: &[Outcome], target: &str) -> String {
+    let mut groups: BTreeMap<(String, String, String), BTreeMap<String, Vec<&Outcome>>> = BTreeMap::new();
+    for o in runs.iter().filter(|o| o.config.mech.is_some()) {
+        let c = &o.config;
+        let tgt_ok = matches!((c.task, target), (Task::Max, "all") | (Task::Avg, _)) && !(c.task == Task::Avg && target == "all");
+        if !tgt_ok || !measured(o, target) {
+            continue;
+        }
+        // one run per seed: the latest, if a suite was appended to a ledger that already had it
+        let seeds = groups.entry((c.graph.clone(), format!("{:?}", c.task), c.agent.clone())).or_default()
+            .entry(c.mech.as_ref().unwrap().name.clone()).or_default();
+        seeds.retain(|p| p.config.seed != c.seed);
+        seeds.push(o);
+    }
+    let mut s = format!("| graph | task | agent | mech | seeds | reach {target} | tokens to {target} (95% CI) | $ to {target} (95% CI) | pareto |\n|---|---|---|---|---|---|---|---|---|\n");
+    for ((g, task, agent), mechs) in groups {
+        let rows: Vec<(String, usize, f64, (f64, f64), (f64, f64))> = mechs.iter().map(|(m, os)| {
+            let hit: Vec<(f64, f64)> = os.iter().filter_map(|o| to_error(o, target)).collect();
+            let (t, c): (Vec<f64>, Vec<f64>) = hit.iter().copied().unzip();
+            let reach = hit.len() as f64 / os.len() as f64;
+            let none = (f64::NAN, f64::NAN);
+            (m.clone(), os.len(), reach, if t.is_empty() { none } else { ci(&t) }, if c.is_empty() { none } else { ci(&c) })
+        }).collect();
+        for (m, n, reach, (tm, th), (cm, ch)) in &rows {
+            let dominated = rows.iter().any(|(m2, _, r2, _, (c2, _))| m2 != m && c2.is_finite()
+                && (!cm.is_finite() || (*r2 >= *reach && *c2 <= *cm && (*r2 > *reach || *c2 < *cm))));
+            let front = cm.is_finite() && !dominated;
+            let pm = |m: f64, h: f64, p: usize| if !m.is_finite() { "-".to_string() } else if h.is_finite() { format!("{m:.p$} ± {h:.p$}") } else { format!("{m:.p$}") };
+            s += &format!("| {g} | {task} | {} | {m} | {n} | {reach:.2} | {} | {} | {} |\n", agent.trim_start_matches("llm:"),
+                pm(*tm, *th, 0), pm(*cm, *ch, 5), if front { "yes" } else { "" });
+        }
+    }
+    s
 }
 
 /// Mechanics vs. their baseline: the run with the same graph, task, first agent and seed whose
@@ -229,6 +347,26 @@ pub fn mech_table(runs: &[Outcome]) -> String {
         s += &format!("| {} | {:?} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {:.4} | {} | {} | {} | {} | {} |\n",
             c.graph, c.task, c.agent.trim_start_matches("llm:"), c.seed, m.name, o.result["m_used"], o.result["calls"], o.result["skips"], o.result["calls_by_tier"], o.result["k_sum"],
             o.result["tokens"], f(&o.result["cost"]).unwrap_or(0.0), reach(o), f(&o.result["drift"]).map_or("-".into(), |x| format!("{x:.2}")), rel("k_sum"), rel("calls"), rel("cost"));
+    }
+    s
+}
+
+/// Synchronous vs. event-gated / OCC rounds (issue #8): each gated run against the "base" run
+/// with the same graph, task, agent and seed. Calls and inputs to 10% count local agents too
+/// (they spend no tokens); lambda is ln(mean calls per round) / ln N.
+pub fn async_table(runs: &[Outcome]) -> String {
+    let mut s = String::from("| graph | agent | seed | mech | calls to 0.1 | inputs to 0.1 | tokens to 0.1 | vs base (inputs) | lambda | stale | drift | base drift |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    let ki = |o: &Outcome| o.result["calls_inputs_to_error"]["0.1"].as_array().map(|a| (f(&a[0]).unwrap_or(f64::NAN), f(&a[1]).unwrap_or(f64::NAN)));
+    let num = |v: Option<f64>, p: usize| v.filter(|x| x.is_finite()).map_or("-".to_string(), |x| format!("{x:.p$}"));
+    for o in runs.iter().filter(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
+        let c = &o.config;
+        let base = runs.iter().rev().find(|b| b.config.mech.as_ref().is_some_and(|m| m.name == "base")
+            && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed);
+        let (k, kb) = (ki(o), base.and_then(ki));
+        s += &format!("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", c.graph, c.agent.trim_start_matches("llm:"), c.seed,
+            c.mech.as_ref().unwrap().name, num(k.map(|x| x.0), 0), num(k.map(|x| x.1), 0), num(f(&o.result["tokens_to_error"]["0.1"]), 0),
+            num(k.zip(kb).map(|(a, b)| a.1 / b.1), 2), num(f(&o.result["lambda"]), 2), o.result["stale"],
+            num(f(&o.result["drift"]), 2), num(base.and_then(|b| f(&b.result["drift"])), 2));
     }
     s
 }

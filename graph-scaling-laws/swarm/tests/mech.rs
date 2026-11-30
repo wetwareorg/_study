@@ -170,3 +170,55 @@ fn pruning_keeps_neighbour_order() {
         assert_eq!(&kept, b);
     }
 }
+
+#[test]
+fn robust_curve_statistics_resist_outliers() {
+    use swarm::score::{robust, Stat};
+    let mut v: Vec<f64> = (1..=9).map(f64::from).chain([2666.0]).collect();
+    assert!(robust(&mut v.clone(), Stat::Mean) > 250.0);
+    assert_eq!(robust(&mut v.clone(), Stat::Median), 6.0);
+    assert!(robust(&mut v.clone(), Stat::Trimmed) < 10.0);
+    assert_eq!(robust(&mut v, Stat::P90), 9.0);
+}
+
+#[test]
+fn equal_budget_metrics_are_recorded_per_target() {
+    let c = cfg("complete:16", Task::Avg, "noisy:2", Some(Mech { name: "base".into(), ..Default::default() }));
+    let o = run(&c, &agents(&c), None, 4).unwrap();
+    for t in ["0.3", "0.1", "0.03"] {
+        assert!(o.result["tokens_to_error"].get(t).is_some(), "missing tokens_to_error[{t}]");
+        assert!(o.result["cost_to_error"].get(t).is_some(), "missing cost_to_error[{t}]");
+    }
+    // the local agent spends nothing, so a reached target costs 0 tokens
+    assert_eq!(o.result["tokens_to_error"]["0.3"], serde_json::json!(0.0));
+    let table = swarm::score::pareto_table(&[o], "0.1");
+    assert!(table.contains("| complete:16 | Avg | noisy:2 | base | 1 |"), "{table}");
+}
+
+#[test]
+fn event_gate_calls_only_when_an_input_moved() {
+    use swarm::mech::moved;
+    assert!(moved(Task::Avg, &[5, 3], None, 2.0));
+    assert!(!moved(Task::Avg, &[5, 4], Some(&vec![5, 3]), 2.0));
+    assert!(moved(Task::Avg, &[5, 6], Some(&vec![5, 3]), 2.0));
+    assert!(!moved(Task::Max, &[5, 2], Some(&vec![5, 3]), 0.0));
+    assert!(moved(Task::Max, &[5, 4], Some(&vec![5, 3]), 0.0));
+}
+
+#[test]
+fn event_gated_occ_runs_replay_and_save_calls() {
+    let dir = std::env::temp_dir().join(format!("occ-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for (g, agent) in [("rand:64:6:1", "exact"), ("lps:13:5", "noisy:2")] {
+        let base = cfg(g, Task::Avg, agent, Some(Mech { name: "base".into(), ..Default::default() }));
+        let ev = cfg(g, Task::Avg, agent, Some(Mech { name: "event-occ".into(), event: Some(2.0), occ: true, ..Default::default() }));
+        let ob = run(&base, &agents(&base), None, 4).unwrap();
+        let p = dir.join(format!("{}.jsonl", g.replace(':', "_")));
+        let oe = run(&ev, &agents(&ev), Some(&p), 4).unwrap();
+        verify(&p).expect("event-gated OCC run replays deterministically");
+        assert!(oe.result["stale"].is_number());
+        assert!(oe.result["calls"].as_f64().unwrap() <= ob.result["calls"].as_f64().unwrap(), "{g}: gated run made more calls");
+        assert!(oe.result["lambda"].as_f64().unwrap() <= 1.0 + 1e-9);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

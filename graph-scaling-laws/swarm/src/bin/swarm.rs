@@ -72,14 +72,25 @@ enum Cmd {
         ledger: PathBuf,
         #[arg(long)]
         runs: bool,
-        /// mechanics vs. baseline table (note §8)
+        /// mechanics vs. baseline table (note §8), then the equal-budget Pareto table (issue #10)
         #[arg(long)]
         mech: bool,
+        /// Pareto target: rms fraction for avg (0.3, 0.1, 0.03) or "all" for max
+        #[arg(long, default_value = "0.1")]
+        target: String,
     },
     /// calibrated |error| by inputs k per agent from round-1 averaging calls, as Mech::curve JSON
     Curve {
         #[arg(long)]
         ledger: PathBuf,
+        /// avg | max
+        #[arg(long, default_value = "avg")]
+        task: String,
+        #[arg(long, value_enum, default_value_t = score::Stat::Trimmed)]
+        stat: score::Stat,
+        /// also read runs whose mechanics prune the graph (curve at the pruned degrees)
+        #[arg(long)]
+        post_prune: bool,
     },
 }
 
@@ -87,6 +98,8 @@ pub const AGENTS: [&str; 4] = ["google/gemma-3-4b-it", "meta-llama/llama-3.1-8b-
 /// allowed only above the first rung of an escalation ladder, or for one-round calibration
 /// (≈$0.006 per call with reasoning)
 pub const LADDER_ONLY: [&str; 1] = ["google/gemini-4-neon"];
+/// mid-priced rung between the small agents and LADDER_ONLY (issue #10); also ladder-only
+pub const MID: [&str; 1] = ["google/gemini-3.5-flash-lite"];
 
 fn agents(c: &Config) -> Result<Vec<Agent>, String> {
     tiers(c).iter().map(|a| Agent::new(&Kind::parse(a)?, c.seed)).collect()
@@ -126,6 +139,7 @@ fn est_cost(c: &Config) -> Result<f64, String> {
             match a.strip_prefix("llm:") {
                 None => 0.0,
                 Some(m) if LADDER_ONLY.contains(&m) => share * calls * 0.006,
+                Some(m) if MID.contains(&m) => share * toks as f64 * c.rounds as f64 * 3e-6,
                 Some(_) => share * toks as f64 * c.rounds as f64 * 0.2e-6,
             }
         })
@@ -145,7 +159,7 @@ fn validate(c: &Config) -> Result<(), String> {
     }
     for (t, a) in tiers(c).iter().enumerate() {
         match Kind::parse(a)? {
-            Kind::Llm(m) if !(AGENTS.contains(&m.as_str()) || (t > 0 || c.rounds == 1) && LADDER_ONLY.contains(&m.as_str())) => return Err(format!("model {m} not allowed at tier {t}")),
+            Kind::Llm(m) if !(AGENTS.contains(&m.as_str()) || (t > 0 || c.rounds == 1) && (LADDER_ONLY.contains(&m.as_str()) || MID.contains(&m.as_str()))) => return Err(format!("model {m} not allowed at tier {t}")),
             Kind::Noisy(s) if !(0.0..=200.0).contains(&s) => return Err("sigma must be in 0..=200".into()),
             _ => {}
         }
@@ -217,18 +231,25 @@ fn main() {
                 }
             }
         }
-        Cmd::Score { ledger, runs, mech } => {
+        Cmd::Score { ledger, runs, mech, target } => {
             let rs = load(&ledger);
             if runs {
                 println!("{}", score::runs_table(&rs));
             }
             if mech {
                 println!("{}", score::mech_table(&rs));
+                println!("{}", score::pareto_table(&rs, &target));
+                if rs.iter().any(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
+                    println!("{}", score::async_table(&rs));
+                }
             } else {
                 println!("{}", score::table(&rs));
             }
         }
-        Cmd::Curve { ledger } => println!("{}", serde_json::to_string_pretty(&score::curve(&load(&ledger))).unwrap()),
+        Cmd::Curve { ledger, task, stat, post_prune } => {
+            let task: Task = serde_json::from_value(json!(task)).expect("task avg|max");
+            println!("{}", serde_json::to_string_pretty(&score::curve(&load(&ledger), task, stat, post_prune)).unwrap())
+        }
         Cmd::Loop { ledger, traces, proposer, claims, budget, hours, threads } => {
             let t0 = Instant::now();
             let mut log = Trace::new(Some(&traces.join(format!("proposer-{}.jsonl", load(&ledger).len())))).unwrap();
