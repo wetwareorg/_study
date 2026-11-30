@@ -160,6 +160,7 @@ def main():
             ht = kl_bits(f(S[a][te]), Yb[te], hb)
             # vectors read at the same word position of a different test chunk (never the message's own text)
             tc = RNG.permutation(np.unique(te // L.CHUNK_WORDS))
+            assert len(tc) >= 2, "E5 other-text controls need at least two test chunks"
             perm = dict(zip(tc, np.roll(tc, 1)))  # a cyclic shift of distinct chunks: no chunk is its own donor
             other = np.array([perm[i // L.CHUNK_WORDS] * L.CHUNK_WORDS + i % L.CHUNK_WORDS for i in te])
             atk = {"other text": kl_bits(f(S[a][other]), Yb[te], hb)}
