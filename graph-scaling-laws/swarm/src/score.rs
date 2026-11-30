@@ -283,16 +283,24 @@ fn to_error(o: &Outcome, target: &str) -> Option<(f64, f64)> {
 /// to get there with 95% intervals. A row is on the Pareto front when no other mechanic on the
 /// same graph reaches the target at least as often for at most the same mean $, strictly better
 /// in one.
+/// Whether the run's ledger row can say if it reached `target` (older rows only know 0.1 / all).
+fn measured(o: &Outcome, target: &str) -> bool {
+    o.result.get("tokens_to_error").is_some() || matches!((o.config.task, target), (Task::Avg, "0.1") | (Task::Max, "all"))
+}
+
 pub fn pareto_table(runs: &[Outcome], target: &str) -> String {
     let mut groups: BTreeMap<(String, String, String), BTreeMap<String, Vec<&Outcome>>> = BTreeMap::new();
     for o in runs.iter().filter(|o| o.config.mech.is_some()) {
         let c = &o.config;
         let tgt_ok = matches!((c.task, target), (Task::Max, "all") | (Task::Avg, _)) && !(c.task == Task::Avg && target == "all");
-        if !tgt_ok {
+        if !tgt_ok || !measured(o, target) {
             continue;
         }
-        groups.entry((c.graph.clone(), format!("{:?}", c.task), c.agent.clone())).or_default()
-            .entry(c.mech.as_ref().unwrap().name.clone()).or_default().push(o);
+        // one run per seed: the latest, if a suite was appended to a ledger that already had it
+        let seeds = groups.entry((c.graph.clone(), format!("{:?}", c.task), c.agent.clone())).or_default()
+            .entry(c.mech.as_ref().unwrap().name.clone()).or_default();
+        seeds.retain(|p| p.config.seed != c.seed);
+        seeds.push(o);
     }
     let mut s = format!("| graph | task | agent | mech | seeds | reach {target} | tokens to {target} (95% CI) | $ to {target} (95% CI) | pareto |\n|---|---|---|---|---|---|---|---|---|\n");
     for ((g, task, agent), mechs) in groups {
