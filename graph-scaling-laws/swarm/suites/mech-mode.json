@@ -1,0 +1,566 @@
+[
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "exact",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "noisy:0.2",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "complete:16",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "star:64",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "ring:64",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "lps:13:5",
+  "task": "mode",
+  "agent": "llm:meta-llama/llama-3.1-8b-instruct",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 non-numeric probe (Open Q1)"
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 mode ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 1,
+  "why": "#10 mode ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 0.5,
+   "gamma": 1.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 mode ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 2,
+  "why": "#10 mode ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 0.5,
+   "gamma": 1.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite"
+   ]
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 mode ladder",
+  "mech": {
+   "name": "base"
+  }
+ },
+ {
+  "graph": "rand:64:6:1",
+  "task": "mode",
+  "agent": "llm:google/gemma-3-4b-it",
+  "rounds": 12,
+  "seed": 3,
+  "why": "#10 mode ladder",
+  "mech": {
+   "name": "escalate-mid",
+   "verify": 0.5,
+   "gamma": 1.0,
+   "ladder": [
+    "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite"
+   ]
+  }
+ }
+]

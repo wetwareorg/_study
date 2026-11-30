@@ -262,6 +262,16 @@ What does not hold:
 - Single LLM seeds vary a lot run to run: star:64 max base ended with 48% of agents at the max, and all four variants (two with M1, two with pruning that removed no edge, so the same graph, though those two runs listed neighbours in a different order) ended at 1.6%. That failure is not specific to M1. LLM ratios above are single-seed measurements, not effect sizes.
 - No run measured tokens to a fixed error at equal budget. All runs used fixed round caps (or stopped at agreement) and ended at different errors, so $ ratios and errors must be read together. M5 was tested only on n = 16 LLM averaging.
 
+**Non-numeric probe (issue #10, Open Q1; `swarm/suites/mech-mode.json`, ≈ $0.07).** Task `mode`: each agent holds one of four words (red, blue, green, gold). It sees its own word and its neighbours' and answers the most common one, with ties going to the word listed first (its own). It is correct when every agent holds the global plurality word of x0. There were 66 runs (exact, noisy:0.2, gemma-3-4b and llama-3.1-8b; 3 seeds; 12 rounds) on complete:16, lps:13:5, rand:64:6, ring:64 and star:64.
+
+| graph | exact reach | noisy reach | LLM reach | LLM wrong consensus |
+|---|---|---|---|---|
+| complete:16 | 3/3 (1 round) | 3/3 | 4/6 | 2/6 |
+| lps:13:5 | 3/3 (4–9 rounds) | 3/3 | 3/6 | 1/6 |
+| rand:64:6, ring:64, star:64 | 0/9 | 0/9 | 0/18 | 0/18 |
+
+The averaging laws do not carry over. Local plurality is not a linear operator: there is no conserved mean, so the spectral gap does not set a convergence time. On the sparse graphs even exact agents freeze after a few rounds with 25–66% of agents correct, because a word that is not a local majority never moves. Model quality cannot fix that. Errors are also absorbing: a wrong answer on complete:16 becomes the consensus in one round, and nothing later undoes it. The ladder (M2+M3 with gemma-3-12b and gemini-3.5-flash-lite, verify = exact match) on rand:64:6 cost 1.10× the calls and 1.7× the $ of the base run, and reached the answer 0/3 times, the same as the base. The check fixed individual replies but not the dynamics.
+
 ### 8.3 Rules (extend §7.1)
 
 | # | Rule | From |
@@ -271,10 +281,11 @@ What does not hold:
 | R9 | Escalate on failed checks, with γ > 1 and a top rung priced into the budget | M2, M3 |
 | R10 | Sparsify dense graphs under a spectral-gap floor, never an S_vn floor | M4 |
 | R11 | Recalibrate the k-error curve after pruning and per task, then route by k | M5 |
+| R12 | For votes and other non-linear tasks, send the counts (one-hot shares) and average them, so the task inherits R1–R11, or use a dense expander; local plurality freezes on sparse graphs even with exact agents | mode probe |
 
 ## Open questions
 
-1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets.
+1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets. The categorical probe in §8.2 (task `mode`) says no for local plurality: sparse graphs freeze regardless of the agent. Open-ended synthesis (free text merged by an LLM) is still untested.
 2. Directed or asynchronous routing (Random-NoDup re-samples each round) uses the spectral gap of a product of random matrices, not that of a fixed graph.
 3. For n ≈ 20 (a fleet), log_{d−1} n < 2, so topology barely matters. The laws above apply from about 10² agents.
 4. §8 at equal budget: tokens to a fixed error for each mechanic, several LLM seeds, and a ladder whose top rung is priced near the bottom one (gemini's mandatory reasoning makes it ≈1,600× gemma).

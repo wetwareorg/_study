@@ -1,5 +1,5 @@
 //! One swarm experiment: n mini-agents on a graph, synchronous rounds, every call traced.
-use crate::agent::{exact, parse_int, Agent, Kind, Reply, Task};
+use crate::agent::{exact, parse as parse_reply, Agent, Kind, Reply, Task, LABELS};
 use crate::graph::{flood_time, parse, Graph};
 use crate::measure::{measure, operator, Metrics, Operator};
 use crate::mech::{boundary, check, moved, prune, Mech};
@@ -134,17 +134,17 @@ fn call_all(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, ro
 }
 
 /// Validator applied to every reply (recorded as `ok` / `clamped`): avg replies are clamped
-/// to [min, max] of the inputs; a max reply that is not one of the inputs is rejected.
+/// to [min, max] of the inputs; a max or mode reply that is not one of the inputs is rejected.
 /// Unparseable or rejected replies leave the agent's value unchanged.
 fn accept(task: Task, inp: &[i64], raw: &str) -> (i64, bool, bool) {
     let own = inp[0];
     let (lo, hi) = (*inp.iter().min().unwrap(), *inp.iter().max().unwrap());
-    let parsed = if raw.starts_with("ERR ") { None } else { parse_int(raw) };
+    let parsed = parse_reply(task, raw);
     match (parsed, task) {
         (None, _) => (own, false, false),
         (Some(v), Task::Avg) => (v.clamp(lo, hi), true, v < lo || v > hi),
-        (Some(v), Task::Max) if inp.contains(&v) => (v, true, false),
-        (Some(_), Task::Max) => (own, false, false),
+        (Some(v), Task::Max | Task::Mode) if inp.contains(&v) => (v, true, false),
+        (Some(_), Task::Max | Task::Mode) => (own, false, false),
     }
 }
 
@@ -172,9 +172,16 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
     let n = g.adj.len();
     let metrics = measure(&g);
     let op: Operator = operator(&g);
-    let x0 = initial_values(n, cfg.seed);
+    let mut x0 = initial_values(n, cfg.seed);
+    if cfg.task == Task::Mode {
+        x0.iter_mut().for_each(|v| *v %= LABELS.len() as i64);
+    }
     let true_mean = x0.iter().sum::<i64>() as f64 / n as f64;
-    let max0 = *x0.iter().max().unwrap();
+    // the value every agent should end with: the max, or the global plurality label (ties: lowest)
+    let max0 = match cfg.task {
+        Task::Mode => (0..LABELS.len() as i64).max_by_key(|&l| (x0.iter().filter(|&&v| v == l).count(), -l)).unwrap(),
+        _ => *x0.iter().max().unwrap(),
+    };
     let (_, msd0) = pi_stats(&op.pi, &x0);
     let sources: Vec<usize> = (0..n).filter(|&i| x0[i] == max0).collect();
     let pred_ecc = flood_time(&g.adj, &sources);
@@ -189,6 +196,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             "pi2": op.pi.iter().map(|p| p * p).sum::<f64>(),
         }),
         Task::Max => json!({"rounds_all": pred_ecc}),
+        Task::Mode => json!({"labels": LABELS.len(), "share0": x0.iter().filter(|&&v| v == max0).count() as f64 / n as f64}),
     };
     let mut tr = Trace::new(trace_path).map_err(|e| e.to_string())?;
     tr.push("config", json!({"config": cfg, "metrics": metrics, "x0": x0}));
@@ -204,7 +212,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
     let mut errs: Vec<Vec<(u64, f64)>> = vec![vec![]; n]; // per node: (round, got - exact)
     // agents that start in agreement are already done (Max: everyone holds the max) and make no calls
     let done0 = x0.iter().all(|&v| v == x0[0]);
-    let mut r_all: Option<u64> = (done0 && cfg.task == Task::Max).then_some(0);
+    let mut r_all: Option<u64> = (done0 && cfg.task != Task::Avg).then_some(0);
     let mut stopped = if done0 { 0 } else { cfg.rounds };
     let mut last: Vec<Option<Vec<i64>>> = vec![None; n];
     let (mut skips, mut by_tier, mut k_sum) = (0u64, vec![0u64; tiers.len()], 0u64);
@@ -278,12 +286,14 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             "r": r, "msd": msd, "rms_rel": (msd / msd0).sqrt(), "pi_mean": pm, "err_true": pm - true_mean,
             "frac_max": correct, "tokens": tokens, "cost": cost,
         }));
-        if cfg.task == Task::Max && correct == 1.0 && r_all.is_none() {
+        if cfg.task != Task::Avg && correct == 1.0 && r_all.is_none() {
             r_all = Some(r);
         }
         let done = match cfg.task {
             Task::Avg => x.iter().all(|&v| v == x[0]),
             Task::Max => correct == 1.0,
+            // mode can lock into a wrong consensus, which no later round changes
+            Task::Mode => x.iter().all(|&v| v == x[0]),
         };
         if done {
             stopped = r;
@@ -308,7 +318,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
     let mut kte = serde_json::Map::new();
     let targets: Vec<(String, Option<usize>)> = match cfg.task {
         Task::Avg => ERROR_TARGETS.iter().map(|&f| (format!("{f}"), first_below(f))).collect(),
-        Task::Max => vec![("all".into(), r_all.map(|r| r as usize))],
+        Task::Max | Task::Mode => vec![("all".into(), r_all.map(|r| r as usize))],
     };
     for (key, r) in targets {
         let (t, c) = reach_at(r).unzip();
@@ -361,6 +371,11 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
                 result["msd_pred"] = json!(pred);
                 result["sigma2_by_k"] = json!(ks);
             }
+        }
+        Task::Mode => {
+            result["r_all"] = json!(r_all);
+            result["frac_mode_final"] = json!(x.iter().filter(|&&v| v == max0).count() as f64 / n as f64);
+            result["consensus"] = json!(x.iter().all(|&v| v == x[0]));
         }
         Task::Max => {
             result["r_all"] = json!(r_all);
