@@ -1,7 +1,7 @@
 """
 Checks for society-of-mind.md. Standard library only; needs network.
 
-1. Every quotation of Minsky is found verbatim in its essay at aurellem.org (page bytes pinned by SHA-256), and at every occurrence in the note the first essay number cited after it, within the same paragraph or table row, is that essay.
+1. Every quotation of Minsky is found verbatim in its essay at aurellem.org (page bytes pinned by SHA-256), and at every occurrence in the note the first essay number cited after it, within the same paragraph, list item or table row, is that essay.
    Every double-quoted string of 15+ characters in the note is one of the verified quotations.
 2. The NLSOM and sibling-note quotations are found verbatim at their sources.
 3. Derived numbers in the note are recomputed.
@@ -116,8 +116,9 @@ def fetch(url, pin=None):
 
 
 note = norm(NOTE)
-# Citation scope: one table row, or one paragraph (which may wrap across lines).
-UNITS = [u for b in re.split(r"\n\s*\n", NOTE) for u in (b.splitlines() if b.lstrip().startswith("|") else [b])]
+# Citation scope: one table row, list item or paragraph (items and paragraphs may wrap across lines).
+UNITS = [u for b in re.split(r"\n\s*\n", NOTE)
+         for u in (b.splitlines() if b.lstrip().startswith("|") else re.split(r"\n(?=\s*(?:[-*]|\d+\.) )", b))]
 for essay, quotes in MINSKY.items():
     page = norm(fetch(BASE.format(essay), PINS[essay]), markup=True)
     for q in quotes:
