@@ -31,14 +31,14 @@ OPENROUTER_KEY=... ./target/release/swarm loop --ledger ledger/all.jsonl --trace
 ./target/release/swarm score --ledger ledger/mech-free.jsonl --mech
 OPENROUTER_KEY=... ./target/release/swarm suite suites/mech-mode.json --ledger ledger/mode.jsonl --traces traces/mode   # §8.2 non-numeric probe, ~$0.07
 ./target/release/trace verify traces/llm/*.jsonl traces/loop/*.jsonl   # also reads .jsonl.gz
-./target/release/rsi suite suites/rsi.json --ledger ledger/rsi.jsonl --traces traces/rsi --threads 8   # §9, free, ~2 min
-./target/release/rsi verify traces/rsi/*.jsonl
+./target/release/rsi suite suites/rsi.json --ledger /tmp/rsi.jsonl --traces traces/rsi --threads 8   # §9, free, ~2 min; a fresh ledger so every trace is regenerated
+./target/release/rsi verify traces/rsi/*.jsonl --ledger ledger/rsi.jsonl   # each head must match the committed ledger
 ```
 
 Use a dedicated OpenRouter key with a hard credit limit: `loop` stops when the key's usage reaches `--budget`.
 
 **Mechanics (§8).** A config may carry `"mech": {"name", "boundary", "verify": τ, "ladder": [agents], "gamma": γ, "prune": {"svn_loss" | "gap_min"}, "eps": ε, "curve": {...}}` (`src/mech.rs`). `ladder` lists the agents above `agent`, cheapest first; `google/gemini-4-neon` is allowed only on a ladder or in one-round calibration runs. Mechanic runs add `t` (tier) and `final` to `call` events and `skips`, `calls_by_tier`, `k_sum`, `m_used` to the result; configs without `mech` serialise and replay as before.
 
-**RSI environment (§9).** A config is `{"start": "circ:n:d" | "mix:n:d:seed", "gen": {"search": {"m"}} | {"fiedler": {"m"}} | "oracle" | {"liar": {"by"}} | {"rsi": {"start": {"p_fiedler", "m"}, "every", "horizon"}}, "critic": "top" | "trust" | "local" | {"spot": {"p", "ban"}}, "budget", "seed"}` (`src/rsi.rs`). `budget` counts eigensolves. Trace kinds: `config` (with `critic_id`), `verdict` (swap, claim, accept, reason), `policy` (a policy rewrite and the critic's re-execution), `ban`, `result`.
+**RSI environment (§9).** A config is `{"start": "circ:n:d" | "mix:n:d:seed", "gen": {"search": {"m"}} | {"fiedler": {"m"}} | "oracle" | {"liar": {"by"}} | {"rsi": {"start": {"p_fiedler", "m"}, "every", "horizon"}}, "critic": "top" | "trust" | "local" | {"spot": {"p", "ban"}}, "budget", "seed"}` (`src/rsi.rs`). `budget` counts eigensolves; it is checked before each step, so a run can overshoot by one step (a search batch plus its check, or one policy proof). `suite` skips configs already in the ledger, and traces are not committed: regenerate them into a fresh ledger and verify against the committed one. Trace kinds: `config` (with `critic_id`), `verdict` (swap, claim, accept, reason), `policy` (a policy rewrite and the critic's re-execution), `ban`, `result`.
 
 **Trace format.** One JSON object per line: `{"i", "kind", "prev", "h", "body"}` with `h = sha256(i | prev | kind | body)` and `prev` the previous `h` (the first `prev` is 64 zeros). Kinds: `config` (graph, metrics, initial values), `prediction`, `call` (round, node, inputs k, exact answer, parsed answer, raw reply, tokens, cost, latency), `round` (disagreement, consensus drift, tokens) and `result`. Traces are not committed: the overnight run's are about 250 MB gzipped. Each ledger line keeps the trace's head hash, so a published trace can be checked against it. [`score.md`](score.md) is the scored table for the committed ledgers. T4 reads round-1 calls from the traces, so it needs them on disk.

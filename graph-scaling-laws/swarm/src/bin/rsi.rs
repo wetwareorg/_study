@@ -83,11 +83,32 @@ fn main() {
             }
         }
         Some("verify") => {
-            for p in &a[1..] {
+            // with --ledger, each trace's head must equal the published ledger's head for its config:
+            // the trace alone only shows that it is self-consistent, not which critic governed the run
+            let heads: Option<std::collections::HashMap<String, String>> = opt("--ledger").map(|l| {
+                let f = std::fs::File::open(&l).unwrap_or_else(|e| panic!("{l}: {e}"));
+                BufReader::new(f)
+                    .lines()
+                    .map(|l| {
+                        let v: Value = serde_json::from_str(&l.unwrap()).unwrap();
+                        (key(&serde_json::from_value(v["config"].clone()).unwrap()), v["result"]["head"].as_str().unwrap().to_string())
+                    })
+                    .collect()
+            });
+            let skip = opt("--ledger");
+            for p in a[1..].iter().filter(|p| *p != "--ledger" && Some(*p) != skip.as_ref()) {
                 let ev = read(Path::new(p)).unwrap();
                 let head = verify_chain(&ev).unwrap_or_else(|e| panic!("{p}: {e}"));
                 let r = verify(&ev).unwrap_or_else(|e| panic!("{p}: {e}"));
-                println!("{p}: ok head {} {}", &head[..12], r);
+                if let Some(h) = &heads {
+                    let c: Config = serde_json::from_value(ev[0].body["config"].clone()).unwrap();
+                    match h.get(&key(&c)) {
+                        Some(want) if *want == head => {}
+                        Some(_) => panic!("{p}: head differs from the ledger's"),
+                        None => panic!("{p}: config not in the ledger"),
+                    }
+                }
+                println!("{p}: ok head {} critic {} {}", &head[..12], &ev[0].body["critic_id"].as_str().unwrap()[..12], r);
             }
         }
         _ => eprintln!("usage: rsi run '<config json>' [--trace f] | rsi suite <file.json> --ledger <f> [--traces dir] | rsi verify <trace>..."),
