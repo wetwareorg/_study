@@ -75,7 +75,7 @@ fn main() {
             r.trickle.map_or("-".into(), |x| format!("{x:.3}")),
             format!("{:.4}", r.skel_l2),
             format!("{:.4}", r.skel_lmin),
-            r.h1.map_or("> 128".into(), |x| x.to_string()),
+            r.h1.map_or("-".into(), |x| x.to_string()),
             if r.split.is_finite() {
                 format!("{:.3}", r.split)
             } else {

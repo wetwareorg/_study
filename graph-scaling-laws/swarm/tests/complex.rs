@@ -1,4 +1,4 @@
-use swarm::complex::{audit, dist_to_coboundary, h1, link, parity_reject, parse_complex, report};
+use swarm::complex::{audit, dist_to_coboundary, h1, h1_sketch, link, parity_reject, parse_complex, report};
 
 #[test]
 fn torus_has_hexagon_links_and_two_dim_h1() {
@@ -53,7 +53,7 @@ fn h1_past_128_free_variables() {
 
 #[test]
 fn h1_on_coset_complexes() {
-    // KO coset complexes outside the theorem's range (s = 2 and F_4); ko:1000 needs sparse elimination
+    // KO coset complexes outside the theorem's range (s = 2 and F_4); ko:1000 goes through h1_sketch
     for (name, want) in [("ko:100", 212), ("ko:111", 22)] {
         let (dim, z) = h1(&parse_complex(name).unwrap()).unwrap();
         assert_eq!(dim, want, "{name}");
@@ -61,6 +61,33 @@ fn h1_on_coset_complexes() {
             assert_eq!(parity_reject(&parse_complex(name).unwrap(), &z), 0.0);
         }
     }
+}
+
+#[test]
+fn h1_sketch_matches_dense() {
+    for (name, want) in [("torus:24", 2), ("ko:100", 212), ("ko:111", 22), ("clique:complete:8", 0)] {
+        let c = parse_complex(name).unwrap();
+        let (dim, z) = h1_sketch(&c, 7).expect(name);
+        assert_eq!(dim, want, "{name}");
+        assert_eq!(z.is_some(), want > 0, "{name}");
+        if let Some(z) = z {
+            assert_eq!(parity_reject(&c, &z), 0.0, "{name}");
+            assert!(dist_to_coboundary(&c, &z) > 0, "{name}: cocycle is a coboundary");
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn h1_sketch_on_ko1000() {
+    // ~25 s to build, then the sketched elimination
+    let t = std::time::Instant::now();
+    let c = parse_complex("ko:1000").unwrap();
+    let (dim, z) = h1_sketch(&c, 1).expect("certificate failed");
+    assert_eq!(dim, 860);
+    let z = z.unwrap();
+    assert_eq!(parity_reject(&c, &z), 0.0);
+    eprintln!("ko:1000 dim H1 = {dim}, seam dist {}, {:.0} s", dist_to_coboundary(&c, &z), t.elapsed().as_secs_f64());
 }
 
 #[test]

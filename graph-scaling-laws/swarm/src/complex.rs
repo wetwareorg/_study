@@ -420,7 +420,7 @@ pub fn link(c: &Complex, v: usize) -> (Vec<f64>, usize) {
 
 // ---------- cohomology ----------
 /// Dense peeling stores up to one `free`-bit row per edge; past this many bytes `h1` gives up
-/// (returns `None`) instead of exhausting memory, as on ko:1000.
+/// (returns `None`) instead of exhausting memory, as on ko:1000; `h1_sketch` handles those.
 const H1_MEM_BUDGET: u64 = 4 << 30;
 
 /// dim H^1(X; F2) by gauge-fixed propagation: cocycles vanishing on a BFS spanning tree
@@ -543,6 +543,269 @@ pub fn h1(c: &Complex) -> Option<(usize, Option<Vec<bool>>)> {
     }
     let z: Vec<bool> = (0..ne).map(|e| dot(&val[e], &x)).collect();
     Some((dim, Some(z)))
+}
+
+/// dim H^1(X; F2) without dense rows, for complexes past `H1_MEM_BUDGET` (ko:1000).
+///
+/// The same gauge-fixed propagation as `h1`, but only the derivation is stored: each edge is a
+/// tree edge (0), a free variable, or the XOR of the two other edges of one triangle. H^1 is the
+/// kernel of R, the residual triangles (those not used to derive an edge) as linear forms in the
+/// F free variables. R is evaluated 64 columns at a time and compressed by a sparse random sketch
+/// S (each residual row is added to 3 of F + 64 rows), so rank(SR) <= rank(R). The kernel of SR is
+/// then checked against every residual triangle; if all of its basis vectors pass,
+/// ker SR = ker R and the dimension is exact. Otherwise, or if the sketch would pass
+/// `H1_MEM_BUDGET`, it returns None.
+/// Returns (dim, one nontrivial cocycle if dim > 0).
+pub fn h1_sketch(c: &Complex, seed: u64) -> Option<(usize, Option<Vec<bool>>)> {
+    let ne = c.nbr.len();
+    // per CSR position: u32::MAX unknown, TREE, or index into `steps`
+    const UNK: u32 = u32::MAX;
+    const TREE: u32 = u32::MAX - 1;
+    let mut state = vec![UNK; ne];
+    // a step assigns one edge: free variable (a == UNK, b = index) or XOR of edges a and b
+    let mut steps: Vec<(u32, u32, u32)> = vec![];
+    let mut used = vec![false; c.tri.len()];
+    let mut seen = vec![false; c.n];
+    let mut q = VecDeque::new();
+    let mut work: Vec<u32> = vec![];
+    for s in 0..c.n {
+        if seen[s] {
+            continue;
+        }
+        seen[s] = true;
+        q.push_back(s);
+        while let Some(u) = q.pop_front() {
+            for &v in c.nbrs(u) {
+                if !seen[v as usize] {
+                    seen[v as usize] = true;
+                    state[c.eid(u as u32, v)] = TREE;
+                    work.extend_from_slice(c.tris(v as usize));
+                    q.push_back(v as usize);
+                }
+            }
+        }
+    }
+    let mut free = 0u32;
+    let mut cursor = 0usize;
+    loop {
+        while let Some(t) = work.pop() {
+            if used[t as usize] {
+                continue;
+            }
+            let es = c.tri_edges(&c.tri[t as usize]);
+            let unk: Vec<usize> = es.iter().copied().filter(|&e| state[e] == UNK).collect();
+            if unk.len() != 1 {
+                continue;
+            }
+            let k: Vec<u32> = es.iter().copied().filter(|&e| e != unk[0]).map(|e| e as u32).collect();
+            used[t as usize] = true;
+            state[unk[0]] = steps.len() as u32;
+            steps.push((unk[0] as u32, k[0], k[1]));
+            let (a, b) = (upper_src(c, unk[0]), c.nbr[unk[0]]);
+            let (ta, tb) = (c.tris(a as usize), c.tris(b as usize));
+            let (mut i, mut j) = (0, 0);
+            while i < ta.len() && j < tb.len() {
+                match ta[i].cmp(&tb[j]) {
+                    std::cmp::Ordering::Less => i += 1,
+                    std::cmp::Ordering::Greater => j += 1,
+                    std::cmp::Ordering::Equal => {
+                        work.push(ta[i]);
+                        i += 1;
+                        j += 1;
+                    }
+                }
+            }
+        }
+        while cursor < ne && (state[cursor] != UNK || c.nbr[cursor] < upper_src(c, cursor)) {
+            cursor += 1;
+        }
+        if cursor == ne {
+            break;
+        }
+        state[cursor] = steps.len() as u32;
+        steps.push((cursor as u32, UNK, free));
+        free += 1;
+        let (u, v) = (upper_src(c, cursor), c.nbr[cursor]);
+        work.extend(c.tris(u as usize).iter().filter(|t| c.tri[**t as usize].contains(&v)));
+    }
+    let f = free as usize;
+    let res: Vec<[u32; 3]> = (0..c.tri.len())
+        .filter(|&t| !used[t])
+        .map(|t| c.tri_edges(&c.tri[t]).map(|e| e as u32))
+        .collect();
+    drop((state, used, work));
+    if std::env::var_os("H1_VERBOSE").is_some() {
+        eprintln!("h1_sketch: {} free variables, {} residual squads, {} steps", f, res.len(), steps.len());
+    }
+    // edge values for 64 lanes: lane l of free variable g is lanes(g) bit l
+    let eval = |lanes: &dyn Fn(usize) -> u64| -> Vec<u64> {
+        let mut v = vec![0u64; ne];
+        for &(e, a, b) in &steps {
+            v[e as usize] = if a == UNK { lanes(b as usize) } else { v[a as usize] ^ v[b as usize] };
+        }
+        v
+    };
+    let words = f.div_ceil(64).max(1);
+    let m = f + 64;
+    // the sketch is held twice (columns, then rows) while it is transposed
+    if 2 * (m as u64) * (words as u64) * 8 > H1_MEM_BUDGET {
+        return None;
+    }
+    let mut rng = ChaCha8Rng::seed_from_u64(seed);
+    let hash: Vec<[u32; 3]> = (0..res.len())
+        .map(|_| [0; 3].map(|_| rng.gen_range(0..m as u32)))
+        .collect();
+    // sketch columns, one 64-column block per word, built in parallel
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(words);
+    let mut cols: Vec<Vec<u64>> = vec![vec![]; words];
+    std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..threads)
+            .map(|id| {
+                let (eval, res, hash) = (&eval, &res, &hash);
+                sc.spawn(move || {
+                    (id..words)
+                        .step_by(threads)
+                        .map(|w| {
+                            let v = eval(&|g| if g / 64 == w { 1u64 << (g % 64) } else { 0 });
+                            let mut col = vec![0u64; m];
+                            for (t, h) in res.iter().zip(hash) {
+                                let r = v[t[0] as usize] ^ v[t[1] as usize] ^ v[t[2] as usize];
+                                if r != 0 {
+                                    for &i in h {
+                                        col[i as usize] ^= r;
+                                    }
+                                }
+                            }
+                            (w, col)
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        for h in hs {
+            for (w, col) in h.join().unwrap() {
+                cols[w] = col;
+            }
+        }
+    });
+    let mut rows: Vec<Vec<u64>> = (0..m).map(|i| cols.iter().map(|c| c[i]).collect()).collect();
+    drop(cols);
+    // reduced row echelon form over F2, eight columns per pass (method of four Russians)
+    let mut pivots: Vec<usize> = vec![];
+    let mut r = 0;
+    for c0 in (0..f).step_by(8) {
+        let (w, sh) = (c0 / 64, c0 % 64);
+        let cols = (f - c0).min(8);
+        let byte = |row: &[u64]| (row[w] >> sh) as usize & ((1 << cols) - 1);
+        // pivot rows for this block, kept reduced against each other on the block's columns
+        let mut piv_col: Vec<usize> = vec![];
+        let mut i = r;
+        while i < m && piv_col.len() < cols {
+            for (k, &pc) in piv_col.iter().enumerate() {
+                if byte(&rows[i]) >> pc & 1 == 1 {
+                    let (lo, hi) = rows.split_at_mut(i);
+                    for (a, b) in hi[0][w..].iter_mut().zip(&lo[r + k][w..]) {
+                        *a ^= b;
+                    }
+                }
+            }
+            let bits = byte(&rows[i]);
+            if bits != 0 {
+                let pc = bits.trailing_zeros() as usize;
+                let at = r + piv_col.len();
+                rows.swap(at, i);
+                for k in 0..piv_col.len() {
+                    if byte(&rows[r + k]) >> pc & 1 == 1 {
+                        let (lo, hi) = rows.split_at_mut(at);
+                        for (a, b) in lo[r + k][w..].iter_mut().zip(&hi[0][w..]) {
+                            *a ^= b;
+                        }
+                    }
+                }
+                piv_col.push(pc);
+            }
+            i += 1;
+        }
+        if piv_col.is_empty() {
+            continue;
+        }
+        // table[b] = sum of the pivot rows whose pivot column is set in b
+        let width = words - w;
+        let mut table = vec![0u64; (1 << cols) * width];
+        for b in 1..1usize << cols {
+            let low = b.trailing_zeros() as usize;
+            let (prev, cur) = table.split_at_mut(b * width);
+            let prev = &prev[(b & (b - 1)) * width..][..width];
+            cur[..width].copy_from_slice(prev);
+            if let Some(k) = piv_col.iter().position(|&pc| pc == low) {
+                for (a, x) in cur[..width].iter_mut().zip(&rows[r + k][w..]) {
+                    *a ^= x;
+                }
+            }
+        }
+        let np = piv_col.len();
+        let (head, tail) = rows.split_at_mut(r);
+        let (_, rest) = tail.split_at_mut(np);
+        let chunk = (head.len() + rest.len()).div_ceil(threads).max(1);
+        std::thread::scope(|sc| {
+            for part in head.chunks_mut(chunk).chain(rest.chunks_mut(chunk)) {
+                let table = &table;
+                sc.spawn(move || {
+                    for row in part {
+                        let b = byte(row);
+                        if b != 0 {
+                            for (a, x) in row[w..].iter_mut().zip(&table[b * width..][..width]) {
+                                *a ^= x;
+                            }
+                        }
+                    }
+                });
+            }
+        });
+        // pivot rows in column order, so row r + k holds the k-th pivot
+        let mut order: Vec<usize> = (0..np).collect();
+        order.sort_by_key(|&k| piv_col[k]);
+        let block: Vec<Vec<u64>> = order.iter().map(|&k| std::mem::take(&mut rows[r + k])).collect();
+        for (k, row) in block.into_iter().enumerate() {
+            rows[r + k] = row;
+        }
+        pivots.extend(order.iter().map(|&k| c0 + piv_col[k]));
+        r += np;
+    }
+    let is_piv = {
+        let mut x = vec![false; f];
+        pivots.iter().for_each(|&p| x[p] = true);
+        x
+    };
+    // kernel basis of SR: one vector per non-pivot column
+    let kernel: Vec<Vec<u64>> = (0..f)
+        .filter(|&g| !is_piv[g])
+        .map(|g| {
+            let mut x = vec![0u64; words];
+            x[g / 64] |= 1u64 << (g % 64);
+            for (i, &p) in pivots.iter().enumerate() {
+                if rows[i][g / 64] >> (g % 64) & 1 == 1 {
+                    x[p / 64] |= 1u64 << (p % 64);
+                }
+            }
+            x
+        })
+        .collect();
+    drop(rows);
+    // certificate: every kernel vector of SR must satisfy every residual triangle
+    let mut first = None;
+    for (b, group) in kernel.chunks(64).enumerate() {
+        let v = eval(&|g| {
+            group.iter().enumerate().fold(0u64, |s, (l, x)| s | (x[g / 64] >> (g % 64) & 1) << l)
+        });
+        if res.iter().any(|t| v[t[0] as usize] ^ v[t[1] as usize] ^ v[t[2] as usize] != 0) {
+            return None;
+        }
+        if b == 0 {
+            first = Some(v.iter().map(|x| x & 1 == 1).collect());
+        }
+    }
+    Some((kernel.len(), first))
 }
 
 fn xor_into(x: &mut Vec<u64>, y: &[u64]) {
@@ -722,7 +985,7 @@ pub fn report(c: &Complex, samples: usize, seed: u64) -> Report {
         }
     };
     let (skel_l2, skel_lmin) = walk_extremes(c.n, &adj, 120, seed);
-    let h = h1(c);
+    let h = h1(c).or_else(|| h1_sketch(c, seed));
     let seam = h
         .as_ref()
         .and_then(|(_, z)| z.as_ref())
