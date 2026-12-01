@@ -1,12 +1,13 @@
 """
 Checks for society-of-mind.md. Standard library only; needs network.
 
-1. Every quotation of Minsky is found verbatim in its essay at aurellem.org, and the first essay number cited after it in the note is that essay.
+1. Every quotation of Minsky is found verbatim in its essay at aurellem.org (page bytes pinned by SHA-256), and the first essay number cited after it in the note is that essay.
    Every double-quoted string of 15+ characters in the note is one of the verified quotations.
 2. The NLSOM and sibling-note quotations are found verbatim at their sources.
 3. Derived numbers in the note are recomputed.
 With --ia, also reports which Minsky quotations appear in the Internet Archive OCR (informational; OCR noise is not a failure).
 """
+import hashlib
 import html
 import re
 import sys
@@ -18,6 +19,29 @@ NOTE = (HERE / "society-of-mind.md").read_text()
 BASE = "http://aurellem.org/society-of-mind/som-{}.html"
 IA = "https://archive.org/download/marvin-minsky-the-society-of-mind/Marvin%20Minsky%2C%20The%20society%20of%20mind_djvu.txt"
 NLSOM = "https://export.arxiv.org/abs/2305.17066"
+# aurellem.org serves HTTP only, so each essay page is pinned by the SHA-256 of its bytes.
+PINS = {
+    "1.3": "dd833eb714a207dc75371732e98856c357db0733ccc02584bf5bfcdcf78d7c78",
+    "3.2": "7baa8eaed8a2494b28abb0f568fd1a96a0ea971570bd826e17bdd721220e8f24",
+    "3.4": "beacdc6bde63d95dac087829224f57d207562d5d9b63cba2ce04a32b9fb5890f",
+    "6.4": "a2d2742f894b3fbfaa6a3a62c7bd1566361e13996f25113faff21429bd1ffb68",
+    "6.12": "fb826376363b285fb7345d58cb38e1106c55b7104f19fa21a0a8a99562eceb12",
+    "7.7": "33de04030d32a78130afecec0292d52094b15447c229194c41b53f8e6c25c7c1",
+    "7.8": "a9ad07a26a3d5e9d3e4b0c61184b1190861e65e3ee09c90c6c97d38a42e66d55",
+    "8.1": "d2d0180b3921a944889c08485ea449b88e803f151eea2d530b9bbb16f3d1cc9b",
+    "8.5": "974d51f592cba8481bbee123056c061efbbb9172d6b10b4109ab54abb53da940",
+    "24.4": "0bd647510ca86d8d8994cdd600801b24b1b92ecdbce7cb8f23c0f42e8a5131df",
+    "10.4": "d8fd7dc94f5de34a75cdeb263e6ed93f292e65d9a38cefacb2356a8e1bbd2016",
+    "14.4": "42f15fe25b11a0b784ba6964df8b3e6718abfd064d60979be9942eb9b8d357cd",
+    "15.11": "5d06433ac266a3e10d877c21223a12183e04bfa0e566d05d5ef8a8676e7ce4db",
+    "16.4": "670d53a2e6d117a20626400a167269e30961d9ff7aa65826fe04748833b1ef23",
+    "18.9": "aa1843d22f7620d3658bef503c8cdfb7828745bdb2b30f99b1265d43ff3f023b",
+    "20.9": "541c1e04f788aa4f26f1958d02a9c43ab85263f76b493462e182840ade921a1d",
+    "22.2": "4ac36e62499e2e1dca1d10b025492a3ae1c5056cb80bf5cb742cd0b8a562f65c",
+    "27.3": "c1647d3c6314560283bb7f5228c4bd2f82f00d893d1153768cb4b558812eef20",
+    "29.3": "ed5ebcd78830a9cdea73a4a04639b0aeac22efdcfcf9ef0650f125050449e197",
+    "30.8": "cc8c895458ab6f6e47ab6f711f8e456aea3a485029fd8de63953425b689c2330",
+}
 
 MINSKY = {
     "1.3": ["If each does its own little job, the really big job will get done by all of them together"],
@@ -81,16 +105,19 @@ def norm(s, markup=False):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def fetch(url):
+def fetch(url, pin=None):
     if isinstance(url, Path):
         return url.read_text()
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    raw = urllib.request.urlopen(req, timeout=60).read()
+    if pin:
+        ok(hashlib.sha256(raw).hexdigest() == pin, f"pinned sha256 {url.rsplit('/', 1)[1]}")
+    return raw.decode("utf-8", "replace")
 
 
 note = norm(NOTE)
 for essay, quotes in MINSKY.items():
-    page = norm(fetch(BASE.format(essay)), markup=True)
+    page = norm(fetch(BASE.format(essay), PINS[essay]), markup=True)
     for q in quotes:
         ok(norm(q) in page, f"{essay}: {q[:60]}")
         i = note.find(norm(q))
