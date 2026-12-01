@@ -1,0 +1,1300 @@
+[
+ {
+  "start": "mix:32:6:1",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 1,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:32:6:2",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 2,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:32:6:3",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 3,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:64:6:1",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 1,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:64:6:2",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 2,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:64:6:3",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 3,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:128:6:1",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 1,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 1,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:128:6:2",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 2,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 2,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "mix:128:6:3",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 1,
+  "seed": 3,
+  "why": "E1 baseline: random 6-regular"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 20000,
+  "seed": 3,
+  "why": "E1 critic-gated rewriting from the circulant"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": "oracle",
+  "critic": "top",
+  "budget": 2000000,
+  "seed": 1,
+  "why": "E2 search by exhaustion vs sampling"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 2000000,
+  "seed": 1,
+  "why": "E2 search by exhaustion vs sampling"
+ },
+ {
+  "start": "circ:32:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 2000000,
+  "seed": 1,
+  "why": "E2 search by exhaustion vs sampling"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "top",
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "trust",
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "local",
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": false
+   }
+  },
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": true
+   }
+  },
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "trust",
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "local",
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": false
+   }
+  },
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": true
+   }
+  },
+  "budget": 4000,
+  "seed": 1,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "top",
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "trust",
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "local",
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": false
+   }
+  },
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": true
+   }
+  },
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "trust",
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "local",
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": false
+   }
+  },
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": true
+   }
+  },
+  "budget": 4000,
+  "seed": 2,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "top",
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "trust",
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": "local",
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": false
+   }
+  },
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "liar": {
+    "by": 0.01
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": true
+   }
+  },
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "trust",
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "local",
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": false
+   }
+  },
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:64:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": {
+   "spot": {
+    "p": 0.1,
+    "ban": true
+   }
+  },
+  "budget": 4000,
+  "seed": 3,
+  "why": "E3 what each critic lets through"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 1,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 1,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 1,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 25,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 1,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 1,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 200,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 1,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 2,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 2,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 2,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 25,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 2,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 2,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 200,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 2,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 1
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 3,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "search": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 3,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "fiedler": {
+    "m": 8
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 3,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 25,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 3,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 50,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 3,
+  "why": "E4 self-rewriting policy at equal total budget"
+ },
+ {
+  "start": "circ:128:6",
+  "gen": {
+   "rsi": {
+    "start": {
+     "p_fiedler": 0.0,
+     "m": 1
+    },
+    "every": 200,
+    "horizon": 100
+   }
+  },
+  "critic": "top",
+  "budget": 60000,
+  "seed": 3,
+  "why": "E4 self-rewriting policy at equal total budget"
+ }
+]
