@@ -1,6 +1,6 @@
 //! Objective tests over the ledger of runs. Each test compares a prediction the measure agent
 //! wrote before the run with what the swarm did, and passes or fails on a fixed threshold.
-use crate::agent::{parse_int, Task};
+use crate::agent::{parse, Task};
 use crate::run::Outcome;
 use crate::trace::read;
 use std::path::Path;
@@ -245,10 +245,13 @@ pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTre
                 continue;
             }
             // the unclamped reply, as the local check (M2) parses it; failed calls carry no error
-            let Some(v) = b["raw"].as_str().filter(|r| !r.starts_with("ERR ")).and_then(parse_int) else { continue };
+            let Some(v) = b["raw"].as_str().and_then(|r| parse(task, r)) else { continue };
             let agent = tiers[b["t"].as_u64().unwrap_or(0) as usize].clone();
             acc.entry(agent).or_default().entry(b["k"].as_u64().unwrap() as usize).or_default()
-                .push((v as f64 - f(&b["exact"]).unwrap()).abs());
+                .push({
+                    let e = (v as f64 - f(&b["exact"]).unwrap()).abs();
+                    if task == Task::Mode { (e > 0.0) as u8 as f64 } else { e }
+                });
         }
     }
     acc.into_iter().map(|(a, ks)| (a, ks.into_iter().map(|(k, mut e)| (k, robust(&mut e, stat))).collect())).collect()
@@ -277,7 +280,7 @@ fn to_error(o: &Outcome, target: &str) -> Option<(f64, f64)> {
     }
     let t = match (o.config.task, target) {
         (Task::Avg, "0.1") => f(&r["tokens_r10"])?,
-        (Task::Max, "all") if r["r_all"].is_number() => f(&r["tokens"])?,
+        (Task::Max | Task::Mode, "all") if r["r_all"].is_number() => f(&r["tokens"])?,
         _ => return None,
     };
     let per = f(&r["cost"]).unwrap_or(0.0) / f(&r["tokens"]).filter(|x| *x > 0.0).unwrap_or(1.0);
@@ -291,14 +294,14 @@ fn to_error(o: &Outcome, target: &str) -> Option<(f64, f64)> {
 /// in one.
 /// Whether the run's ledger row can say if it reached `target` (older rows only know 0.1 / all).
 fn measured(o: &Outcome, target: &str) -> bool {
-    o.result.get("tokens_to_error").is_some() || matches!((o.config.task, target), (Task::Avg, "0.1") | (Task::Max, "all"))
+    o.result.get("tokens_to_error").is_some() || matches!((o.config.task, target), (Task::Avg, "0.1") | (Task::Max | Task::Mode, "all"))
 }
 
 pub fn pareto_table(runs: &[Outcome], target: &str) -> String {
     let mut groups: BTreeMap<(String, String, String), BTreeMap<String, Vec<&Outcome>>> = BTreeMap::new();
     for o in runs.iter().filter(|o| o.config.mech.is_some()) {
         let c = &o.config;
-        let tgt_ok = matches!((c.task, target), (Task::Max, "all") | (Task::Avg, _)) && !(c.task == Task::Avg && target == "all");
+        let tgt_ok = matches!((c.task, target), (Task::Max | Task::Mode, "all") | (Task::Avg, _)) && !(c.task == Task::Avg && target == "all");
         if !tgt_ok || !measured(o, target) {
             continue;
         }

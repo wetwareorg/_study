@@ -27,6 +27,7 @@ OPENROUTER_KEY=... ./target/release/swarm loop --ledger ledger/all.jsonl --trace
 ./target/release/swarm score --ledger ledger/all.jsonl --runs
 ./target/release/swarm suite suites/mech-free.json --ledger ledger/mech-free.jsonl            # §8, free
 ./target/release/swarm score --ledger ledger/mech-free.jsonl --mech
+OPENROUTER_KEY=... ./target/release/swarm suite suites/mech-mode.json --ledger ledger/mode.jsonl --traces traces/mode   # §8.2 non-numeric probe, ~$0.07
 ./target/release/trace verify traces/llm/*.jsonl traces/loop/*.jsonl   # also reads .jsonl.gz
 ```
 

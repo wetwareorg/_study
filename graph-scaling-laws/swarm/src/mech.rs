@@ -2,7 +2,7 @@
 //! AGENT minimal boundary, SIMPLEX local-first verification, ESCALATION over a model ladder with
 //! an increasing breakthrough threshold, PRUNING under a von Neumann entropy condition, and
 //! COMPLEXITY model choice by the call's simplex size k.
-use crate::agent::{exact, parse_int, Task};
+use crate::agent::{exact, parse, Task};
 use crate::graph::Adj;
 use crate::measure::svn_gap;
 use serde::{Deserialize, Serialize};
@@ -100,20 +100,15 @@ impl Mech {
 
 /// Local-first check of one reply against its own inputs: (parsed value, |error|, pass).
 pub fn check(task: Task, inp: &[i64], raw: &str, tau: f64) -> (Option<i64>, f64, bool) {
-    let v = if raw.starts_with("ERR ") {
-        None
-    } else {
-        parse_int(raw)
-    };
-    let Some(v) = v else {
+    let Some(v) = parse(task, raw) else {
         return (None, f64::INFINITY, false);
     };
     let err = (v as f64 - exact(task, inp)).abs();
     let pass = match task {
         Task::Avg => err <= tau,
-        Task::Max => err == 0.0,
+        Task::Max | Task::Mode => err == 0.0,
     };
-    (Some(v), err, pass)
+    (Some(v), if task == Task::Mode { (err > 0.0) as u8 as f64 } else { err }, pass)
 }
 
 /// EVENT gate: true when the call can change something, i.e. an input moved since `last`
@@ -124,6 +119,7 @@ pub fn moved(task: Task, inp: &[i64], last: Option<&Vec<i64>>, theta: f64) -> bo
     match task {
         Task::Avg => inp.iter().zip(prev).any(|(a, b)| (a - b).abs() as f64 > theta),
         Task::Max => inp.iter().zip(prev).any(|(a, b)| a > b),
+        Task::Mode => inp != prev.as_slice(),
     }
 }
 
@@ -136,7 +132,7 @@ pub fn boundary(task: Task, inp: &[i64]) -> Option<Vec<i64>> {
             let up: Vec<i64> = inp[1..].iter().copied().filter(|&v| v > own).collect();
             (!up.is_empty()).then(|| std::iter::once(own).chain(up).collect())
         }
-        Task::Avg => inp.iter().any(|&v| v != own).then(|| inp.to_vec()),
+        Task::Avg | Task::Mode => inp.iter().any(|&v| v != own).then(|| inp.to_vec()),
     }
 }
 
