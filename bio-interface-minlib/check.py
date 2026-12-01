@@ -4,7 +4,7 @@
 2. Each web quotation is found at its page (tags stripped, whitespace ignored).
 3. The note names exactly the eight MinSet elements in §2, and the nine hallmarks.
 """
-import html
+from html.parser import HTMLParser
 import json
 import re
 import sys
@@ -21,9 +21,28 @@ def get(url):
         return r.read().decode("utf-8", "replace")
 
 
+class Text(HTMLParser):
+    """Visible text of a page: everything outside <script> and <style>."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts, self.skip = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        self.skip += tag in ("script", "style")
+
+    def handle_endtag(self, tag):
+        self.skip -= tag in ("script", "style") and self.skip > 0
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
 def flat(s):
-    s = re.sub(r"<script.*?</script>|<style.*?</style>", "", s, flags=re.S)
-    return re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", s))).replace("’", "'")
+    t = Text()
+    t.feed(s)
+    return re.sub(r"\s+", "", "".join(t.parts)).replace("’", "'")
 
 
 DOIS = {
