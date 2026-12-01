@@ -9,6 +9,7 @@
 - Minimal objective set: **+** spectral gap; **−** maximum degree; **−** noise amplification tr(L⁺)/n.
 - Token mechanics (§8): send only the boundary that can change an answer (max: 0.24–0.34× calls), prune dense graphs under a spectral-gap floor (not an S_vn floor), and check each reply on its own simplex before escalating to a dearer model.
 - As an RSI environment (§9), the graph is safe to self-rewrite under a fixed critic that recomputes the utility (0 harmful rewrites accepted; a trusting critic accepted 66% harmful). It is too saturated to rank generators: all land within 7% of each other, and replay-gated policy self-rewriting spent 1.1–4× its rewrite evals on proofs without beating the best fixed policy.
+- ICE (§10): a two-prover zero-knowledge gate on the graph admits a Gödel machine only with proof of a lock's 3-colouring, assuming no hardness. Completeness was 1, isolated cheaters passed at or below 2⁻ˢ, and the gate learned 0 bits (no permutation: log₂ 3 bits per opening). Colluding provers passed 100%. Embedded Lean 4 proves hiding, binding, simulation and the soundness of self-construction, and it re-checked every transcript. The self-constructing engine cut its own cost by 33% without leaving the bound.
 
 Numbers come from [`scaling.py`](scaling.py) (numpy only, ~20 s); its output is in [`scaling.txt`](scaling.txt). Every claim marked (✓) is asserted there.
 
@@ -363,6 +364,105 @@ This is not P = NP. "A d-regular graph with gap ≥ g" has a polynomial certific
 | R15 | Local proxy critics are pre-filters only (like R8): cheap, but they accept harm and reject true gains | E3 `local` |
 | R16 | Price a generator's self-modification proofs into the budget, and compare with the best fixed policy at the same budget | E4 |
 
+## 10. ICE for Gödel machines: an autoconstructing two-prover zero-knowledge gate
+
+The WET-153 verify step `[verify]use-autoconstructing-proof` asks to use embedded Lean 4 to architect ICE (Gibson's intrusion countermeasures electronics) for Gödel machines traversing the 🦋 graph, secured by L built on information-theoretic zero-knowledge primitives, with L = "self-constructing von Neumann interactive proof engines" in the multi-prover regime. This section builds that gate: Rust in `swarm/` (`src/ice.rs`, binary `ice`, tests `tests/ice.rs`) and a Lean 4 package in [`ice/`](ice/) (theorems plus the `ice-verify` checker). The whole suite takes about 13 s on CPU, and its output is in [`ice/suite.txt`](ice/suite.txt).
+
+Why information-theoretic: §9 runs under ASSUME P == NP. Under that assumption one-way functions do not exist, so hash commitments and computational zero knowledge fail. Two-prover interactive proofs (BGKW 1988) give perfect zero knowledge for NP with no hardness assumption. They need only one physical condition: the two provers cannot communicate during the proof.
+
+### 10.0 Definitions (assumption)
+
+- **Guarded node.** A node of the 🦋 graph (`lps:13:5`, 120 nodes; a quarter are guarded) that holds a lock: a 3-colourable graph with n = 48 vertices and m = 96 edges, planted with a balanced secret colouring (the key). A Gödel machine enters only by convincing the gate that it knows a proper 3-colouring, and the gate must learn nothing about the key.
+- **Two provers.** The walker splits into P₁ and P₂, which share randomness before the proof and are isolated during it.
+- **Commitment (BGKW).** For each bit b, V sends a k-bit challenge r to P₁. P₁ returns c = w ⊕ (b · r), where the pad w is shared with P₂. P₂ opens by sending (b, w). Opening to ¬b needs the pad w ⊕ r, and P₂ has never seen r, so it guesses with probability 2⁻ᵏ.
+- **Round (GMW 3-colouring).** P₁ draws a fresh colour permutation π and commits the two bits of π(col(v)) for every vertex. V picks a uniform edge, and P₂ opens its four bits. V accepts iff all four bits open, both pairs decode to colours, and the colours differ. One rejection closes the gate to that walker (R14).
+- **Bound.** A description d = (m, q, k, R, s) is sound iff ((m − 1)/m + q·2⁻ᵏ)ᴿ ≤ 2⁻ˢ, where q = Σ_v deg(v)(deg(v) − 1) counts pairs of openings of one bit through two different edges (a union bound over re-openings). `Ice.boundOk` checks this in exact integer arithmetic.
+- **Walkers (Gödel machines).**
+  - `honest` holds the key.
+  - `keyless` uses a uniform colouring.
+  - `near` uses the key with one vertex recoloured to the fewest conflicts (1 conflict edge here), the hardest bound cheater.
+  - `equivocate` is `near`, but on a conflict edge P₂ re-opens one endpoint by guessing pads.
+  - `collude` is `equivocate`, but P₁ passes r to P₂, so isolation is broken.
+- **L, the self-constructing engine.** The verifier reads its own description d and builds successors: k × 2, 4 or 8 and k − 1 (each with the least R that meets the bound), and R × 15/16 and R − 1. It adopts the first successor that the judge passes (`ice-verify bound`, i.e. Lean's `boundOk`) and that is cheaper in bits per pass. It stops when no successor is adopted. This is a von Neumann constructor in the narrow sense: it rebuilds the machine from its own description, and a fixed judge checks each copy.
+- **Embedded Lean 4.** [`ice/Ice/`](ice/Ice/) states the primitives with the same definitions that `ice-verify` executes:
+
+| file | proves |
+|---|---|
+| `Commit.lean` | `opens_commit` (completeness); `perfect_hiding`: for every r, a pad bijection maps commitments to b onto commitments to b′, so c is independent of b; `binding`: opening one c both ways forces r = w ⊕ w′; `collusion`: with r, the pad w ⊕ r opens ¬b |
+| `Color.lean` | `complete` (a proper colouring passes every edge under every π); `sound` (an improper one has an edge that fails under every π); `zero_knowledge`: for a proper colouring, every edge and every ordered pair of distinct colours, exactly one of the 6 permutations reveals that pair, so the opened view is uniform and simulable without the key |
+| `Critic.lean` | `Lineage.sound`: a chain of proof-carrying successors, each accepting a subset of what its parent accepts, inherits the root's soundness; `Accepted.better`: an accepted rewrite run is a true improvement |
+| `Engine.lean` | `adopt_ok`: from a sound description, any sequence of proposals folded through `adopt` stays sound; `boundOk_succ`: one more round never breaks the bound |
+| `Transcript.lean` | the checker: every opening via `opens`, every round via `dec` and `roundOk`, recomputes m and q from the edge list, checks `boundOk` for every gate and lineage verdict, and fails on any disagreement with Rust |
+
+  Lean checks the Rust run (translation validation). It does not verify the Rust code. Probability is modelled as counting over finite sets of pads and permutations. The composition over R rounds against an adaptive cheating pair (multiplying the per-round bound) is a paper argument and is not mechanised.
+
+### 10.1 Results (lock seed 1: n = 48, m = 96, q = 726)
+
+**E1. Binding vs commitment width.** One round per trial, 200,000 trials. The table gives the pass rate of rounds whose challenge hits the conflict edge (about 2,000 per cell):
+
+| k | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|---|---|
+| `equivocate` (isolated) | 0.507 | 0.243 | 0.062 | 0.0035 | 0 | 0 | 0 |
+| 2⁻ᵏ | 0.500 | 0.250 | 0.0625 | 0.0039 | 1.5e-5 | 2e-10 | 5e-20 |
+| `collude` | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+Isolated re-opening succeeds at 2⁻ᵏ, which is `binding`. Collusion breaks binding at every width, which is `collusion`.
+
+**E2. Gate acceptance** (R = the least that meets the bound, plus one round of margin):
+
+| gate | R | bound | honest | keyless | near | equivocate | collude |
+|---|---|---|---|---|---|---|---|
+| s = 20, k = 64 | 1,325 | 9.4e-7 | 200/200 | 0/200 | 0/200 | 0/200 | **200/200** |
+| s = 4, k = 64 | 266 | 0.062 | 2000/2000 | 0/2000 | 134/2000 (0.067 ± 0.006) | 128/2000 | **2000/2000** |
+| s = 4, k = 20 | 285 | 0.062 | 2000/2000 | 0/2000 | 105/2000 (0.053) | 101/2000 | **2000/2000** |
+
+Completeness is 1. Isolated cheaters pass at the bound's rate and no faster: `near` at s = 4 is within one standard error of (95/96)²⁶⁶ = 0.062. A `near` walker is rejected after 90–102 rounds on average (≈ m), and a `keyless` one after 2.6. At k = 20 the q·2⁻ᵏ term costs 19 extra rounds, but the measured cheat rate does not rise, so the union bound is conservative. Colluders pass every gate: soundness rests entirely on isolation.
+
+**E3. What an honest pass teaches the gate** (200,000 rounds of a curious verifier):
+
+| protocol | I(opened colour; key colour), bits per opening | I(same opened; same key), bits per pair | TV from the simulator |
+|---|---|---|---|
+| ZK (fresh π per round) | 0.00000 | 0.00001 | 0.0021 (sampling floor) |
+| no π (baseline) | **1.584** (= log₂ 3, the whole colour) | 0.910 | 0.124 |
+
+Without the permutation, every opening reveals one key colour. With it, the view matches the simulator up to sampling noise, as `zero_knowledge` states.
+
+**E4. L, self-construction** (target s = 20, start (k, R) = (4, 64), which is unsound because q·2⁻⁴ > 1):
+
+- L made 63 proposals and adopted 14. The judge accepted 58 of them, and the other 44 were refused as not cheaper.
+- The first sound proposal, (k = 32, R = 1,325), cost 8.40 Mbit per pass. L descended in k to a fixed point at **(k = 20, R = 1,419): 5.66 Mbit, −33%**, with bound 9.5e-7.
+- Below k = 20, q·2⁻ᵏ is close to 1/m and R grows faster than the bits saved. At k = 16 the bound cannot be met for this lock.
+- The f64 judge and the exact Lean judge agreed on all 63 proposals, and Lean re-checked every verdict.
+
+**E5. Walkers on the 🦋 graph** (3,000 steps, 30 guarded nodes, s = 20, k = 64, one lock per node):
+
+| walker | attempts | passed | refused | rounds spent by gates |
+|---|---|---|---|---|
+| honest | 30 | 30 | 0 | 39,750 |
+| keyless | 30 | 0 | 30 | 78 |
+| near | 30 | 0 | 30 | 2,185 |
+| equivocate | 30 | 0 | 30 | 2,185 |
+| collude | 30 | **30** | 0 | 39,750 |
+
+**Lean re-check.** `ice-verify` re-checked all 16 transcript files: 300 gates, 87,579 rounds, 350,316 openings and 63 lineage verdicts, with 0 disagreements, in 1.5 s. Three tampered copies were rejected at the first altered line: a flipped round verdict, a changed commitment and a flipped lineage verdict.
+
+### 10.2 What holds, and what does not
+
+- The gate is **perfectly hiding and statistically sound without any hardness assumption**, so it survives ASSUME P == NP. An entry at 2⁻²⁰ on a 96-edge lock costs 1,325–1,419 rounds (5.66 Mbit at L's fixed point). Cost grows as m·s rounds, which is the price of edge-sampling soundness. A PCP- or HDX-based lock (§7, Dinur–Kaufman agreement tests) could cut m to a constant.
+- **Isolation is the whole security assumption.** Colluding provers pass 100% (E1, E2, E5). On a network, isolation must be enforced physically, for example by timing: P₂ answers faster than light could carry r from P₁. Nothing in software checks it.
+- **Classical provers only.** Entangled provers change the regime (MIP* = RE), and two-prover commitments need a separate analysis against them (Crépeau–Salvail–Simard–Tapp 2011). This gate does not claim that.
+- **L is safe, not smart.** `adopt_ok` makes self-construction monotone in soundness. The engine's search is a fixed neighbourhood, and it found the k ≈ 20 trade-off only because the judge is exact. `Lineage.sound` covers critics that narrow; a successor that widens acceptance needs its own proof, and none is generated here.
+- "ICE for Gödel machines" here means that a self-rewriting agent's access is gated by a proof that leaks nothing. The gate cannot tell a Gödel machine from any other prover. It also does not judge whether the machine's self-rewrite is good; that remains the §9 critic's job.
+
+### 10.3 Rules (extend §9.3)
+
+| # | Rule | From |
+|---|---|---|
+| R17 | Gate access with a two-prover ZK proof when hardness cannot be assumed: completeness 1, cheating ≤ 2⁻ˢ, and 0 bits leaked | E2, E3 |
+| R18 | Enforce prover isolation outside the protocol; collusion is 100% penetration | E1, E5 |
+| R19 | Size commitments so that q·2⁻ᵏ ≪ 1/m (k ≥ 20 for m = 96); below that, rounds grow faster than bits shrink | E1, E4 |
+| R20 | Self-construct only through an exact, pinned judge, with a proof that adoption preserves the bound (`adopt_ok`); re-check every verdict in the transcript | E4, Lean re-check |
+
 ## Open questions
 
 1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets. The categorical probe in §8.2 (task `mode`) says no for local plurality: sparse graphs freeze regardless of the agent. Open-ended synthesis (free text merged by an LLM) is still untested.
@@ -370,7 +470,8 @@ This is not P = NP. "A d-regular graph with gap ≥ g" has a polynomial certific
 3. For n ≈ 20 (a fleet), log_{d−1} n < 2, so topology barely matters. The laws above apply from about 10² agents.
 4. §8 at equal budget: tokens to a fixed error for each mechanic, several LLM seeds, and a ladder whose top rung is priced near the bottom one (gemini's mandatory reasoning makes it ≈1,600× gemma).
 5. §9 on a utility with headroom: two-sided λ or HDX link spectra as the critic's utility, n ≥ 10³, and the `top` critic run inside SP1 (helix `critic/`, WET-162) so that a chain verifies each accepted rewrite.
+6. §10 with constant rounds: a lock with a locally testable (HDX) proof so that soundness per round does not decay as 1/m; mechanising the R-round composition in Lean; soundness against entangled provers.
 
 ## Sources
 
-Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests) · Dinur–Evra–Livne–Lubotzky–Mozes, arXiv 2111.04808 (c³-LTCs) · Panteleev–Kalachev, arXiv 2111.03654 (good qLDPC and LTCs) · Arora–Safra / Arora–Lund–Motwani–Sudan–Szegedy, *J. ACM* 45 (1998) (PCP theorem) · Schmidhuber, arXiv cs/0309048 (Gödel machines) · von Neumann, *Theory of Self-Reproducing Automata* (1966) · Taylor, *Ars Combin.* 12 (1981) / Milo et al., arXiv cond-mat/0312028 (degree-preserving edge swaps).
+Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests) · Dinur–Evra–Livne–Lubotzky–Mozes, arXiv 2111.04808 (c³-LTCs) · Panteleev–Kalachev, arXiv 2111.03654 (good qLDPC and LTCs) · Arora–Safra / Arora–Lund–Motwani–Sudan–Szegedy, *J. ACM* 45 (1998) (PCP theorem) · Schmidhuber, arXiv cs/0309048 (Gödel machines) · von Neumann, *Theory of Self-Reproducing Automata* (1966) · Taylor, *Ars Combin.* 12 (1981) / Milo et al., arXiv cond-mat/0312028 (degree-preserving edge swaps) · Ben-Or–Goldwasser–Kilian–Wigderson, STOC 1988 (multi-prover interactive proofs, perfect ZK without assumptions) · Goldreich–Micali–Wigderson, *J. ACM* 38 (1991) (ZK 3-colouring) · Babai–Fortnow–Lund, *Comput. Complexity* 1 (1991) (MIP = NEXP) · Ji–Natarajan–Vidick–Wright–Yuen, arXiv 2001.04383 (MIP* = RE) · Crépeau–Salvail–Simard–Tapp, ASIACRYPT 2011 (two provers in isolation) · de Moura–Ullrich, CADE 2021 (Lean 4) · Gibson, *Neuromancer* (1984) (ICE).

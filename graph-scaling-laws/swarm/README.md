@@ -13,6 +13,7 @@ Tests the claims in [`../graph-scaling-laws.md`](../graph-scaling-laws.md) with 
 | `complex <spec>... [--audit]` | builds a 2-complex of squads and prints degree, link and skeleton spectra, H¹(F₂) and seam rejection; `--audit` prints the planted-coalition table of note §7.3 |
 | `rsi run '<config>'` / `rsi suite <file.json> --ledger <f>` | the graph as an RSI environment (note §9): generators propose degree-preserving edge swaps with a claimed utility, a pinned critic accepts or refuses, every verdict is traced; `suite` prints the per-run table |
 | `rsi verify <file>...` | checks the chain and critic pin, replays every accepted swap from the start graph, re-derives every `top` verdict and compares the end spectrum |
+| `ice suite [--out DIR] [--lean ICE_VERIFY]` | ICE (note §10): two-prover BGKW commitments and a zero-knowledge 3-colouring gate on guarded nodes; prints E1–E5, writes Lean-checkable transcripts to DIR and, with `--lean`, re-checks them with [`../ice`](../ice)'s `ice-verify` |
 | `trace verify <file>...` | checks every SHA-256 link, then replays the run offline from the recorded replies and compares every event (proposer logs are chain-checked only) |
 
 Graph specs: `ring:n`, `star:n`, `tree:n`, `complete:n`, `exp:n`, `rand:n:d:seed` (even d), `lps:p:q` (distinct primes ≡ 1 mod 4).
@@ -33,6 +34,7 @@ OPENROUTER_KEY=... ./target/release/swarm suite suites/mech-mode.json --ledger l
 ./target/release/trace verify traces/llm/*.jsonl traces/loop/*.jsonl   # also reads .jsonl.gz
 ./target/release/rsi suite suites/rsi.json --ledger /tmp/rsi.jsonl --traces traces/rsi --threads 8   # §9, free, ~2 min; a fresh ledger so every trace is regenerated
 ./target/release/rsi verify traces/rsi/*.jsonl --ledger ledger/rsi.jsonl   # each head must match the committed ledger
+(cd ../ice && lake build) && ./target/release/ice suite --out /tmp/ice-out --lean ../ice/.lake/build/bin/ice-verify   # §10, free, ~15 s; output = ../ice/suite.txt
 ```
 
 Use a dedicated OpenRouter key with a hard credit limit: `loop` stops when the key's usage reaches `--budget`.

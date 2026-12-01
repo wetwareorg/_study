@@ -1,0 +1,78 @@
+lock: n = 48, m = 96, q = 726, near-key conflicts = 1
+
+## E1 binding: P(conflict round passes) vs commitment width k
+
+| k | equivocate (isolated) | 2^-k | collude | conflict rounds |
+|---|---|---|---|---|
+| 1 | 0.5070 | 0.5000 | 1.0000 | 2136 |
+| 2 | 0.2429 | 0.2500 | 1.0000 | 2087 |
+| 4 | 0.0617 | 0.0625 | 1.0000 | 2059 |
+| 8 | 0.0035 | 0.0039 | 1.0000 | 1993 |
+| 16 | 0.0000 | 0.0000 | 1.0000 | 2084 |
+| 32 | 0.0000 | 0.0000 | 1.0000 | 2088 |
+| 64 | 0.0000 | 0.0000 | 1.0000 | 2074 |
+
+## E2 gate acceptance (k = 64 unless noted)
+
+| gate | R | bound | honest | keyless | near | equivocate | collude | mean rounds to reject (near) |
+|---|---|---|---|---|---|---|---|---|
+| s = 20 | 1325 | 9.43e-7 | 200/200 | 0/200 | 0/200 | 0/200 | 200/200 | 101.6 |
+| s = 4 | 266 | 6.17e-2 | 2000/2000 | 0/2000 | 134/2000 | 128/2000 | 2000/2000 | 90.1 |
+| s = 4, k = 20 | 285 | 6.17e-2 | 2000/2000 | 0/2000 | 105/2000 | 101/2000 | 2000/2000 | 91.2 |
+
+## E3 what an honest pass leaks (200 000 rounds)
+
+| protocol | I(opened; key) bits/opening | I(same opened; same key) bits | TV from simulator |
+|---|---|---|---|
+| ZK (random π per round) | 0.00000 | 0.00001 | 0.00214 |
+| no π (baseline) | 1.58397 | 0.90985 | 0.12428 |
+
+## E4 self-construction (target s = 20)
+
+| gen | k | R | adopted | bits/pass | bound |
+|---|---|---|---|---|---|
+| 0 | 32 | 1325 | yes | 8400500 | 9.430e-7 |
+| 1 | 31 | 1325 | yes | 8140800 | 9.432e-7 |
+| 2 | 30 | 1325 | yes | 7881100 | 9.436e-7 |
+| 3 | 29 | 1326 | yes | 7627152 | 9.346e-7 |
+| 4 | 28 | 1326 | yes | 7367256 | 9.363e-7 |
+| 5 | 27 | 1326 | yes | 7107360 | 9.397e-7 |
+| 6 | 26 | 1327 | yes | 6852628 | 9.367e-7 |
+| 7 | 25 | 1328 | yes | 6597504 | 9.405e-7 |
+| 8 | 24 | 1331 | yes | 6351532 | 9.384e-7 |
+| 9 | 23 | 1337 | yes | 6118112 | 9.345e-7 |
+| 10 | 22 | 1348 | yes | 5904240 | 9.380e-7 |
+| 11 | 21 | 1371 | yes | 5736264 | 9.407e-7 |
+| 12 | 20 | 1420 | yes | 5662960 | 9.412e-7 |
+| 13 | 20 | 1419 | yes | 5658972 | 9.505e-7 |
+
+63 proposals, 14 adopted, 0 f64/Lean disagreements; fixed point k = 20, R = 1419
+
+## E5 walkers on lps:13:5 (120 nodes, 30 guarded, s = 20)
+
+| walker | gate attempts | passed | refused | rounds spent |
+|---|---|---|---|---|
+| honest | 30 | 30 | 0 | 39750 |
+| keyless | 30 | 0 | 30 | 78 |
+| near | 30 | 0 | 30 | 2185 |
+| equivocate | 30 | 0 | 30 | 2185 |
+| collude | 30 | 30 | 0 | 39750 |
+
+## Lean re-check
+
+ice-out/e2-k64-s20-honest.ice: ok, 20 gates (20 accepted), 26500 rounds, 106000 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s20-keyless.ice: ok, 20 gates (0 accepted), 53 rounds, 212 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s20-near.ice: ok, 20 gates (0 accepted), 2425 rounds, 9700 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s20-equivocate.ice: ok, 20 gates (0 accepted), 1842 rounds, 7368 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s20-collude.ice: ok, 20 gates (20 accepted), 26500 rounds, 106000 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s4-honest.ice: ok, 20 gates (20 accepted), 5320 rounds, 21280 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s4-keyless.ice: ok, 20 gates (0 accepted), 53 rounds, 212 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s4-near.ice: ok, 20 gates (3 accepted), 2186 rounds, 8744 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s4-equivocate.ice: ok, 20 gates (0 accepted), 1842 rounds, 7368 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k64-s4-collude.ice: ok, 20 gates (20 accepted), 5320 rounds, 21280 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k20-s4-honest.ice: ok, 20 gates (20 accepted), 5700 rounds, 22800 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k20-s4-keyless.ice: ok, 20 gates (0 accepted), 53 rounds, 212 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k20-s4-near.ice: ok, 20 gates (3 accepted), 2243 rounds, 8972 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k20-s4-equivocate.ice: ok, 20 gates (0 accepted), 1842 rounds, 7368 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e2-k20-s4-collude.ice: ok, 20 gates (20 accepted), 5700 rounds, 22800 openings, 0 lineage proposals (0 meet the bound)
+ice-out/e4-lineage.ice: ok, 0 gates (0 accepted), 0 rounds, 0 openings, 63 lineage proposals (58 meet the bound)
