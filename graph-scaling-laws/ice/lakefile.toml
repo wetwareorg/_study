@@ -1,0 +1,10 @@
+name = "ice"
+version = "0.1.0"
+defaultTargets = ["Ice", "ice-verify"]
+
+[[lean_lib]]
+name = "Ice"
+
+[[lean_exe]]
+name = "ice-verify"
+root = "Main"

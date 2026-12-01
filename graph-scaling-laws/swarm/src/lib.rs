@@ -1,6 +1,7 @@
 pub mod agent;
 pub mod complex;
 pub mod graph;
+pub mod ice;
 pub mod measure;
 pub mod mech;
 pub mod rsi;
