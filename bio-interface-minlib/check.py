@@ -11,7 +11,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-NOTE = (Path(__file__).resolve().parent / "bio-interface-minlib.md").read_text()
+NOTE = (Path(__file__).resolve().parent / "bio-interface-minlib.md").read_text(encoding="utf-8")
 UA = {"User-Agent": "Mozilla/5.0 (wetwareorg/research check.py)"}
 fails = []
 
