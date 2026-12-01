@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 GSL = "graph-scaling-laws/graph-scaling-laws.md"
 SCORE = "graph-scaling-laws/swarm/score.md"
 A2A = "a2a-comms-protocols/a2a-comms-protocols.md"
+LATENT = "a2a-comms-protocols/latent-a2a.md"
+PONY = "ponytail-non-verbose-programming/ponytail-non-verbose-programming.md"
+PT = "ramon-casares/problem-theory.md"
 NOTE = "scaling-theory/scaling-theory.md"
 
 # (as written in the note, source, as written in the source)
@@ -48,6 +51,48 @@ FIGURES = [
     ("7–8% loss of R²", A2A, "at 7–8% loss of R²"),
     ("R² falls from 1 to 0.43–0.57", A2A, "falls from 1 to 0.43–0.57 after one lap"),
     ("T2b ρ = 0.59", GSL, "T2b ρ = 0.59"),
+    # v2: §0 and the metaheuristic
+    ("evolution beats independent sampling by 5% or less on 12 of 15 task–method pairs", PT, "evolution beats independent sampling by 5% or less on 12 of 15 task–method pairs"),
+    ("There is only one level of problem meta-ness", PT, "There is only one level of problem meta-ness"),
+    ("A self-improving agent can find accepted solutions more often without expanding the tasks its verification interface can accept", PT, "A self-improving agent can find accepted solutions more often without expanding the tasks its verification interface can accept"),
+    ("On the P0 tension", PT, "On the P0 tension: WET-157 P0 forbids"),
+    ("Casares never uses the phrase \"hill climbing\"", PT, "Casares never uses the phrase \"hill climbing\""),
+    ("25–66% of agents correct", GSL, "25–66% of agents correct"),
+    # v2: P1, P5, P6 (vote probe)
+    ("0/9 exact", GSL, "| rand:64:6, ring:64, star:64 | 0/9 | 0/9 | 0/18 | 0/18 |"),
+    ("a wrong answer on complete:16 becomes the consensus in one round", GSL, "a wrong answer on complete:16 becomes the consensus in one round"),
+    ("LLM wrong consensus on 2 of 6 runs", GSL, "| complete:16 | 3/3 (1 round) | 3/3 | 4/6 | 2/6 |"),
+    ("on rand:64:6 cost 1.10× the calls and 1.7× the $ of the base run, and reached the answer 0/3 times", GSL, "on rand:64:6 cost 1.10× the calls and 1.7× the $ of the base run, and reached the answer 0/3 times"),
+    ("Send counts (one-hot shares) and average them", GSL, "send the counts (one-hot shares) and average them"),
+    ("Open-ended synthesis (free text merged by an LLM) is still untested", GSL, "Open-ended synthesis (free text merged by an LLM) is still untested."),
+    # v2: P8 (H¹)
+    ("(§7.4: 212, 22 and 860 dimensions)", GSL, "(§7.4: 212, 22 and 860 dimensions)"),
+    ("ko:1000 has 2⁸⁶⁰ − 1 nontrivial covers", GSL, "ko:1000 has 2⁸⁶⁰ − 1 nontrivial covers"),
+    ("within 2.6% of the edges", GSL, "(2.6%)"),
+    ("the exact anchor (R4, P5) is what rules them out", GSL, "the exact anchor (R4) is what rules them out"),
+    # v2: P9, P10, P11 (A2A)
+    ("k = 1024 keeps 98% of direct R², against 93% at k = 256", A2A, "k = 1024 keeps 98% of direct R², against 93% at k = 256"),
+    ("text only 0.207, text + latent 0.265, full-text oracle 0.336", A2A, "text only 0.207, text + latent 0.265, full-text oracle 0.336"),
+    ("closes 45% of the gap to reading the whole chunk", A2A, "closes 45% of the gap to reading the whole chunk"),
+    ("false accept 4.2%, AUC 0.989", A2A, "false accept 4.2%, AUC 0.989"),
+    ("full steering 23%, AUC 0.91", A2A, "full steering 23%, AUC 0.91"),
+    ("a consistency check, not a defence against maps", A2A, "The gate is a consistency check, not a defence against maps"),
+    ("averages 342 B (at most 628 B), against 1,152–1,792 B for one float16 vector", PONY, "averages 342 B (at most 628 B). One float16 vector is 1,152–1,792 B"),
+    ("roughly 200 words of context", PONY, "worth roughly 200 words of this corpus"),
+    ("`relay_forbidden` when `hop_count > 0` or `origin_space` is not the sender's space", LATENT, "`relay_forbidden` (`hop_count > 0`, or `origin_space` is not the sender's space)"),
+    ("refusal `stale_revision`", LATENT, "`stale_revision` (`state_rev` below the last accepted"),
+    # v2: P13 (Ponytail)
+    ("−53% code, −26% cost, and cheaper on 30 of 38 tasks", PONY, "−53% code, −26% cost, and cheaper on 30 of 38 tasks"),
+    ("87/90 hidden checks passed, against 86/90 without the skill, on the 18 surgical tasks", PONY, "87/90 hidden checks passed, against 86/90 without the skill, on the 18 surgical tasks"),
+    ("98% of the runs whose logic needs a test left one, against 68% without the skill", PONY, "98% of the runs whose logic needs a test left one, against 68% without the skill"),
+    ("on the surgical hidden-check tasks Ponytail keeps 70% of the code and 99% of the cost", PONY, "On the surgical hidden-check tasks Ponytail keeps 70% of the code and 99% of the cost"),
+]
+
+# Figures from PR descriptions whose ledgers are not committed: checked to be in the note only.
+PR_TEXT = [
+    "1,767 tokens", "24,851 tokens", "reached the target on 5 of 5 seeds", "it on 3 of 5",
+    "both ladders stay off the Pareto front (research#13)",
+    "3.4–7.2× more inputs", "840–3,800 stale drops", "(ratio 1.00)",
 ]
 
 CITED = [
@@ -142,6 +187,10 @@ def main():
         ok = has(text(rel), needle)
         failures += not ok
         print(f"{'ok ' if ok else 'MISSING'} {rel}: {needle[:70]}")
+    for needle in PR_TEXT:
+        ok = has(text(NOTE), needle)
+        failures += not ok
+        print(f"{'ok ' if ok else 'MISSING'} note (PR text): {needle[:60]}")
     for in_note, rel, needle in FIGURES:
         ok = has(text(NOTE), in_note) and has(text(rel), needle)
         failures += not ok
@@ -173,7 +222,7 @@ def main():
         failures += not ok
         print(f"{'ok ' if ok else 'FAIL'} {name}")
 
-    total = len(CITED) + len(FIGURES) + len(checks)
+    total = len(CITED) + len(FIGURES) + len(PR_TEXT) + len(checks)
     print(f"{total - failures}/{total} checks hold")
     sys.exit(1 if failures else 0)
 
