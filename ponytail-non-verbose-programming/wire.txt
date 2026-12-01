@@ -1,0 +1,4 @@
+positions 5400 (300 chunks x 18)
+text-only arm, last 4 words: mean 22 B
+oracle arm, words 0..p: mean 342 B, median 341 B, max 628 B
+one float16 vector: gpt2 1536 B, pythia 1536 B, smol 1152 B, qwen 1792 B
