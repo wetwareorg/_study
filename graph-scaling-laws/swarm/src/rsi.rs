@@ -77,8 +77,9 @@ impl Env {
             p.get(i).ok_or(format!("{spec}: missing field {i}"))?.parse().map_err(|e| format!("{spec}: {e}"))
         };
         let (n, d) = (num(1)?, num(2)?);
-        if d % 2 != 0 || d < 2 || d >= n {
-            return Err(format!("{spec}: need even 2 <= d < n"));
+        // d = n − 1 is complete: no swap is legal, and `random_swap` would never return
+        if d % 2 != 0 || d < 2 || d + 2 > n {
+            return Err(format!("{spec}: need even 2 <= d <= n - 2"));
         }
         let mut edges = vec![];
         for i in 0..n {
@@ -165,7 +166,8 @@ impl Env {
             lam_min,
             lam: lam2.abs().max(lam_min.abs()),
             gap: if connected { (1.0 - lam2 / d) / 2.0 } else { 0.0 },
-            kirch: if connected { ev[..n - 1].iter().map(|l| 1.0 / (d - l)).sum::<f64>() / n as f64 } else { f64::INFINITY },
+            // a disconnected graph has unbounded noise; f64::MAX (not ∞) keeps the JSON readable
+            kirch: if connected { ev[..n - 1].iter().map(|l| 1.0 / (d - l)).sum::<f64>() / n as f64 } else { f64::MAX },
         }
     }
 
