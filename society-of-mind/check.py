@@ -135,7 +135,7 @@ for src, quotes in OTHER.items():
 
 verified = {norm(q) for qs in list(MINSKY.values()) + list(OTHER.values()) for q in qs}
 body = NOTE.split("## Reproduce")[0]
-for s in re.findall(r'"([^"]{15,}?)"', body):
+for s in (s for s in re.findall(r'"([^"]*)"', body) if len(s) >= 15):
     ok(norm(s) in verified, f'quoted string verified: "{s[:50]}"')
 
 ok(2 ** -10 < 1 / 1000 and 2 ** 10 == 1024 and "2⁻¹⁰ = 1/1,024" in NOTE, "18.9: ten copies, half destroyed: 2^-10 = 1/1,024 < 1/1,000")
