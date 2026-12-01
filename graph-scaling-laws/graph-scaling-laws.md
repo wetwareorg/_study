@@ -306,8 +306,8 @@ The WET-153 upgrade `[upgrade]helix-graph:rsi-environment` asks to promote the g
   - `local` sees only the four touched vertices and accepts iff the summed per-vertex count of 3- and 4-cycles through them falls (a girth proxy).
   - `spot:p` acts as `top` with probability p (its own RNG) and as `trust` otherwise. With `ban`, one caught lie bars the generator.
 - **Meter.** After each accepted rewrite the true spectrum is recomputed outside the budget and never shown to the critic. `harmful` counts accepted rewrites that were not true gains.
-- **Cost.** Eigensolves: generator + critic + meta (policy proofs and their checks). A `fiedler` eigenvector solve counts as one eval, like an eigenvalue-only solve. A run stops at its budget or after 400 consecutive steps without an accepted rewrite, a local optimum of its move class. Most runs stop on the second condition.
-- **Trace.** Every config, verdict, policy switch and result goes into the §6 hash chain. `rsi verify` checks the chain and the critic pin. It replays every accepted swap from the start graph and re-derives every `top` verdict. It re-executes every policy-switch proof and compares the end spectrum. All 96 traces verify, including 265 policy proofs.
+- **Cost.** Eigensolves: generator + critic + meta (policy proofs and their checks). A `fiedler` eigenvector solve counts as one eval, like an eigenvalue-only solve. A run stops at its budget (checked before each step, so it can overshoot by one step) or after 400 consecutive steps without an accepted rewrite, a local optimum of its move class. Most runs stop on the second condition.
+- **Trace.** Every config, verdict, policy switch and result goes into the §6 hash chain. `rsi verify` checks the chain and the critic pin. It replays every accepted swap from the start graph and re-derives every `top` verdict. It re-executes every policy-switch proof and compares the end spectrum. All 96 traces verify, including 265 policy proofs, and their heads match the committed ledger.
 
 ### 9.1 Results (d = 6, Ramanujan bound 2√5 = 4.47; means over seeds 1–3 except E2)
 
