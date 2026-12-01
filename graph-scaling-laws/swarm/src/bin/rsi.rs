@@ -96,7 +96,11 @@ fn main() {
                     .collect()
             });
             let skip = opt("--ledger");
-            for p in a[1..].iter().filter(|p| *p != "--ledger" && Some(*p) != skip.as_ref()) {
+            let paths: Vec<&String> = a[1..].iter().filter(|p| *p != "--ledger" && Some(*p) != skip.as_ref()).collect();
+            if paths.is_empty() {
+                panic!("verify: no traces given");
+            }
+            for p in paths {
                 let ev = read(Path::new(p)).unwrap();
                 let head = verify_chain(&ev).unwrap_or_else(|e| panic!("{p}: {e}"));
                 let r = verify(&ev).unwrap_or_else(|e| panic!("{p}: {e}"));
