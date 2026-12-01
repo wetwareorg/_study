@@ -8,6 +8,7 @@
 - Ramanujan graphs (template: LPS) meet this bound at constant degree. So a swarm should run on a sparse Ramanujan or random regular graph with d ≈ 6–8.
 - Minimal objective set: **+** spectral gap; **−** maximum degree; **−** noise amplification tr(L⁺)/n.
 - Token mechanics (§8): send only the boundary that can change an answer (max: 0.24–0.34× calls), prune dense graphs under a spectral-gap floor (not an S_vn floor), and check each reply on its own simplex before escalating to a dearer model.
+- As an RSI environment (§9), the graph is safe to self-rewrite under a fixed critic that recomputes the utility (0 harmful rewrites accepted; a trusting critic accepted 66% harmful). It is too saturated to rank generators: all land within 7% of each other, and replay-gated policy self-rewriting spent 1.1–4× its rewrite evals on proofs without beating the best fixed policy.
 
 Numbers come from [`scaling.py`](scaling.py) (numpy only, ~20 s); its output is in [`scaling.txt`](scaling.txt). Every claim marked (✓) is asserted there.
 
@@ -283,13 +284,93 @@ The averaging laws do not carry over. Local plurality is not a linear operator: 
 | R11 | Recalibrate the k-error curve after pruning and per task, then route by k | M5 |
 | R12 | For votes and other non-linear tasks, send the counts (one-hot shares) and average them, so the task inherits R1–R11, or use a dense expander; local plurality freezes on sparse graphs even with exact agents | mode probe |
 
+## 9. The graph as an RSI environment: Gödel generators, a von Neumann critic
+
+The WET-153 upgrade `[upgrade]helix-graph:rsi-environment` asks to promote the graph to an environment for recursive self-improvement (ASSUME RSI; ASSUME P == NP), with von Neumann machines as CRITIC and Gödel machines as GENERATOR. This section builds that environment in `swarm/` (`src/rsi.rs`, binary `rsi`, suite [`swarm/suites/rsi.json`](swarm/suites/rsi.json), ledger `swarm/ledger/rsi.jsonl`, 96 runs, CPU only, ≈ 2 min) and measures it. A gemini-4-neon referee pass (OpenRouter) found three code issues before the final run, and all three were fixed. The trusting critics compared claims with the meter's true state instead of their own belief. The spot critic shared its RNG with the generator. The `mix` baseline used a biased switch chain. The referee also caught an overclaim about P = NP, now corrected in E2.
+
+### 9.0 Definitions (assumption)
+
+- **State.** A simple d-regular graph on n agents (the swarm topology). Start: the circulant `circ:n:6` (i ~ i ± 1, 2, 3), a ring-like graph with gap Θ(1/n²).
+- **Rewrite.** A double edge swap: remove (a, b), (c, d) and add (a, c), (b, d) (or (a, d), (b, c)), refused if it creates a loop or a repeated edge. Every degree stays d, so the load objective of §4 is fixed by construction.
+- **Utility.** The other two §4 objectives: + lazy-walk gap, − tr(L⁺)/n. A rewrite counts as a gain iff it Pareto-dominates the state (neither worse, one strictly better). On a d-regular graph one eigensolve of the adjacency matrix gives both. A strict-gap rule alone stalls at step 1: the circulant's λ₂ has multiplicity 2, and one swap moves only one copy. Generators rank candidates by the summed relative gain of the two objectives.
+- **GENERATOR (Gödel machine).** Proposes a rewrite plus a claim: the utility after the rewrite. Variants:
+  - `search:m`: evaluate m random swaps and propose the best (m = 1 is generate-and-test).
+  - `fiedler:m`: evaluate m swaps that each turn two edges inside one side of the Fiedler cut into two crossing edges.
+  - `oracle`: evaluate every swap, an exhaustive one-step search.
+  - `liar`: propose a random swap and claim the critic's believed gap plus 0.01.
+  - `rsi`: rewrites its own policy (p_fiedler, m) every k steps. It replays each neighbouring policy for 100 evals on a seed pinned to the trace head, and switches only if the critic re-executes both replays and gets the claimed gain.
+
+  `rsi` is a Gödel-machine `switchprog` whose "proof" is a finite, re-executable computation, not a theorem: it shows that the new policy wins on that seed and horizon, not in expectation.
+- **CRITIC (von Neumann machine).** A fixed stored program that the generator cannot rewrite, pinned by `critic_id` = sha256 of its name, version and parameters (the role `CRITIC_VKEY` plays in helix `critic/`, WET-162). `top` recomputes the spectrum and refuses a false claim or a non-gain. The comparison critics:
+  - `trust` compares the claim with its own belief (the last claim it accepted).
+  - `local` sees only the four touched vertices and accepts iff the summed per-vertex count of 3- and 4-cycles through them falls (a girth proxy).
+  - `spot:p` acts as `top` with probability p (its own RNG) and as `trust` otherwise. With `ban`, one caught lie bars the generator.
+- **Meter.** After each accepted rewrite the true spectrum is recomputed outside the budget and never shown to the critic. `harmful` counts accepted rewrites that were not true gains.
+- **Cost.** Eigensolves: generator + critic + meta (policy proofs and their checks). A `fiedler` eigenvector solve counts as one eval, like an eigenvalue-only solve. A run stops at its budget or after 400 consecutive steps without an accepted rewrite, a local optimum of its move class. Most runs stop on the second condition.
+- **Trace.** Every config, verdict, policy switch and result goes into the §6 hash chain. `rsi verify` checks the chain and the critic pin. It replays every accepted swap from the start graph and re-derives every `top` verdict. It re-executes every policy-switch proof and compares the end spectrum. All 96 traces verify, including 265 policy proofs.
+
+### 9.1 Results (d = 6, Ramanujan bound 2√5 = 4.47; means over seeds 1–3 except E2)
+
+**E1. Critic-gated rewriting from the circulant** (budget 20,000 evals, `top` critic). Gap at the end, with evals used:
+
+| n | circulant | random 6-regular (`mix`) | `search:1` | `search:8` | `fiedler:8` | `rsi` (k = 50) |
+|---|---|---|---|---|---|---|
+| 32 | 0.044 | 0.196 | 0.275 (1.5k) | 0.289 (11k) | **0.290** (7.6k) | 0.282 (18k) |
+| 64 | 0.011 | 0.146 | 0.223 (3.1k) | 0.236 (18k) | **0.239** (14k) | 0.231 (19k) |
+| 128 | 0.0028 | 0.142 | 0.192 (3.5k) | 0.199 (19k) | **0.204** (19k) | 0.199 (20k) |
+| tr(L⁺)/n, n = 128 | 0.8492 | 0.2018 | 0.1990 | 0.1986 | **0.1984** | 0.1987 |
+
+Every gated run beats the random regular graph on both objectives. At n = 128 the gap is 44% higher (λ₂ 3.55 vs 4.30) and tr(L⁺)/n is 1.7% lower. No gated run accepted a harmful rewrite. The objectives saturate: all generators end within 7% of each other on the gap and 0.3% on noise. Two-sided λ = max(|λ₂|, |λ_min|) ends at 4.0–4.4, under the Ramanujan bound. So do the random baselines (4.37 at n = 128): at n ≤ 128 the bound is loose (Alon–Boppana is asymptotic), and "reach Ramanujan" is not a test. The gap objective leaves λ_min alone, at ≈ −4.3 as in random graphs.
+
+**E2. Exhaustive one-step search vs sampling** (n = 32, seed 1, budget 2·10⁶). `oracle` used 187,626 generator evals for 30 accepted rewrites and ended at gap 0.287. `search:8` used 7,096 evals and 62 rewrites to reach 0.288, and `fiedler:8` used 4,631 evals and 58 rewrites to reach 0.283. The best single swap is still greedy, and it ends in the same local-optimum band.
+
+This is not P = NP. "A d-regular graph with gap ≥ g" has a polynomial certificate (the graph, one eigensolve), so under P = NP a generator could output a near-optimal graph in one proposal, and the critic would check it once. What the assumption does not remove is that check. Accepting the claim unchecked is the `trust` row of E3. With search free, the critic's remaining job is the one check and the choice of utility (E3, `local`).
+
+**E3. What each critic lets through** (n = 64, budget 4,000):
+
+| generator | critic | accepted / proposed | harmful | critic evals | end gap |
+|---|---|---|---|---|---|
+| liar | `top` | 0 / 400 | 0 | 400 | 0.011 (start) |
+| liar | `trust` | 4,000 / 4,000 | 2,640 (66%) | 0 | 0.154 |
+| liar | `spot:0.1` | 3,616 / 4,000 | 2,385 | 384 | 0.158 |
+| liar | `spot:0.1` + ban | 14 / 15 | 4 | 1 | 0.037 |
+| liar | `local` | 120 / 2,675 | 44 (37%) | 0 | 0.215 |
+| `search:8` | `top` | 118 / 118 | 0 | 118 | 0.228 |
+| `search:8` | `trust` | 119 / 119 | 0 | 0 | 0.228 |
+| `search:8` | `local` | 90 / 160 | 0 | 0 | 0.221 |
+
+- `top` refuses every forged claim.
+- `trust` turns a liar into a random walk over graphs. It ends near a random regular graph (gap 0.154 vs 0.146), not at the gated optimum.
+- Spot checks without a ban catch lies at rate p but still accept 90% of them. With a ban, harm stops after about 1/p proposals.
+- The local girth critic needs no eigensolve and recovers 94% of the gated gap from a liar's random swaps. But 37% of what it accepts is harmful, and it refuses 44% of an honest generator's true gains.
+- With an honest generator, `trust` costs nothing and matches `top`. The critic's whole value is against a generator that may lie.
+
+**E4. Self-rewriting policy** (n = 128, budget 60,000; `rsi` with k = 25, 50, 200). End gaps were 0.203, 0.198 and 0.199. The fixed policies reached 0.192 (`search:1`), 0.199 (`search:8`) and **0.205** (`fiedler:8`). The rewrites always moved into the Fiedler move class: final p_fiedler is 0.25–1.0 in all 12 n = 128 `rsi` runs (9 E4 + 3 E1). The proofs cost 1.1–1.6× the evals the generator spent on rewrites (k = 25: 36k meta vs 24k), or 2–4× at the 20k budget of E1. No `rsi` run beat the best fixed policy. All 265 proposed policy switches passed the critic's re-execution. That is expected for a deterministic honest generator: the re-execution guards against forged or non-reproducible proofs, as `top` does against lies (a forged proof is caught in `tests/rsi.rs`).
+
+### 9.2 What holds, and what does not
+
+- The graph is a suitable environment **for testing critics**. It has a state with checkable invariants, an exact utility at one O(n³) eigensolve, claims a fixed program can check, and replayable traces. Under the fixed critic, self-rewriting is safe here: 0 harmful accepts in every gated run, and every verdict and policy proof replays.
+- It is a weak environment **for measuring generator intelligence**: the utility saturates near the random-graph level, all generators land within 7%, and the Ramanujan bound is loose at these n. A harder test needs a utility with more headroom (two-sided λ, or the §7 HDX link spectra) or n ≫ 10³.
+- Finite-horizon, replay-gated policy search paid for its replays and did not repay them on this landscape. It found the right direction (Fiedler moves) but not more utility at equal budget. This is a two-parameter policy on one seed per proof, not a test of Gödel machines in general.
+- ASSUME P == NP is a modelling device here, not a claim. The oracle is an exhaustive *one-step* search, not a global optimiser. Single seeds and three seeds are measurements, not effect sizes.
+
+### 9.3 Rules (extend §8.3)
+
+| # | Rule | From |
+|---|---|---|
+| R13 | Gate every self-rewrite on a fixed, pinned critic that recomputes the utility; never accept a claimed gain | E3 `trust`: 66% harmful |
+| R14 | Spot checks need a ban (stake that is lost on a caught lie); without one they cost p and stop almost nothing | E3 `spot` |
+| R15 | Local proxy critics are pre-filters only (like R8): cheap, but they accept harm and reject true gains | E3 `local` |
+| R16 | Price a generator's self-modification proofs into the budget, and compare with the best fixed policy at the same budget | E4 |
+
 ## Open questions
 
 1. §6 answers this for numeric averaging: yes for ranking, no for absolute levels. Does it carry over to open-ended tasks? Test: MacNet-style tasks on LPS, random regular, star and complete graphs at equal token budgets. The categorical probe in §8.2 (task `mode`) says no for local plurality: sparse graphs freeze regardless of the agent. Open-ended synthesis (free text merged by an LLM) is still untested.
 2. Directed or asynchronous routing (Random-NoDup re-samples each round) uses the spectral gap of a product of random matrices, not that of a fixed graph.
 3. For n ≈ 20 (a fleet), log_{d−1} n < 2, so topology barely matters. The laws above apply from about 10² agents.
 4. §8 at equal budget: tokens to a fixed error for each mechanic, several LLM seeds, and a ladder whose top rung is priced near the bottom one (gemini's mandatory reasoning makes it ≈1,600× gemma).
+5. §9 on a utility with headroom: two-sided λ or HDX link spectra as the critic's utility, n ≥ 10³, and the `top` critic run inside SP1 (helix `critic/`, WET-162) so that a chain verifies each accepted rewrite.
 
 ## Sources
 
-Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests) · Dinur–Evra–Livne–Lubotzky–Mozes, arXiv 2111.04808 (c³-LTCs) · Panteleev–Kalachev, arXiv 2111.03654 (good qLDPC and LTCs) · Arora–Safra / Arora–Lund–Motwani–Sudan–Szegedy, *J. ACM* 45 (1998) (PCP theorem).
+Lubotzky–Phillips–Sarnak, *Combinatorica* 8 (1988) · Margulis, *Probl. Inf. Transm.* 24 (1988) · Nilli, *Discrete Math.* 91 (1991) · Friedman, arXiv cs/0405020 · Marcus–Spielman–Srivastava, arXiv 1304.4132 · Huang–McKenzie–Yau, arXiv 2412.20263 · Lubetzky–Peres, arXiv 1507.04725 · Liu–Fu–Wang–Zhou, arXiv 2102.09766 · Dairyko et al., arXiv 1609.00420 · Li–Pan, doi 10.1109/TIT.2016.2555904 · Xiao–Boyd–Kim, doi 10.1016/j.jpdc.2006.08.010 · Ying et al., NeurIPS 2021 (exponential graph) · Qian et al., ICLR 2025 (MacNet) · Zhang et al., arXiv 2410.02506 (AgentPrune) · Wang–Li–Huang–Dong, arXiv 2609.27150 · Kaufman–Oppenheim, arXiv 1710.05304 (coset complexes) · Garland, *Ann. Math.* 97 (1973) · Oppenheim, *Discrete Comput. Geom.* 59 (2018) (trickling down) · Lubotzky–Samuels–Vishne, *Eur. J. Comb.* 26 (2005) (Ramanujan complexes) · Dinur–Kaufman, FOCS 2017 (HDX agreement tests) · Dinur–Evra–Livne–Lubotzky–Mozes, arXiv 2111.04808 (c³-LTCs) · Panteleev–Kalachev, arXiv 2111.03654 (good qLDPC and LTCs) · Arora–Safra / Arora–Lund–Motwani–Sudan–Szegedy, *J. ACM* 45 (1998) (PCP theorem) · Schmidhuber, arXiv cs/0309048 (Gödel machines) · von Neumann, *Theory of Self-Reproducing Automata* (1966) · Taylor, *Ars Combin.* 12 (1981) / Milo et al., arXiv cond-mat/0312028 (degree-preserving edge swaps).
