@@ -1,0 +1,27 @@
+corpus: 300 chunks x 96 words; text budget W = 4 words
+  positions: val 540, test 1080 (chunks split as in E2)
+
+E6 next-token accuracy at the same text budget (test positions)
+    A -> B          lam   text only  vector only  text+latent  +gate  (dropped)  oracle (full text)
+    pythia -> gpt2    0.9   0.200      0.251        0.252        0.243  (0.04)     0.310
+    smol   -> gpt2    1.0   0.200      0.260        0.260        0.250  (0.04)     0.310
+    qwen   -> gpt2    1.0   0.200      0.247        0.247        0.245  (0.04)     0.310
+    gpt2   -> pythia  1.0   0.186      0.248        0.248        0.236  (0.03)     0.297
+    smol   -> pythia  1.0   0.186      0.245        0.245        0.234  (0.05)     0.297
+    qwen   -> pythia  1.0   0.186      0.239        0.239        0.230  (0.05)     0.297
+    gpt2   -> smol    1.0   0.218      0.278        0.278        0.259  (0.04)     0.354
+    pythia -> smol    0.9   0.218      0.269        0.269        0.257  (0.03)     0.354
+    qwen   -> smol    1.0   0.218      0.287        0.287        0.271  (0.04)     0.354
+    gpt2   -> qwen    0.9   0.223      0.282        0.286        0.271  (0.04)     0.381
+    pythia -> qwen    0.9   0.223      0.277        0.272        0.258  (0.04)     0.381
+    smol   -> qwen    0.9   0.223      0.295        0.300        0.286  (0.04)     0.381
+    mean            text only 0.207  vector only 0.265  text+latent 0.265  +gate 0.253  oracle 0.336
+    text+latent - text only: mean +0.059, min +0.047, max +0.077; share of the oracle gap closed 0.45
+    wire: text-only sends W words; text+latent adds one float16 vector per message, gpt2 1536 B, pythia 1536 B, smol 1152 B, qwen 1792 B; receiver prefill is the same W words in both arms
+
+checks
+  (✓) E6 text+latent beats text only on mean accuracy at the same text budget
+  (✓) E6 text+latent beats text only for every ordered pair
+  (✗) E6 the gate costs at most 1 point of text+latent accuracy
+
+2/3 checks hold; 1435 s
