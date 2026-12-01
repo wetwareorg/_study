@@ -1,0 +1,124 @@
+"""
+Checks for society-of-mind.md. Standard library only; needs network.
+
+1. Every quotation of Minsky is found verbatim in its essay at aurellem.org, and the first essay number cited after it in the note is that essay.
+   Every double-quoted string of 15+ characters in the note is one of the verified quotations.
+2. The NLSOM and sibling-note quotations are found verbatim at their sources.
+3. Derived numbers in the note are recomputed.
+With --ia, also reports which Minsky quotations appear in the Internet Archive OCR (informational; OCR noise is not a failure).
+"""
+import html
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+NOTE = (HERE / "society-of-mind.md").read_text()
+BASE = "http://aurellem.org/society-of-mind/som-{}.html"
+IA = "https://archive.org/download/marvin-minsky-the-society-of-mind/Marvin%20Minsky%2C%20The%20society%20of%20mind_djvu.txt"
+NLSOM = "https://export.arxiv.org/abs/2305.17066"
+
+MINSKY = {
+    "1.3": ["If each does its own little job, the really big job will get done by all of them together"],
+    "3.2": ["The longer an internal conflict persists among an agent's subordinates, the weaker becomes that agent's status among its own competitors.",
+            "Those tiny mental agents simply cannot know enough to be able to negotiate with one another"],
+    "3.4": ["when two agents need to use each other's skills, then neither one can be on top."],
+    "6.4": ["A appears to be repeating itself. Make A stop. Do something else."],
+    "6.12": ["we overestimate how much we actually communicate",
+             "we can often indicate which sorts of thoughts to think, even though we can't express how they operate"],
+    "7.7": ["machinery to find out which agents are connected all the way to the original goal by unbroken chains of accomplished subgoals",
+            "agents will often learn nothing at all from their experiences."],
+    "7.8": ["Each subagent must act in a way that tends to diminish the difference that aroused it."],
+    "8.1": ["we memorize what we're thinking about by making a list of the agents involved in that activity"],
+    "8.5": ["we make strong connections at a certain level of detail, but we make weaker connections at higher and lower levels",
+            "Default assumptions, once aroused, stay active only when there are no conflicts."],
+    "24.4": ["default assumptions make weak images"],
+    "10.4": ["Some of the most crucial steps in mental growth are based not simply on acquiring new skills, but on acquiring new administrative ways to use what one already knows.",
+             "The choice of agents for those groups is absolutely critical."],
+    "14.4": ["You must also be particularly wary of methods you can always use",
+             "It isn't any accident that the things that we can always do are just the ones we should rarely do."],
+    "15.11": ["When a problem splits into smaller parts, then unless one can apply the mind's full power to each subjob, one's intellect will get dispersed and leave less cleverness for each new task."],
+    "16.4": ["is prone to fall into a funny, fatal indecisiveness",
+             "the most active agent will quickly lock out all the others"],
+    "18.9": ["less than one chance in a thousand",
+             "So accumulation — the very simplest kind of learning — provides both robustness and versatility."],
+    "20.9": ["most researchers have proposed wiring the connections at random",
+             "However, this seems to me a bad idea"],
+    "22.2": ["An isonome has a similar, built-in effect on each of its recipients.",
+             "A polyneme has different, learned effects on each of its recipients."],
+    "27.3": ["Censors avoid this waste of time by interceding earlier.",
+             "an early-acting censor must learn to recognize all the states of mind that might precede it"],
+    "29.3": ["certain pronomes can operate in several different realms at once"],
+    "30.8": ["The power of intelligence stems from our vast diversity, not from any single, perfect principle."],
+}
+OTHER = {
+    NLSOM: ["having up to 129 members",
+            "What would be the (dis)advantages of having a monarchical rather than a democratic structure?"],
+    HERE.parent / "graph-scaling-laws" / "graph-scaling-laws.md": [
+        "freezes on sparse graphs even with exact agents",
+        "fixed individual replies but not the dynamics"],
+    HERE.parent / "scaling-theory" / "scaling-theory.md": [
+        "The best graph for P2 can be the worst complex for P8",
+        "then upgrade the architecture"],
+}
+
+fails = 0
+
+
+def ok(cond, msg):
+    global fails
+    print(("ok   " if cond else "FAIL ") + msg)
+    fails += not cond
+
+
+def norm(s, markup=False):
+    if markup:
+        s = html.unescape(re.sub(r"<[^>]+>", " ", s))
+    s = s.replace("*", "")
+    for a, b in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"'), ("\u2013", "-"), ("\u2014", "-")):
+        s = s.replace(a, b)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def fetch(url):
+    if isinstance(url, Path):
+        return url.read_text()
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    return urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+
+
+note = norm(NOTE)
+for essay, quotes in MINSKY.items():
+    page = norm(fetch(BASE.format(essay)), markup=True)
+    for q in quotes:
+        ok(norm(q) in page, f"{essay}: {q[:60]}")
+        i = note.find(norm(q))
+        cite = re.search(r"\((?:[^()]*?)(\d+\.\d+)", note[i:]) if i >= 0 else None
+        ok(cite is not None and cite.group(1) == essay, f"  cited in note as ({cite.group(1) if cite else None})")
+
+for src, quotes in OTHER.items():
+    text = norm(fetch(src), markup=not isinstance(src, Path))
+    for q in quotes:
+        ok(norm(q) in text, f"{getattr(src, 'name', src)}: {q[:60]}")
+        ok(norm(q) in note, f"  quoted in note: {q[:40]}")
+
+verified = {norm(q) for qs in list(MINSKY.values()) + list(OTHER.values()) for q in qs}
+body = NOTE.split("## Reproduce")[0]
+for s in re.findall(r'"([^"\n]{15,}?)"', body):
+    ok(norm(s) in verified, f'quoted string verified: "{s[:50]}"')
+
+ok(2 ** -10 < 1 / 1000 and 2 ** 10 == 1024 and "2⁻¹⁰ = 1/1,024" in NOTE, "18.9: ten copies, half destroyed: 2^-10 = 1/1,024 < 1/1,000")
+table = [r for r in NOTE.split("## 1.")[1].split("## 2.")[0].splitlines() if r.startswith("| **")]
+filt = [r.rstrip(" |").rsplit("|", 1)[1] for r in table]
+counts = {k: sum(f"**{k}" in f for f in filt) for k in ("merge", "new", "outside")}
+ok(len(table) == 17 and "Seventeen primitives" in NOTE, f"primitive rows = {len(table)}")
+ok(counts == {"merge": 11, "new": 2, "outside": 4} and "Eleven merge" in NOTE and "two are new" in NOTE and "four fall outside" in NOTE, f"filter counts = {counts}")
+
+if "--ia" in sys.argv:
+    ocr = norm(re.sub(r"-\s*\n\s*", "", fetch(IA)), markup=True)
+    hits = [q for qs in MINSKY.values() for q in qs if norm(q) in ocr]
+    print(f"info {len(hits)}/{sum(map(len, MINSKY.values()))} quotations found verbatim in the IA OCR")
+
+print("all checks passed" if not fails else f"{fails} check(s) failed")
+sys.exit(1 if fails else 0)
