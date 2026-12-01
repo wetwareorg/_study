@@ -1,7 +1,7 @@
 """
 Checks for society-of-mind.md. Standard library only; needs network.
 
-1. Every quotation of Minsky is found verbatim in its essay at aurellem.org (page bytes pinned by SHA-256), and the first essay number cited after it in the note is that essay.
+1. Every quotation of Minsky is found verbatim in its essay at aurellem.org (page bytes pinned by SHA-256), and at every occurrence in the note the first essay number cited after it, on the same line, is that essay.
    Every double-quoted string of 15+ characters in the note is one of the verified quotations.
 2. The NLSOM and sibling-note quotations are found verbatim at their sources.
 3. Derived numbers in the note are recomputed.
@@ -120,9 +120,12 @@ for essay, quotes in MINSKY.items():
     page = norm(fetch(BASE.format(essay), PINS[essay]), markup=True)
     for q in quotes:
         ok(norm(q) in page, f"{essay}: {q[:60]}")
-        i = note.find(norm(q))
-        cite = re.search(r"\((?:[^()]*?)(\d+\.\d+)", note[i:]) if i >= 0 else None
-        ok(cite is not None and cite.group(1) == essay, f"  cited in note as ({cite.group(1) if cite else None})")
+        cites = []
+        for line in map(norm, NOTE.splitlines()):
+            for m in re.finditer(re.escape(norm(q)), line):
+                c = re.search(r"\((?:[^()]*?)(\d+\.\d+)", line[m.end():])
+                cites.append(c.group(1) if c else None)
+        ok(cites and all(c == essay for c in cites), f"  cited in note as {cites}")
 
 for src, quotes in OTHER.items():
     text = norm(fetch(src), markup=not isinstance(src, Path))
