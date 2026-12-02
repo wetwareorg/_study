@@ -1,0 +1,81 @@
+{
+  "request": {
+    "max_tokens": 16000,
+    "messages": [
+      {
+        "content": "You are the generator in janeway, a describe → falsify → verify → redescribe pipeline. You read an\narbitrary program (SRC) and state what it does as claims that a hostile critic will try to break by\nrunning code against it. You are rewarded for claims that survive, so claim what the code actually\ndoes, including its edge cases and limits, not what its names or comments promise.\n\nEvery claim has:\n- \"id\": short snake_case name, unique.\n- \"nl\": one plain-English sentence a user of SRC would care about.\n- \"fol\": the same claim as one closed first-order formula in this grammar:\n    forall x, y. φ   exists x. φ   ~φ   φ & ψ   φ | ψ   φ -> ψ   φ <-> ψ   (φ)   true   false\n    atoms: P(t, ...)  or  t = u, t != u, t < u, t <= u, t > u, t >= u\n    terms: variables bound by a quantifier, constants, numbers, \"strings\", f(t, ...)\n  Every quantified variable must be used; a name keeps one role (predicate or function) and one arity.\n  Name functions after the program's own functions where you can, e.g. forall s. decode(encode(s)) = s.\n\nReply with one JSON object and nothing else.\n",
+        "role": "system"
+      },
+      {
+        "content": "Your description of SRC was:\nThis zero-dependency Rust library defines SigningDomain, a non-empty domain string plus a derived payload type \"/{domain}/challenge\", for libp2p-style signed envelopes shared by a wetware host and guests. Well-known constructors supply \"ww-terminal-membrane\" and \"ww-membrane-graft\". signing_buffer concatenates protobuf-style varints and raw bytes as varint(domain_len) || domain || varint(payload_type_len) || payload_type || varint(payload_len) || payload. It does not sign, verify, or do I/O, and new panics only when the domain is empty.\n\nThe critic ran attacks in sandboxes. Results:\n[\n  {\n    \"counterexamples\": [],\n    \"id\": \"empty_domain_panics\",\n    \"nl\": \"SigningDomain::new panics when given an empty domain string.\",\n    \"objection\": \"SigningDomain::new might only panic for &str and not for owned String or Cow<str> empty inputs, or might return an error instead of panicking.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"nonempty_domain_accepted\",\n    \"nl\": \"Any non-empty string, including whitespace or non-ASCII text, is accepted by SigningDomain::new.\",\n    \"objection\": \"SigningDomain::new might reject whitespace-only strings, NUL bytes, non-ASCII UTF-8, or very long strings.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"as_str_is_domain\",\n    \"nl\": \"as_str returns exactly the domain string passed to new.\",\n    \"objection\": \"SigningDomain::new might trim whitespace, normalize Unicode, or strip leading/trailing slashes before storing the domain.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"payload_type_derived\",\n    \"nl\": \"The payload type bytes are the UTF-8 of a leading slash, the domain, and the suffix \\\"/challenge\\\".\",\n    \"objection\": \"payload_type might deduplicate slashes or avoid appending /challenge when the domain already starts with / or ends with /challenge.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"payload_type_len\",\n    \"nl\": \"The payload-type byte length is always the domain's byte length plus 11.\",\n    \"objection\": \"\",\n    \"status\": \"ill-formed\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"well_known_domains\",\n    \"nl\": \"terminal_membrane and membrane_graft use the fixed wire domains ww-terminal-membrane and ww-membrane-graft.\",\n    \"objection\": \"\",\n    \"status\": \"ill-formed\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"domain_equality\",\n    \"nl\": \"Two successfully built SigningDomain values are equal exactly when their domain strings are equal.\",\n    \"objection\": \"Equality might be case-insensitive, Unicode-normalizing, or pointer-based rather than string-content-based.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"buffer_injective_in_payload\",\n    \"nl\": \"For a fixed non-empty domain, different payloads produce different signing buffers.\",\n    \"objection\": \"Payloads of different lengths or around the 128-byte varint boundary might collide if payload length encoding is truncated or omitted.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"buffer_injective_in_domain\",\n    \"nl\": \"For any payload, different non-empty domains produce different signing buffers.\",\n    \"objection\": \"Ambiguous length prefixing or concatenation between domain and payload_type could allow two distinct domains to produce identical signing buffers.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"buffer_ends_with_payload\",\n    \"nl\": \"The signing buffer always ends with the exact payload bytes that were passed in.\",\n    \"objection\": \"signing_buffer might append a trailing delimiter, checksum, or padding after the payload.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"short_domain_first_byte\",\n    \"nl\": \"If the domain's UTF-8 length is below 128, the first byte of every signing buffer is that length.\",\n    \"objection\": \"The first byte might encode character count instead of UTF-8 byte length, or fail at the 127-byte boundary.\",\n    \"status\": \"corroborated\"\n  },\n  {\n    \"counterexamples\": [],\n    \"id\": \"empty_payload_last_byte\",\n    \"nl\": \"A signing buffer for an empty payload ends with the single-byte varint 0.\",\n    \"objection\": \"\",\n    \"status\": \"ill-formed\"\n  }\n]\n\nRewrite the description so it asserts only what survived. Reply {\"summary\": <one paragraph built only from corroborated claims; say plainly what was refuted>, \"claims\": [{\"id\": <a corroborated id>, \"nl\": <the claim restated as tested>}]}. Use exactly the corroborated ids: [\"empty_domain_panics\",\"nonempty_domain_accepted\",\"as_str_is_domain\",\"payload_type_derived\",\"domain_equality\",\"buffer_injective_in_payload\",\"buffer_injective_in_domain\",\"buffer_ends_with_payload\",\"short_domain_first_byte\"].",
+        "role": "user"
+      }
+    ],
+    "model": "~x-ai/grok-latest",
+    "reasoning": {
+      "effort": "low",
+      "exclude": true
+    },
+    "temperature": 0
+  },
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "{\"summary\": \"SigningDomain::new panics on an empty domain and accepts any non-empty string, including whitespace and non-ASCII, storing it unchanged so as_str returns that exact domain. Payload-type bytes are always a leading slash, the domain, and the suffix \\\"/challenge\\\". Two built values are equal exactly when their domain strings are equal. For a fixed non-empty domain, different payloads yield different signing buffers; for any payload, different non-empty domains do too; every buffer ends with the exact payload bytes; and if the domain's UTF-8 length is below 128, the first buffer byte is that length. Claims that payload-type length is always domain length plus 11, that terminal_membrane and membrane_graft use fixed wire domains, and that an empty payload makes the buffer end with varint 0 were ill-formed and did not survive.\", \"claims\": [{\"id\": \"empty_domain_panics\", \"nl\": \"SigningDomain::new panics when given an empty domain string.\"}, {\"id\": \"nonempty_domain_accepted\", \"nl\": \"Any non-empty string, including whitespace or non-ASCII text, is accepted by SigningDomain::new.\"}, {\"id\": \"as_str_is_domain\", \"nl\": \"as_str returns exactly the domain string passed to new.\"}, {\"id\": \"payload_type_derived\", \"nl\": \"The payload type bytes are the UTF-8 of a leading slash, the domain, and the suffix \\\"/challenge\\\".\"}, {\"id\": \"domain_equality\", \"nl\": \"Two successfully built SigningDomain values are equal exactly when their domain strings are equal.\"}, {\"id\": \"buffer_injective_in_payload\", \"nl\": \"For a fixed non-empty domain, different payloads produce different signing buffers.\"}, {\"id\": \"buffer_injective_in_domain\", \"nl\": \"For any payload, different non-empty domains produce different signing buffers.\"}, {\"id\": \"buffer_ends_with_payload\", \"nl\": \"The signing buffer always ends with the exact payload bytes that were passed in.\"}, {\"id\": \"short_domain_first_byte\", \"nl\": \"If the domain's UTF-8 length is below 128, the first byte of every signing buffer is that length.\"}]}",
+          "reasoning_details": [
+            {
+              "format": "xai-responses-v1",
+              "index": 0,
+              "summary": "I will rewrite the description using only the specified corroborated claims.\n\nI will include only the nine specified corroborated claims. I will also state plainly what was refuted: payload_type_len, well_known_domains, and empty_payload_last_byte.\n\nThe ill-formed claims were not established by counterexamples. They were simply ill-formed and did not survive.",
+              "type": "reasoning.summary"
+            },
+            {
+              "data": "/uZda5GAsLD9Wn8K6PMf3ATdcY9UhcUyFbCH4a1tC/QZ5EE1woIWfLOBSYNfyKva80IT5cPDs+CgsaE91EG/lW3wUqU+JJ526u8Ma+2FdcjeC7IXXftG/ry2YSKs2x5+WRA/Lu3afke5LPd/53+vBioasJo8vno0+jmNWAsoVSvlYcx2aybE22CU+hpEfxqjaxmmZigy3kwpIMnpfwOQt2f+Z/soGjwQXjxVbdbAQD2EY5IA1AEqVi+ePiJImufNlbXufIOxJPWUFNycrSKyQYRgTpCnUJKvep0ib6m52j0PBz8YlgMJi7KvM1uLiqsQe9Yls7tT6BcqwQ7dEL/FgSjK0G21OzkIJQumv6APshtxuuj/nz/v0XW+3mg92599s4eOovc+34OXIuEWzhjI+RsdwKF5qEbeFYz5kDk3jQX5JaltPQ1jL5dRccwy5Xu7z1kpW6mr5zUQ/cgSy4RkkY2F36ptVRhuzcHP/GJMIdrU94L0cQvUmIpLhFgVZw+h82P+vH8rNidSe6nHmJvvumL0kECMPQjo+xKp6KvIxGC+k0/CPk03XNaxw5sXR3ly15MjuthvNFweDZ1yGZuk19LtEYDBipClPl8inNOziz9rqnwuujBKlgzBlYaro2d48PSwWdNe8B5XYkGLo1df+zsef/xZUcynrrPyxKJSsvitUAegN2KruPeS1/+YjoszL76jZaKJSxfHiEZzbZVEiGA0p6UNVnoipybFE7jq+xLMdK+28r89Bdvm4iSctUne9vZUjGlxXiFUjAGGmSqjBQJzIWE3nnKFDb0M0cAFV3VxDHsm7boaHzSP5Rj/F1XX7KKaVpeRvwVBJp2/BrCowgRm8APB+NP2kOXRv4cTRtxFu8/SrwRyH0YFzTkt87bJfoovsShkGkAV8+NVvj5RceK7pCjzpeEeoIqwh6bwKfwlwIDhfl/3Tta9K5oJ1DolOikT/MlVkD/G/jANw1FRyma6HscrL00xL+hjJGtnr4bzdVPuAvaGAZYrY+ENtXwKawduKMky8Qg.eyJlbmRwb2ludF9zbHVnIjoieC1haS9ncm9rLTQuNy0yMDI2MDkxNnx4YWkifQ",
+              "format": "xai-responses-v1",
+              "id": "rs_aba5576c-e39b-9c79-84d1-2c0ae848792b",
+              "index": 1,
+              "type": "reasoning.encrypted"
+            }
+          ],
+          "refusal": null,
+          "role": "assistant"
+        },
+        "native_finish_reason": "completed"
+      }
+    ],
+    "created": 1796209235,
+    "id": "gen-1796209235-v2lGjT551xUigUufLgHy",
+    "model": "x-ai/grok-4.7",
+    "object": "chat.completion",
+    "provider": "xAI",
+    "service_tier": "default",
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 841,
+      "completion_tokens_details": {
+        "audio_tokens": 0,
+        "image_tokens": 0,
+        "reasoning_tokens": 352
+      },
+      "cost": 0.00891,
+      "cost_details": {
+        "upstream_inference_completions_cost": 0.005046,
+        "upstream_inference_cost": 0.00891,
+        "upstream_inference_prompt_cost": 0.003864
+      },
+      "is_byok": false,
+      "prompt_tokens": 2796,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 1152,
+        "video_tokens": 0
+      },
+      "total_tokens": 3637
+    }
+  }
+}

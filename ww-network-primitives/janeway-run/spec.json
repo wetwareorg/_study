@@ -1,0 +1,83 @@
+{
+  "corroborated": [
+    {
+      "assembly_index": 5,
+      "fol": "forall x0. (x0 = \"\" -> panics(new(x0)))",
+      "id": "empty_domain_panics",
+      "nl": "SigningDomain::new panics when given an empty domain string."
+    },
+    {
+      "assembly_index": 6,
+      "fol": "forall x0. (~(x0 = \"\") -> succeeds(new(x0)))",
+      "id": "nonempty_domain_accepted",
+      "nl": "Any non-empty string, including whitespace or non-ASCII text, is accepted by SigningDomain::new."
+    },
+    {
+      "assembly_index": 7,
+      "fol": "forall x0. (~(x0 = \"\") -> as_str(new(x0)) = x0)",
+      "id": "as_str_is_domain",
+      "nl": "as_str returns exactly the domain string passed to new."
+    },
+    {
+      "assembly_index": 10,
+      "fol": "forall x0. (~(x0 = \"\") -> payload_type(new(x0)) = utf8(concat(concat(\"/\", x0), \"/challenge\")))",
+      "id": "payload_type_derived",
+      "nl": "The payload type bytes are the UTF-8 of a leading slash, the domain, and the suffix \"/challenge\"."
+    },
+    {
+      "assembly_index": 13,
+      "fol": "forall x0. (forall x1. ((~(x0 = \"\") & ~(x1 = \"\")) -> (new(x0) = new(x1) <-> x0 = x1)))",
+      "id": "domain_equality",
+      "nl": "Two successfully built SigningDomain values are equal exactly when their domain strings are equal."
+    },
+    {
+      "assembly_index": 12,
+      "fol": "forall x0. (forall x1. (forall x2. ((~(x0 = \"\") & x1 != x2) -> signing_buffer(new(x0), x1) != signing_buffer(new(x0), x2))))",
+      "id": "buffer_injective_in_payload",
+      "nl": "For a fixed non-empty domain, different payloads produce different signing buffers."
+    },
+    {
+      "assembly_index": 16,
+      "fol": "forall x0. (forall x1. (forall x2. (((~(x0 = \"\") & ~(x1 = \"\")) & x0 != x1) -> signing_buffer(new(x0), x2) != signing_buffer(new(x1), x2))))",
+      "id": "buffer_injective_in_domain",
+      "nl": "For any payload, different non-empty domains produce different signing buffers."
+    },
+    {
+      "assembly_index": 8,
+      "fol": "forall x0. (forall x1. (~(x0 = \"\") -> ends_with(signing_buffer(new(x0), x1), x1)))",
+      "id": "buffer_ends_with_payload",
+      "nl": "The signing buffer always ends with the exact payload bytes that were passed in."
+    },
+    {
+      "assembly_index": 12,
+      "fol": "forall x0. (forall x1. ((~(x0 = \"\") & byte_len(x0) < 128) -> first_byte(signing_buffer(new(x0), x1)) = byte_len(x0)))",
+      "id": "short_domain_first_byte",
+      "nl": "If the domain's UTF-8 length is below 128, the first byte of every signing buffer is that length."
+    }
+  ],
+  "ill_formed": [
+    {
+      "error": "unexpected character '+'",
+      "fol": "forall s. (~(s = \"\") -> (len(payload_type(new(s))) = byte_len(s) + 11))",
+      "id": "payload_type_len",
+      "nl": "The payload-type byte length is always the domain's byte length plus 11."
+    },
+    {
+      "error": "expected a formula at token 0",
+      "fol": "(as_str(terminal_membrane()) = \"ww-terminal-membrane\") & (as_str(membrane_graft()) = \"ww-membrane-graft\") & (payload_type(terminal_membrane()) = utf8(\"/ww-terminal-membrane/challenge\")) & (payload_type(membrane_graft()) = utf8(\"/ww-membrane-graft/challenge\"))",
+      "id": "well_known_domains",
+      "nl": "terminal_membrane and membrane_graft use the fixed wire domains ww-terminal-membrane and ww-membrane-graft."
+    },
+    {
+      "error": "expected a formula at token 3",
+      "fol": "forall s. (~(s = \"\") -> (last_byte(signing_buffer(new(s), empty_bytes())) = 0))",
+      "id": "empty_payload_last_byte",
+      "nl": "A signing buffer for an empty payload ends with the single-byte varint 0."
+    }
+  ],
+  "inconclusive": [],
+  "refuted": [],
+  "src": "284726eb18fc81644fd23f34b6bc4d519234772b672072a3e9f9a533f7dfac4d",
+  "summary": "SigningDomain::new panics on an empty domain and accepts any non-empty string, including whitespace and non-ASCII, storing it unchanged so as_str returns that exact domain. Payload-type bytes are always a leading slash, the domain, and the suffix \"/challenge\". Two built values are equal exactly when their domain strings are equal. For a fixed non-empty domain, different payloads yield different signing buffers; for any payload, different non-empty domains do too; every buffer ends with the exact payload bytes; and if the domain's UTF-8 length is below 128, the first buffer byte is that length. Claims that payload-type length is always domain length plus 11, that terminal_membrane and membrane_graft use fixed wire domains, and that an empty payload makes the buffer end with varint 0 were ill-formed and did not survive.",
+  "unfalsifiable": []
+}
