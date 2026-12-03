@@ -216,9 +216,44 @@ fn event_gated_occ_runs_replay_and_save_calls() {
         let p = dir.join(format!("{}.jsonl", g.replace(':', "_")));
         let oe = run(&ev, &agents(&ev), Some(&p), 4).unwrap();
         verify(&p).expect("event-gated OCC run replays deterministically");
+        let trace = swarm::trace::read(&p).unwrap();
+        let graph = parse(g).unwrap();
+        for b in trace.iter().filter(|e| e.kind == "call").map(|e| &e.body) {
+            let i = b["i"].as_u64().unwrap() as usize;
+            let revision = b["basedOnRevision"].as_array().unwrap();
+            let scoped: Vec<_> = revision.iter().map(|r| r[0].as_u64().unwrap() as usize).collect();
+            assert_eq!(scoped, [vec![i], graph.adj[i].clone()].concat());
+        }
+        assert!(trace.iter().any(|e| e.body["stale"] == true));
         assert!(oe.result["stale"].is_number());
         assert!(oe.result["calls"].as_f64().unwrap() <= ob.result["calls"].as_f64().unwrap(), "{g}: gated run made more calls");
         assert!(oe.result["lambda"].as_f64().unwrap() <= 1.0 + 1e-9);
     }
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn post_prune_curves_are_task_specific_and_route_by_the_pruned_degrees() {
+    use swarm::score::{curve, Stat};
+    let p = std::env::temp_dir().join(format!("wet171-curve-{}", std::process::id()));
+    std::fs::create_dir_all(&p).unwrap();
+    let outcomes = [Task::Avg, Task::Max].into_iter().map(|task| {
+        let full = cfg("complete:16", task, "exact", None);
+        let mut pruned = cfg("complete:16", task, "exact", Some(Mech {
+            prune: Some(Prune { svn_loss: None, gap_min: Some(0.15) }), ..Default::default()
+        }));
+        pruned.rounds = 1;
+        [
+            run(&full, &agents(&full), Some(&p.join(format!("{task:?}-full"))), 2).unwrap(),
+            run(&pruned, &agents(&pruned), Some(&p.join(format!("{task:?}-pruned"))), 2).unwrap(),
+        ]
+    }).flatten().collect::<Vec<_>>();
+    for task in [Task::Avg, Task::Max] {
+        assert_eq!(curve(&outcomes, task, Stat::Median, false)["exact"][0].0, 16);
+        let calibrated = curve(&outcomes, task, Stat::P90, true);
+        assert!(calibrated["exact"].iter().all(|&(k, e)| k < 16 && e <= 0.5));
+        let routing = Mech { eps: Some(0.5), curve: calibrated, ..Default::default() };
+        assert_eq!(routing.start_tier(&["exact".into(), "noisy:1".into()], 3), 0);
+    }
+    std::fs::remove_dir_all(&p).unwrap();
 }

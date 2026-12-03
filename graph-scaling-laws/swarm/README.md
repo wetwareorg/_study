@@ -18,6 +18,10 @@ Tests the claims in [`../graph-scaling-laws.md`](../graph-scaling-laws.md) with 
 
 Graph specs: `ring:n`, `star:n`, `tree:n`, `complete:n`, `exp:n`, `rand:n:d:seed` (even d), `lps:p:q` (distinct primes ≡ 1 mod 4).
 Complex specs: `ko:<f in binary>` (Kaufman–Oppenheim coset complex of EL₃(F₂[t]/f), e.g. `ko:1000` = t³), `torus:m`, `rand3:n:k:seed` (k random partitions into squads), `clique:<graph spec>`.
+
+`swarm run --complex torus:64 --agent noisy:20 --rounds 60 --threads 16 --anchors 4096` samples overlapping three-agent squads for averaging and audits one shared-edge pair per batch. Here `torus:64` has 4,096 vertices; `--anchors` chooses a fixed number of verified squads by seed. Anchors still call the original agent but substitute its exact rounded local answer. `--token-budget` caps the committed prefix, not billed usage; the output reports both because a batch can already be in flight. Live agents accept `OPENROUTER_API_KEY` (or the legacy `OPENROUTER_KEY`).
+
+`swarm score --mech --budget-tokens 2000 --ledger ...` reports reach at a common token cap and cost/token intervals conditional on reaching the target. Use separate calibration ledgers for each pruning policy: `swarm curve --post-prune --task avg --stat median --ledger ...` reads only pruned runs, and `--task max` or `--stat p90` switches the task or statistic.
 Agents: `exact`, `noisy:<sigma>`, `llm:<openrouter-model>`.
 
 ```sh

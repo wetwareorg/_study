@@ -1,6 +1,28 @@
 use swarm::complex::{audit, dist_to_coboundary, h1, h1_sketch, link, parity_reject, parse_complex, report};
 
 #[test]
+fn anchors_correct_squad_replies_at_the_same_token_budget() {
+    use swarm::agent::{Agent, Reply};
+    let c = parse_complex("torus:8").unwrap();
+    let replies = (1..=4).flat_map(|r| (0..c.tri.len()).map(move |t| ((r, t), Reply {
+        raw: "1024".into(), ptok: 20, ctok: 1, cost: 0.001, ms: 0,
+    }))).collect();
+    let model = Agent::Replay(replies);
+    let unanchored = swarm::squad::run(&c, &model, 4, 4, 4, 0, Some(210)).unwrap();
+    let anchored = swarm::squad::run(&c, &model, 4, 4, 4, c.tri.len(), Some(210)).unwrap();
+    assert_eq!(unanchored.tokens, 210);
+    assert_eq!(unanchored.tokens, anchored.tokens);
+    assert_eq!(unanchored.billed_tokens, anchored.billed_tokens);
+    assert_eq!(unanchored.calls, anchored.calls);
+    assert_eq!(anchored.committed_calls, 10);
+    assert!(anchored.billed_tokens > anchored.tokens);
+    assert_eq!(unanchored.checks, anchored.checks);
+    assert!((1..=2).contains(&anchored.checks));
+    assert!(anchored.corrections > 0);
+    assert!(anchored.drift.abs() < unanchored.drift.abs());
+}
+
+#[test]
 fn torus_has_hexagon_links_and_two_dim_h1() {
     let c = parse_complex("torus:8").unwrap();
     assert_eq!((c.n, c.edges(), c.tri.len()), (64, 192, 128));

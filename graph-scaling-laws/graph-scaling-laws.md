@@ -206,6 +206,21 @@ On the torus, a coalition of radius r has boundary ~r against area ~r², so dete
 - **Cost:** membership degree is 64 (128 squads per agent) at q = 2. That is above the d = 6–10 of R1, but it is a membership count, not per-call fan-in: each squad call sees three agents, and an audit touches two squads.
 - **H¹ (issue #9):** `h1` peels over growable `u64` bitsets, so the 128-free-variable cap is gone. dim H¹(X; F₂) = **212** for ko:100 (0.09 s) and **22** for ko:111 (0.28 s); torus:24 still gives 2. ko:1000 leaves 88 321 free variables, which would need about 31 GB of dense rows, so `h1` stops at its 4 GB budget and `h1_sketch` takes over. It stores only how each edge was derived and evaluates the 3 098 880 leftover squad constraints 64 free variables at a time. It compresses them with a sparse random sketch (F + 64 rows), runs a four-Russians elimination, and then checks every kernel vector against every squad. Every vector passes, so the dimension is exact: dim H¹(ko:1000; F₂) = **860** (287 s, 2.5 GB resident). Local spectral expansion therefore does not rule out seams. ko:1000 has 2⁸⁶⁰ − 1 nontrivial covers, and each passes every squad parity check (rejection 0). Greedy vertex flips bring one such seam within 213 340 of 8 257 536 edges (2.6%) of a consistent labelling (ko:100: 9 006 of 32 256; ko:111: 14 534 of 45 360). This is an upper bound on the distance, not the systole. So an O(1) seam audit certifies consistency only up to these covers, and the exact anchor (R4) is what rules them out. LLM squads were not run (no OpenRouter credit spent). The next test is to compare T6 drift with and without an exact anchor on ko:111 versus torus:64 at equal tokens.
 
+**Sampled squad runs and anchors (issue #9).** A selected pair shares an edge. Its two three-agent squads independently propose a rounded local mean, publish the proposed endpoint values and merge their half-strength updates. One randomly selected pair per batch is audited before the merge. This measures disagreement between proposals; the two squads can disagree legitimately because they have different third inputs. Anchoring checks a seeded subset of squads against the exact rounded *local* mean, not the global answer. Anchored squads still make their original calls.
+
+Re-running `complex ko:100 ko:111 ko:1000` (seed 1) confirmed dimensions **212, 22, 860** in 0.1, 0.2 and 257.5 seconds, respectively (257.77 s total, peak RSS 2,475,568 KiB).
+
+Local comparison: `noisy:20`, seed 1, 60 batches of 16 pairs, 1,920 calls per arm, 0 billed tokens and $0. `torus:64` is a 64 × 64 triangulated torus, with 4,096 vertices.
+
+| Complex | Anchored squads | Corrected replies | Signed mean drift | Independent-error prediction* | Final RMS / initial RMS | Disagreeing audits |
+|---|---:|---:|---:|---:|---:|---:|
+| ko:111 | 0 / 60480 | 0 | −0.480776 | 0.461639 | 0.652096 | 60 / 60 |
+| ko:111 | 30240 / 60480 | 906 | 0.118519 | 0.338008 | 0.650546 | 58 / 60 |
+| torus:64 | 0 / 8192 | 0 | 0.377197 | 0.316060 | 0.754045 | 60 / 60 |
+| torus:64 | 4096 / 8192 | 953 | −0.000977 | 0.224000 | 0.753808 | 60 / 60 |
+
+\* The prediction weights the observed proposal errors by 1.5/n before adding their variances; it excludes rounding of the merged vertex states. This single-seed experiment is not a consensus or audit soundness result. The live comparison (same complexes, 0 or half anchors, seed 1, `google/gemma-3-4b-it`, planned 2,400 committed tokens per arm) was blocked by HTTP 401 “User not found” on all requests, billed $0. The paid equal-token T6 comparison remains open.
+
 ## 8. Token-efficient scaling mechanics
 
 WET-153 comment: *"[recurse] token-efficient-scaling-mechanics"* with five items: { AGENT, minimal_boundary }, { SIMPLEX, local-first_verification }, { ESCALATION, increasing-breakthrough_threshold }, { PRUNING, condition: von-Neumann_entropy }, { COMPLEXITY, k-simplex_scaling_model-choice }. Each is a switch on the round loop (`swarm/src/mech.rs`, `Config::mech`). google/gemini-4-neon is the top rung of the ladder and refereed this section; its ten corrections are folded in (cost total, seed-2 LPS outcome, M2 on max, the complete:64 pruning cost, M5 escalation count, the M4 and M1 causal claims, M5 on max untested, the star:64 variant count, the fixed-error claim).
@@ -262,7 +277,7 @@ What holds:
 What does not hold:
 
 - Single LLM seeds vary a lot run to run: star:64 max base ended with 48% of agents at the max, and all four variants (two with M1, two with pruning that removed no edge, so the same graph, though those two runs listed neighbours in a different order) ended at 1.6%. That failure is not specific to M1. LLM ratios above are single-seed measurements, not effect sizes.
-- No run measured tokens to a fixed error at equal budget. All runs used fixed round caps (or stopped at agreement) and ended at different errors, so $ ratios and errors must be read together. M5 was tested only on n = 16 LLM averaging.
+- The original runs above did not measure tokens to a fixed error at equal budget. They used fixed round caps (or stopped at agreement) and ended at different errors, so $ ratios and errors must be read together. M5 was tested only on n = 16 LLM averaging.
 
 **Non-numeric probe (issue #10, Open Q1; `swarm/suites/mech-mode.json`, ≈ $0.07).** Task `mode`: each agent holds one of four words (red, blue, green, gold). It sees its own word and its neighbours' and answers the most common one, with ties going to the word listed first (its own). It is correct when every agent holds the global plurality word of x0. There were 66 runs (exact, noisy:0.2, gemma-3-4b and llama-3.1-8b; 3 seeds; 12 rounds) on complete:16, lps:13:5, rand:64:6, ring:64 and star:64.
 
@@ -273,6 +288,21 @@ What does not hold:
 | rand:64:6, ring:64, star:64 | 0/9 | 0/9 | 0/18 | 0/18 |
 
 The averaging laws do not carry over. Local plurality is not a linear operator: there is no conserved mean, so the spectral gap does not set a convergence time. On the sparse graphs even exact agents freeze after a few rounds with 25–66% of agents correct, because a word that is not a local majority never moves. Model quality cannot fix that. Errors are also absorbing: a wrong answer on complete:16 becomes the consensus in one round, and nothing later undoes it. The ladder (M2+M3 with gemma-3-12b and gemini-3.5-flash-lite, verify = exact match) on rand:64:6 cost 1.10× the calls and 1.7× the $ of the base run, and reached the answer 0/3 times, the same as the base. The check fixed individual replies but not the dynamics.
+
+**Event-gated scheduling and scoped OCC (issue #8).** 36 local averaging runs from the non-LLM subset of `swarm/suites/async.json` passed `trace verify`; agents were `exact` and `noisy:2`, seeds 1–3, up to 60 sweeps, $0 and 0 billed tokens. The event threshold was 2. With OCC, up to 16 calls share a snapshot and commit in seeded order before the next batch reads; stale replies are charged as work and retried on the next sweep. This is a deterministic batched scheduler, not a measurement of wall-clock speedup or network-arrival ordering.
+
+| Graph / agent | Inputs to 10%, sync / gate only | Inputs to 10%, gate + OCC | Signed final error, sync / gate only / gate + OCC |
+|---|---|---|---|
+| rand:64:6:1 / exact | 1792, 2240, 1792 | 3122, 3563, 4004 | (0.03, −0.14, −0.42) / (0.14, 0.73, −0.38) / (−21.02, 52.84, 16.84) |
+| rand:64:6:1 / noisy:2 | 1792, 2240, 2240 | 3136, 3136, 3990 | (−0.64, −0.34, 0.22) / (−0.97, −0.28, −0.17) / (−21.97, 57.56, 19.05) |
+| lps:13:5 / exact | 3600, 3600, 3600 | 17940, 8985, 12570 | (−0.03, 0.02, −0.03) / (−0.25, 0.02, −0.03) / (28.08, 1.50, 15.47) |
+| lps:13:5 / noisy:2 | 3600, 3600, 3600 | 17970, 8985, 12555 | (0.72, −0.22, −0.62) / (0.68, −0.19, −0.64) / (30.60, 2.91, 16.15) |
+
+Inputs are a work proxy (not tokenizer counts); results are ordered by seed. Threshold gating alone saved no inputs before 10%. Scoped OCC used **1.40–4.99×** as many inputs to target and dropped 344–2498 stale replies over each run; the asynchronous update no longer preserves the synchronous weighted mean. The activity proxy \(N^\lambda\) (mean called nodes per sweep) was 38.35–47.59 of 64 on random regular and 89.14–111.75 of 120 on LPS for gate + OCC. Its reciprocal normalized to a full sweep, \(N^{1-\lambda}\), was 1.34–1.67 and 1.07–1.35, respectively. Neither proxy is a measured wall-clock speedup; the paid-token ratio is undefined for local agents and remains open on LLM agents.
+
+**Post-prune, common-budget scoring (issue #10).** On `complete:16`, `gap_min=0.15` produced 22 edges and input sizes \(k=2,3,4,5\). The 30 one-round calibration runs used `noisy:2`, `noisy:1`, `exact`, tasks avg and max, and seeds 1–5. For `noisy:2` at \(k=3\), trimmed mean / median / p90 absolute error was 2.016 / 2 / 3.333 for avg, and 2 / 2 / 3 for max. On held-out seeds 6–10 (30 runs, 12 rounds), M5 used the task-specific median at \(\epsilon=3\) (avg) or 0 (max), with `noisy:1` and `exact` above `noisy:2`. Without a curve the same pruned config started at the top. Avg used **0/960** top-rung calls with calibration vs **960/960** without. Max used **288/288** top-rung calls in both cases. At a common 0 billed-token budget, avg reached 10% disagreement in 5/5 runs for all three arms (unpruned base, pruned without curve, pruned with curve); max reached the target in 0/5, 5/5, 5/5 respectively. Both pruned avg arms used 240, 360, 360, 300, 360 input values to target vs 256 per seed for the unpruned base. The score table reported 0 ± 0 tokens and $0.00000 ± $0.00000 for reached targets; these local runs cannot distinguish paid efficiency.
+
+Live calibration attempts on `google/gemma-3-4b-it`, `google/gemma-3-12b-it`, and `google/gemini-3.5-flash-lite` (pruned avg and max, seeds 1–2) all returned HTTP 401 “User not found.” OpenRouter key usage was $0 before and after; failed requests yielded no calibration sample. The intervening Gemini rung is configured, but the paid Pareto comparison and the reduction in top-rung routing with live calibration remain open.
 
 ### 8.3 Rules (extend §7.1)
 

@@ -7,4 +7,5 @@ pub mod mech;
 pub mod rsi;
 pub mod run;
 pub mod score;
+pub mod squad;
 pub mod trace;

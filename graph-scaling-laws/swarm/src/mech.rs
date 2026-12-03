@@ -50,7 +50,8 @@ pub struct Mech {
     /// by more than theta (avg) or up (max). `Some(0.0)` skips only exactly repeated inputs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event: Option<f64>,
-    /// OCC (issue #8): replies commit one at a time in a seeded order. Each reply is based on the
+    /// OCC (issue #8): dispatch batches in a seeded order and commit before dispatching the next.
+    /// Each reply is based on the
     /// revisions of its own neighbourhood when it was read; if any of them moved before it commits
     /// it is dropped (stale) and re-planned next round. Revisions are per agent, so the check is
     /// local to N(i) and there is no global counter to contend on.
