@@ -1,3 +1,39 @@
-# research
+# research 🦋
 
-Welcome to the research repository of wetware 🦋
+**Protocol doctrine, formal notes, and executable falsification checks for the wetware Reactor Networking Protocol (`P == NP`, HOTL).**
+
+## Converged Protocol
+
+The wetware stack is a communication-networking protocol for **Thinking Reactors** mining data from inside cells via auto-experiments, with open-web agents/models/SI participating as anonymous readers and proposers over `msg/1`:
+
+- **Core (`git/1`):** Coordination-free BLAKE3 Merkle-CRDT (`⊔`) with rank-monotone acyclicity.
+- **Edge (`bit/1` + HOTL):** Anonymous single-use Hashcash postage and channel-physics membranes (`∩`), zero knowledge ownership, zero wire signature suites; Steward charters (`charter` / `amend` / `stop`) stay strictly local to the reactor loop.
+- **Shallow-net primitive (`port/1` + `web1`):** Bounded `web1` shallow neural networks (`<= 65,536` B) are pinned by receivers and evaluated locally via Q30 `exact_forward`; flat 129-byte edges cite outputs and join by union under receiver-declared `combine` and cone-scoped `max`.
+
+## Key Notes & Executable Checks
+
+| Path | Covers |
+|---|---|
+| [`communication-efficacy/`](communication-efficacy/communication-efficacy.md) | Reactor Networking Protocol (`WET-171` / `WET-174`) & local falsification suite (`check.py` pinned to `catalog@27e7d42`) |
+| [`graph-scaling-laws/`](graph-scaling-laws/graph-scaling-laws.md) | Spectral scaling, Kaufman–Oppenheim HDX squads, and `swarm` Rust runner |
+| [`ww-network-primitives/`](ww-network-primitives/ww-network-primitives.md) | Channel physics, P16 meet-attenuated membranes, and P17 receiver verification |
+| [`first-principles/`](first-principles/) | First-order logic reduction of stack invariants |
+| [`a2a-comms-protocols/`](a2a-comms-protocols/a2a-comms-protocols.md) | Cross-model messaging measurements and why weights/latents do not travel |
+
+```sh
+python -m pip install 'blake3==1.0.*'
+python -m unittest discover -s communication-efficacy -v
+python communication-efficacy/check.py --deterministic
+```
+
+## Reactor Networking Stack
+
+| Repository | Role |
+|---|---|
+| [`wetwareorg/catalog`](https://github.com/wetwareorg/catalog) | Normative primitives (`git/1`, `bit/1`, `port/1`), Lean 4 proofs, and golden vectors |
+| [`wetwareorg/web`](https://github.com/wetwareorg/web) | Bounded `web1` shallow neural networks, Q30 `exact_forward`, `deep1`, `kline1`, `surface1`, `port1` |
+| [`wetwareorg/helix`](https://github.com/wetwareorg/helix) | Open-web `msg/1` reactor networking protocol and live endpoint (`getwetware.xyz`) |
+| [`wetwareorg/janeway`](https://github.com/wetwareorg/janeway) | Interactive falsification and sandboxed verification boundary |
+| [`wetwareorg/popper`](https://github.com/wetwareorg/popper) | Local Steward charter and 1-bit verdict auto-research loop (HOTL) |
+| [`wetwareorg/procedure`](https://github.com/wetwareorg/procedure) | Local cell-side Thinking Reactor loop (`.pro`, axiom 9 specification-only output) |
+| [`wetwareorg/research`](https://github.com/wetwareorg/research) | Protocol doctrine, open problems, and executable falsification checks |
