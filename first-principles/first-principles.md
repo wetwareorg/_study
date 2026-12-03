@@ -16,7 +16,7 @@
 2. **Duplicate.** Same canonical form (bound variables renamed in order) as an earlier line.
 3. **Tautology.** The definitions alone prove it: `D ∧ ¬φ` is unsat.
 4. **Redundant.** From the last line to the first, `D ∧ (rules still standing) ∧ ¬φ` is unsat; then φ is dropped. Homes are listed first, so the copy goes and the home stays. The set that stands proves every dropped rule, and no standing rule follows from the others.
-5. **Unknown.** A solver call that times out (2 s) keeps the rule. A kept rule is "not shown redundant", not "shown independent".
+5. **Unknown.** A solver call that times out (2 s) keeps the rule. A kept rule is "not shown redundant", not "shown independent". Which calls time out varies with machine load, so the `?` lines in `check.txt` vary between runs; the verdicts did not across three runs.
 
 ## 2. What goes
 
