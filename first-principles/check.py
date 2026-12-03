@@ -128,6 +128,8 @@ class P:
 
     def term(self):
         tok = self.eat()
+        if tok is None or not (tok == "(" or tok[0] in '"_' or tok[0].isalnum()) or tok in ("forall", "exists", "true", "false"):
+            raise ValueError(f"expected a term, got {tok!r}")
         if tok == "(":
             t = self.term()
             self.eat(")")
