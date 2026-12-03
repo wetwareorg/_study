@@ -111,33 +111,37 @@ pub fn run(c: &Complex, agent: &Agent, seed: u64, rounds: u64, width: usize, anc
             out.tokens += tokens;
             out.committed_calls += 2;
             let votes = pair.map(|t| c.tri[t].map(|v| x[v as usize]));
-            let mut proposed = [0; 2];
+            let mut proposed = [None; 2];
             for (i, &t) in pair.iter().enumerate() {
                 let ex = exact(Task::Avg, &votes[i]);
                 let parsed = parse(Task::Avg, &reps[i].raw);
                 out.failures += parsed.is_none() as usize;
-                let value = parsed.unwrap_or(votes[i][0]).clamp(*votes[i].iter().min().unwrap(), *votes[i].iter().max().unwrap());
+                let value = parsed.map(|v| v.clamp(*votes[i].iter().min().unwrap(), *votes[i].iter().max().unwrap()));
                 proposed[i] = if verified[t] {
                     let corrected = ex.round() as i64;
-                    out.corrections += (value != corrected) as usize;
-                    corrected
+                    out.corrections += (value != Some(corrected)) as usize;
+                    Some(corrected)
                 } else { value };
-                out.drift_pred += (1.5 * (proposed[i] as f64 - ex) / c.n as f64).powi(2);
+                if let Some(value) = proposed[i] {
+                    out.drift_pred += (1.5 * (value as f64 - ex) / c.n as f64).powi(2);
+                }
             }
             // Each squad publishes its candidate shared-edge endpoint values. Check the
             // two independent views, not the reconciled boundary.
-            if j == audit {
+            if j == audit && proposed.iter().all(Option::is_some) {
                 out.checks += 1;
                 out.rejected += (proposed[0] != proposed[1]) as usize;
             }
             for (i, &u) in c.tri[pair[0]].iter().enumerate() {
                 let v = votes[0][i];
-                let z = if c.tri[pair[1]].contains(&u) { proposed[0] + proposed[1] } else { proposed[0] + v };
+                let peer = if c.tri[pair[1]].contains(&u) { proposed[1] } else { None };
+                let z = proposed[0].unwrap_or(v) + peer.unwrap_or(v);
                 x[u as usize] = (z as f64 / 2.0).round() as i64;
             }
             for (i, &u) in c.tri[pair[1]].iter().enumerate() {
                 if !c.tri[pair[0]].contains(&u) {
-                    x[u as usize] = ((proposed[1] + votes[1][i]) as f64 / 2.0).round() as i64;
+                    let v = votes[1][i];
+                    x[u as usize] = ((proposed[1].unwrap_or(v) + v) as f64 / 2.0).round() as i64;
                 }
             }
         }

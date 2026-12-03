@@ -19,6 +19,27 @@ fn depleted_squad_budget_does_not_launch_an_extra_batch() {
 }
 
 #[test]
+fn unparseable_squad_replies_do_not_cast_votes() {
+    use swarm::agent::{Agent, Reply};
+    let c = parse_complex("torus:3").unwrap();
+    let model = Agent::Replay((0..c.tri.len()).map(|t| ((1, t), Reply {
+        raw: "not an integer".into(), ptok: 20, ctok: 1, cost: 0.001, ms: 0,
+    })).collect());
+    let unanchored = swarm::squad::run(&c, &model, 1, 1, 1, 0, None).unwrap();
+    assert_eq!(unanchored.failures, 2);
+    assert_eq!(unanchored.committed_calls, 2);
+    assert_eq!(unanchored.checks, 0);
+    assert_eq!(unanchored.drift, 0.0);
+    assert_eq!(unanchored.drift_pred, 0.0);
+    assert_eq!(unanchored.rms_rel, 1.0);
+    let anchored = swarm::squad::run(&c, &model, 1, 1, 1, c.tri.len(), None).unwrap();
+    assert_eq!(anchored.failures, 2);
+    assert_eq!(anchored.corrections, 2);
+    assert_eq!(anchored.checks, 1);
+    assert!(anchored.rms_rel < 1.0);
+}
+
+#[test]
 fn anchors_correct_squad_replies_at_the_same_token_budget() {
     use swarm::agent::{Agent, Reply};
     let c = parse_complex("torus:8").unwrap();
