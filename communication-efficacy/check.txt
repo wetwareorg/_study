@@ -1,0 +1,27 @@
+Catalog cebd9f8fd0174d368ae644d744f639f025dad0d6; seed 171
+git/1 modeled exchange: vertices  verified_edges  bytes  bits/verified_edge
+  16     8     5688   5688.00
+  64    32    27584   6896.00
+ 256   128   126343   7896.44
+1024   512   569290   8895.16
+Core joins: 152 exhaustive orders, 200 shuffled orders, 200 random trees; root 38897df3801230db90fcbcec175a6b66cd999c7972fb3920be5249b8baa3e751
+bit/1: difficulty  expected_hashes  mean_mint_hashes (12 trials); verify=1 hash
+ 0       1        1.00
+ 4      16       13.00
+ 8     256      354.67
+12    4096     3397.83
+16   65536    57491.50
+Mirrors: count  convergence_rounds  same_confirmation_round  bytes_through_same
+ 2   1   2    11673
+ 4   2   3    69827
+ 8   3   4   332163
+16   4   5  1484432
+Covert-channel leakage epsilon: UNMEASURED (no protected-source distribution or channel observation model)
+Field widths only: bit/1 payload 256 bits, counter 64 bits (non-minimal valid counter accepted); port/1 entire edge 1032 bits
+Machine-dependent: 632,668 bit/1 work hashes/s
+Machine-dependent: difficulty  expected_s/accepted_edge  sampled_mint_work_s/accepted_edge
+ 0  1.58061e-06  1.58061e-06
+ 4  2.52897e-05  2.05479e-05
+ 8  0.000404636  0.000560589
+12  0.00647417  0.00537064
+16  0.103587  0.0908715
