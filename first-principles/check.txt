@@ -1,0 +1,310 @@
+ok   line 9 has the form `ID @home : formula`
+ok   line 10 has the form `ID @home : formula`
+ok   line 11 has the form `ID @home : formula`
+ok   line 12 has the form `ID @home : formula`
+ok   line 13 has the form `ID @home : formula`
+ok   line 14 has the form `ID @home : formula`
+ok   line 15 has the form `ID @home : formula`
+ok   line 16 has the form `ID @home : formula`
+ok   line 17 has the form `ID @home : formula`
+ok   line 18 has the form `ID @home : formula`
+ok   line 19 has the form `ID @home : formula`
+ok   line 20 has the form `ID @home : formula`
+ok   line 21 has the form `ID @home : formula`
+ok   line 22 has the form `ID @home : formula`
+ok   line 25 has the form `ID @home : formula`
+ok   line 26 has the form `ID @home : formula`
+ok   line 27 has the form `ID @home : formula`
+ok   line 28 has the form `ID @home : formula`
+ok   line 29 has the form `ID @home : formula`
+ok   line 30 has the form `ID @home : formula`
+ok   line 31 has the form `ID @home : formula`
+ok   line 32 has the form `ID @home : formula`
+ok   line 33 has the form `ID @home : formula`
+ok   line 34 has the form `ID @home : formula`
+ok   line 35 has the form `ID @home : formula`
+ok   line 36 has the form `ID @home : formula`
+ok   line 37 has the form `ID @home : formula`
+ok   line 38 has the form `ID @home : formula`
+ok   line 39 has the form `ID @home : formula`
+ok   line 40 has the form `ID @home : formula`
+ok   line 41 has the form `ID @home : formula`
+ok   line 42 has the form `ID @home : formula`
+ok   line 43 has the form `ID @home : formula`
+ok   line 44 has the form `ID @home : formula`
+ok   line 45 has the form `ID @home : formula`
+ok   line 46 has the form `ID @home : formula`
+ok   line 47 has the form `ID @home : formula`
+ok   line 48 has the form `ID @home : formula`
+ok   line 49 has the form `ID @home : formula`
+ok   line 50 has the form `ID @home : formula`
+ok   line 51 has the form `ID @home : formula`
+ok   line 52 has the form `ID @home : formula`
+ok   line 53 has the form `ID @home : formula`
+ok   line 56 has the form `ID @home : formula`
+ok   line 57 has the form `ID @home : formula`
+ok   line 58 has the form `ID @home : formula`
+ok   line 59 has the form `ID @home : formula`
+ok   line 60 has the form `ID @home : formula`
+ok   line 61 has the form `ID @home : formula`
+ok   line 62 has the form `ID @home : formula`
+ok   line 63 has the form `ID @home : formula`
+ok   line 64 has the form `ID @home : formula`
+ok   line 65 has the form `ID @home : formula`
+ok   line 66 has the form `ID @home : formula`
+ok   line 67 has the form `ID @home : formula`
+ok   line 68 has the form `ID @home : formula`
+ok   line 69 has the form `ID @home : formula`
+ok   line 70 has the form `ID @home : formula`
+ok   line 71 has the form `ID @home : formula`
+ok   line 72 has the form `ID @home : formula`
+ok   line 73 has the form `ID @home : formula`
+ok   line 74 has the form `ID @home : formula`
+ok   line 75 has the form `ID @home : formula`
+ok   line 76 has the form `ID @home : formula`
+ok   line 77 has the form `ID @home : formula`
+ok   line 78 has the form `ID @home : formula`
+ok   line 79 has the form `ID @home : formula`
+
+## 1. Parse (67 formulas)
+ok   D.set parses and is closed
+ok   D.set: janeway fol accepts it (assembly index 9)
+ok   D.seteq parses and is closed
+ok   D.seteq: janeway fol accepts it (assembly index 8)
+ok   D.monoid parses and is closed
+ok   D.monoid: janeway fol accepts it (assembly index 15)
+ok   D.dialect parses and is closed
+ok   D.dialect: janeway fol accepts it (assembly index 8)
+ok   D.store parses and is closed
+ok   D.store: janeway fol accepts it (assembly index 16)
+ok   D.seqmap parses and is closed
+ok   D.seqmap: janeway fol accepts it (assembly index 4)
+ok   D.views parses and is closed
+ok   D.views: janeway fol accepts it (assembly index 8)
+ok   D.convert parses and is closed
+ok   D.convert: janeway fol accepts it (assembly index 12)
+ok   D.root parses and is closed
+ok   D.root: janeway fol accepts it (assembly index 10)
+ok   D.exact parses and is closed
+ok   D.exact: janeway fol accepts it (assembly index 6)
+ok   D.identity parses and is closed
+ok   D.identity: janeway fol accepts it (assembly index 5)
+ok   D.curve parses and is closed
+ok   D.curve: janeway fol accepts it (assembly index 5)
+ok   D.record parses and is closed
+ok   D.record: janeway fol accepts it (assembly index 6)
+ok   D.recall parses and is closed
+ok   D.recall: janeway fol accepts it (assembly index 4)
+ok   S1 parses and is closed
+ok   S1: janeway fol accepts it (assembly index 4)
+ok   S3 parses and is closed
+ok   S3: janeway fol accepts it (assembly index 9)
+ok   S4 parses and is closed
+ok   S4: janeway fol accepts it (assembly index 8)
+ok   S5.cipher parses and is closed
+ok   S5.cipher: janeway fol accepts it (assembly index 4)
+ok   S5.pool parses and is closed
+ok   S5.pool: janeway fol accepts it (assembly index 4)
+ok   S5.view parses and is closed
+ok   S5.view: janeway fol accepts it (assembly index 5)
+ok   S6 parses and is closed
+ok   S6: janeway fol accepts it (assembly index 11)
+ok   S7 parses and is closed
+ok   S7: janeway fol accepts it (assembly index 10)
+ok   H.nodup parses and is closed
+ok   H.nodup: janeway fol accepts it (assembly index 8)
+ok   H.prefix parses and is closed
+ok   H.prefix: janeway fol accepts it (assembly index 7)
+ok   H.monoid parses and is closed
+ok   H.monoid: janeway fol accepts it (assembly index 15)
+ok   H.join parses and is closed
+ok   H.join: janeway fol accepts it (assembly index 14)
+ok   C.merge parses and is closed
+ok   C.merge: janeway fol accepts it (assembly index 14)
+ok   C.dah parses and is closed
+ok   C.dah: janeway fol accepts it (assembly index 14)
+ok   C.traces parses and is closed
+ok   C.traces: janeway fol accepts it (assembly index 14)
+ok   web.A4 parses and is closed
+ok   web.A4: janeway fol accepts it (assembly index 11)
+ok   dna.A1 parses and is closed
+ok   dna.A1: janeway fol accepts it (assembly index 4)
+ok   dna.A2 parses and is closed
+ok   dna.A2: janeway fol accepts it (assembly index 9)
+ok   dna.A3 parses and is closed
+ok   dna.A3: janeway fol accepts it (assembly index 13)
+ok   dna.A4 parses and is closed
+ok   dna.A4: janeway fol accepts it (assembly index 6)
+ok   dna.A5 parses and is closed
+ok   dna.A5: janeway fol accepts it (assembly index 15)
+ok   dna.A6 parses and is closed
+ok   dna.A6: janeway fol accepts it (assembly index 15)
+ok   tensor.A1 parses and is closed
+ok   tensor.A1: janeway fol accepts it (assembly index 10)
+ok   tensor.A4 parses and is closed
+ok   tensor.A4: janeway fol accepts it (assembly index 9)
+ok   tensor.A5 parses and is closed
+ok   tensor.A5: janeway fol accepts it (assembly index 5)
+ok   tensor.A6 parses and is closed
+ok   tensor.A6: janeway fol accepts it (assembly index 6)
+ok   webstack.S parses and is closed
+ok   webstack.S: janeway fol accepts it (assembly index 19)
+ok   helix.nobase parses and is closed
+ok   helix.nobase: janeway fol accepts it (assembly index 7)
+ok   helix.onename parses and is closed
+ok   helix.onename: janeway fol accepts it (assembly index 13)
+ok   P0 parses and is closed
+ok   P0: janeway fol accepts it (assembly index 4)
+ok   P1 parses and is closed
+ok   P1: janeway fol accepts it (assembly index 5)
+ok   P1.level parses and is closed
+ok   P1.level: janeway fol accepts it (assembly index 5)
+ok   P2 parses and is closed
+ok   P2: janeway fol accepts it (assembly index 8)
+ok   P3.small parses and is closed
+ok   P3.small: janeway fol accepts it (assembly index 7)
+ok   P4 parses and is closed
+ok   P4: janeway fol accepts it (assembly index 5)
+ok   P5 parses and is closed
+ok   P5: janeway fol accepts it (assembly index 6)
+ok   P6 parses and is closed
+ok   P6: janeway fol accepts it (assembly index 6)
+ok   P6.gate parses and is closed
+ok   P6.gate: janeway fol accepts it (assembly index 4)
+ok   P7 parses and is closed
+ok   P7: janeway fol accepts it (assembly index 6)
+ok   P8 parses and is closed
+ok   P8: janeway fol accepts it (assembly index 7)
+ok   P3.mid parses and is closed
+ok   P3.mid: janeway fol accepts it (assembly index 8)
+ok   P3.large parses and is closed
+ok   P3.large: janeway fol accepts it (assembly index 7)
+ok   P9 parses and is closed
+ok   P9: janeway fol accepts it (assembly index 4)
+ok   P10 parses and is closed
+ok   P10: janeway fol accepts it (assembly index 4)
+ok   P11 parses and is closed
+ok   P11: janeway fol accepts it (assembly index 6)
+ok   P12 parses and is closed
+ok   P12: janeway fol accepts it (assembly index 8)
+ok   P12.gate parses and is closed
+ok   P12.gate: janeway fol accepts it (assembly index 6)
+ok   P13 parses and is closed
+ok   P13: janeway fol accepts it (assembly index 4)
+ok   P14 parses and is closed
+ok   P14: janeway fol accepts it (assembly index 7)
+ok   P15 parses and is closed
+ok   P15: janeway fol accepts it (assembly index 6)
+ok   P15.fresh parses and is closed
+ok   P15.fresh: janeway fol accepts it (assembly index 6)
+ok   P16 parses and is closed
+ok   P16: janeway fol accepts it (assembly index 8)
+ok   P17 parses and is closed
+ok   P17: janeway fol accepts it (assembly index 9)
+
+## 2. Duplicates (same canonical form)
+dup  H.monoid = D.monoid
+dup  C.merge = H.join
+dup  C.dah = H.join
+dup  C.traces = H.join
+dup  dna.A1 = S1
+dup  tensor.A1 = S7
+dup  P3.mid = P2
+dup  P3.large = P8
+
+## 3. Tautologies (proved by the definitions alone)
+?    S5.cipher @web:docs/follow-agent-contract.md§13 (unknown)
+?    S6 @web:docs/follow-agent-contract.md§13 (unknown)
+?    S7 @web:docs/follow-agent-contract.md§13 (unknown)
+?    H.nodup @helix:docs/follow-agent-contract.md§3 (unknown)
+taut H.monoid @helix:docs/follow-agent-contract.md§3 (proved)
+taut H.join @helix:docs/follow-agent-contract.md§3 (proved)
+taut C.merge @catalog:docs/follow-agent-contract.md§6 (proved)
+taut C.dah @catalog:systems/dah-2.md§0 (proved)
+taut C.traces @catalog:systems/record-traces.md (proved)
+?    dna.A2 @web:dna.md (unknown)
+?    dna.A5 @web:dna.md (unknown)
+?    tensor.A1 @web:tensor.md (unknown)
+?    tensor.A4 @web:tensor.md (unknown)
+?    P3.small @research:scaling-theory (unknown)
+?    P5 @research:scaling-theory (unknown)
+?    P6 @research:scaling-theory (unknown)
+?    P12 @research:scaling-theory (unknown)
+?    P14 @research:society-of-mind (unknown)
+?    P16 @research:ww-network-primitives (unknown)
+
+## 4. Redundancies (proved by the definitions and the rules still standing, last first)
+?    P16 @research:ww-network-primitives (unknown, kept)
+?    P14 @research:society-of-mind (unknown, kept)
+?    P13 @research:scaling-theory (unknown, kept)
+?    P12 @research:scaling-theory (unknown, kept)
+?    P10 @research:scaling-theory (unknown, kept)
+?    P9 @research:scaling-theory (unknown, kept)
+?    P8 @research:scaling-theory (unknown, kept)
+?    P7 @research:scaling-theory (unknown, kept)
+?    P5 @research:scaling-theory (unknown, kept)
+?    P4 @research:scaling-theory (unknown, kept)
+?    P3.small @research:scaling-theory (unknown, kept)
+?    P2 @research:scaling-theory (unknown, kept)
+?    P1 @research:scaling-theory (unknown, kept)
+?    P0 @research:scaling-theory (unknown, kept)
+?    H.prefix @helix:docs/follow-agent-contract.md§3 (unknown, kept)
+?    H.nodup @helix:docs/follow-agent-contract.md§3 (unknown, kept)
+?    S7 @web:docs/follow-agent-contract.md§13 (unknown, kept)
+?    S6 @web:docs/follow-agent-contract.md§13 (unknown, kept)
+?    S5.pool @web:docs/follow-agent-contract.md§13 (unknown, kept)
+?    S5.cipher @web:docs/follow-agent-contract.md§13 (unknown, kept)
+?    S3 @web:docs/follow-agent-contract.md§13 (unknown, kept)
+red  web.A4 @web:web.md <= S6
+red  dna.A1 @web:dna.md <= S1
+red  dna.A2 @web:dna.md <= S3
+red  dna.A3 @web:dna.md <= S4
+red  dna.A4 @web:dna.md <= S1
+red  dna.A5 @web:dna.md <= S5.cipher, S5.pool, S5.view
+red  dna.A6 @web:dna.md <= S6
+red  tensor.A1 @web:tensor.md <= S7
+red  tensor.A4 @web:tensor.md <= S3
+red  tensor.A5 @web:tensor.md <= S5.view
+red  tensor.A6 @web:tensor.md <= S4
+red  webstack.S @web:docs/organize-stack.md <= S1, S4, S5.view
+red  helix.nobase @helix:docs/organize-stack.md <= S4
+red  helix.onename @helix:docs/organize-stack.md <= S3
+red  P1.level @research:scaling-theory <= P4
+red  P3.mid @research:scaling-theory <= P2
+red  P3.large @research:scaling-theory <= P8
+red  P12.gate @research:scaling-theory <= P6.gate
+red  P15.fresh @research:society-of-mind <= P11
+red  P17 @helix:research/wiki-comms-protocol <= P5
+
+## 5. What stands
+ok   definitions + 28 standing rules are consistent
+keep S1 @web:docs/follow-agent-contract.md§13
+keep S3 @web:docs/follow-agent-contract.md§13
+keep S4 @web:docs/follow-agent-contract.md§13
+keep S5.cipher @web:docs/follow-agent-contract.md§13
+keep S5.pool @web:docs/follow-agent-contract.md§13
+keep S5.view @web:docs/follow-agent-contract.md§13
+keep S6 @web:docs/follow-agent-contract.md§13
+keep S7 @web:docs/follow-agent-contract.md§13
+keep H.nodup @helix:docs/follow-agent-contract.md§3
+keep H.prefix @helix:docs/follow-agent-contract.md§3
+keep P0 @research:scaling-theory
+keep P1 @research:scaling-theory
+keep P2 @research:scaling-theory
+keep P3.small @research:scaling-theory
+keep P4 @research:scaling-theory
+keep P5 @research:scaling-theory
+keep P6 @research:scaling-theory
+keep P6.gate @research:scaling-theory
+keep P7 @research:scaling-theory
+keep P8 @research:scaling-theory
+keep P9 @research:scaling-theory
+keep P10 @research:scaling-theory
+keep P11 @research:scaling-theory
+keep P12 @research:scaling-theory
+keep P13 @research:scaling-theory
+keep P14 @research:society-of-mind
+keep P15 @research:society-of-mind
+keep P16 @research:ww-network-primitives
+
+53 rules: 5 tautologies, 20 redundant, 28 stand

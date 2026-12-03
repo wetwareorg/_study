@@ -16,9 +16,9 @@
 | # | Principle | Layer |
 |---|---|---|
 | P0 | Flatten: fixed constructions plus checkers, no search over configurations | design |
-| P1 | Optimise the spectrum, not the entropy: **+** gap, **−** max degree, **−** noise; rank by theory, measure levels | topology |
+| P1 | Optimise the spectrum, not the entropy: **+** gap, **−** max degree, **−** noise; rank by theory | topology |
 | P2 | Route on a sparse random (near-Ramanujan) graph, d ≈ 6–10 | topology |
-| P3 | Size sets the regime: n ≲ 20 complete; n ≳ 10² sparse expander plus squads | topology |
+| P3 | Size sets the regime: n ≲ 20 complete; above that P2, and P8 from 10² | topology |
 | P4 | Load is per model and task: measure its k-error curve, and again after any topology change | agents |
 | P5 | Agreement is not correctness: answers carry provenance and an exact anchor | checking |
 | P6 | Spend on checking, not search: check locally first, escalate only on failure, at a rising threshold | checking |
@@ -132,9 +132,9 @@ Each principle gives the rule, the evidence, and where it fails.
 
 ### P12. Coordinate before working (imported)
 
-- **Rule.** Before drawing a task, search live work for overlap. Claim it with an advisory claim that expires. Write the objective, a falsification test and a stop condition before a long search. Keep producer and reviewer in separate slots. A check that was skipped or deferred is never a pass. Run the expensive check only when a claim beats the current record.
+- **Rule.** Before drawing a task, search live work for overlap. Claim it with an advisory claim that expires. Write the objective, a falsification test and a stop condition before a long search. Keep producer and reviewer in separate slots. A check that was skipped or deferred is never a pass.
 - **Source.** [erdos-99](https://github.com/1337isnot1337/erdos-99) `e5ca7c8` (`autoresearch.md`, `docs/COORDINATION.md`: overlap search, 7-day advisory claims, batch producer/reviewer slots, "a deferred suite is never a pass"). [3-SAT](https://github.com/1337isnot1337/3-SAT) `b078ad8` (fixed starting assumption, full cost accounting before expanding an idea). [verifier](https://github.com/1337isnot1337/verifier) `1e009d7`, a fork of bigospeedrun/verifier (a Lean run starts only if the bound matches or beats the record).
-- **Fails.** Not measured here. The record gate is the P6 escalation threshold applied to verification: a costly check only for claims that clear a bar.
+- **Fails.** Not measured here. The record gate (run the costly check only when a claim beats the current record) is P6's threshold applied to verification, so it lives in P6 ([`first-principles`](../first-principles/first-principles.md)).
 
 ### P13. Emit the first artifact that fully works (from Ponytail; measured on code)
 
