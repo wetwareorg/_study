@@ -25,6 +25,20 @@ pub struct Outcome {
     pub rms_rel: f64,
 }
 
+fn call_jobs<J: Sync, R: Send>(jobs: &[J], workers: usize, call: impl Fn(&J) -> R + Sync) -> Vec<R> {
+    if workers == 1 || jobs.len() <= 1 {
+        return jobs.iter().map(call).collect();
+    }
+    let chunk = jobs.len().div_ceil(workers);
+    std::thread::scope(|s| {
+        let work: Vec<_> = jobs.chunks(chunk).map(|part| {
+            let call = &call;
+            s.spawn(move || part.iter().map(call).collect::<Vec<_>>())
+        }).collect();
+        work.into_iter().flat_map(|w| w.join().unwrap()).collect()
+    })
+}
+
 /// Run randomly selected shared-edge pairs of three-agent squads. Different pairs in
 /// a batch are vertex-disjoint; the two squads of each pair read the same snapshot.
 /// Anchors verify and replace proposals rather than bypassing model calls.
@@ -77,15 +91,10 @@ pub fn run(c: &Complex, agent: &Agent, seed: u64, rounds: u64, width: usize, anc
             pairs.push([a, b]);
             if pairs.len() == width { break; }
         }
-        let replies = std::thread::scope(|s| {
-            let mut pending = Vec::new();
-            for &pair in &pairs {
-                for t in pair {
-                    let inp = c.tri[t].map(|v| x[v as usize]);
-                    pending.push(s.spawn(move || agent.call(Task::Avg, r, t, &inp)));
-                }
-            }
-            pending.into_iter().map(|j| j.join().unwrap()).collect::<Vec<_>>()
+        let jobs: Vec<usize> = pairs.iter().flatten().copied().collect();
+        let replies = call_jobs(&jobs, width, |&t| {
+            let inp = c.tri[t].map(|v| x[v as usize]);
+            agent.call(Task::Avg, r, t, &inp)
         });
         out.calls += replies.len();
         out.billed_tokens += replies.iter().map(|rep| rep.ptok + rep.ctok).sum::<u64>();
@@ -137,4 +146,20 @@ pub fn run(c: &Complex, agent: &Agent, seed: u64, rounds: u64, width: usize, anc
     out.drift_pred = out.drift_pred.sqrt();
     out.rms_rel = if rms0 > 0.0 { rms(&x) / rms0 } else { 0.0 };
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::call_jobs;
+    use std::collections::HashSet;
+
+    #[test]
+    fn squad_calls_use_at_most_the_requested_workers_and_retain_order() {
+        let jobs = [0, 1, 2, 3];
+        for workers in [1, 2] {
+            let replies = call_jobs(&jobs, workers, |&n| (n, std::thread::current().id()));
+            assert_eq!(replies.iter().map(|reply| reply.0).collect::<Vec<_>>(), jobs);
+            assert_eq!(replies.iter().map(|reply| reply.1).collect::<HashSet<_>>().len(), workers);
+        }
+    }
 }

@@ -230,7 +230,7 @@ Local comparison: `noisy:20`, seed 1, 60 batches of 16 pairs, 1,920 calls per ar
 | torus:64 | 1 | 2362 / 2361 | 2607 / 2605 | −0.235596 / −0.406982 | 0.457279 / 0.231769 |
 | torus:64 | 2 | 2375 / 2378 | 2622 / 2625 | −0.551270 / −0.472656 | 0.473611 / 0.359200 |
 
-Anchoring reduced absolute drift in two of four pairs, one on each topology. All final RMS ratios were 0.9885–0.9929: these are **early drift** measurements at the matching token cap, not drift at consensus. The live runs used 20,933 billed tokens and $0.000783665 in completion-reported costs. A comparison after consensus, and at more seeds, remains open.
+Anchoring reduced absolute drift in two of four pairs, one on each topology. All final RMS ratios were 0.9885–0.9929: these are **early drift** measurements at the matching token cap, not drift at consensus. The live runs used 20,933 billed tokens and $0.000783665 in completion-reported costs. They were recorded before the runner enforced the worker limit on individual calls: up to eight calls could run concurrently with four pairs per batch. The corrected runner allows at most four concurrent calls with that setting; the paid runs were not repeated. A comparison after consensus, and at more seeds, remains open.
 
 ## 8. Token-efficient scaling mechanics
 
