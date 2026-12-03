@@ -102,7 +102,13 @@ def loose(text):
 
 def main():
     args = sys.argv[1:]
-    sources = args[args.index("--sources") + 1] if "--sources" in args else None
+    if "--sources" in args:
+        idx = args.index("--sources")
+        if idx + 1 >= len(args):
+            raise SystemExit("error: --sources requires a directory path")
+        sources = args[idx + 1]
+    else:
+        sources = None
     online = "--online" in args
     notes = {n: open(os.path.join(HERE, n), encoding="utf-8").read() for n in ("ramon-casares.md", "problem-theory.md")}
     pt, index = notes["problem-theory.md"], notes["ramon-casares.md"]

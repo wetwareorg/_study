@@ -52,8 +52,10 @@ web1, port1, netmap1 = load_catalog()
 
 
 def check_distributive_grant_lattice() -> int:
-    """Exhaustively verify bounded distributive lattice (∪, ∩, ∅) over a 4-capability universe."""
+    """Exhaustively verify bounded distributive lattice (∪, ∩, ∅, ⊤) over a 4-capability universe."""
     universe = ("want", "append", "port", "reconcile")
+    top = frozenset(universe)
+    bot = frozenset()
     subsets = [
         frozenset(combo)
         for r in range(len(universe) + 1)
@@ -62,18 +64,32 @@ def check_distributive_grant_lattice() -> int:
     checked = 0
     for a in subsets:
         assert netmap1.grant_join(a, a) == a
-        assert netmap1.grant_join(frozenset(), a) == a
+        assert netmap1.grant_join(bot, a) == a
+        assert netmap1.grant_join(a, bot) == a
+        assert netmap1.grant_join(top, a) == top
         assert netmap1.grant_meet(a, a) == a
+        assert netmap1.grant_meet(top, a) == a
+        assert netmap1.grant_meet(a, top) == a
+        assert netmap1.grant_meet(bot, a) == bot
+        assert netmap1.grant_meet(a, bot) == bot
         for b in subsets:
             assert netmap1.grant_join(a, b) == netmap1.grant_join(b, a)
             assert netmap1.grant_meet(a, b) == netmap1.grant_meet(b, a)
             assert netmap1.grant_meet(a, b) <= a  # P16 non-escalation
+            assert netmap1.grant_join(a, netmap1.grant_meet(a, b)) == a  # absorption
+            assert netmap1.grant_meet(a, netmap1.grant_join(a, b)) == a  # absorption
             for c in subsets:
                 assert netmap1.grant_join(netmap1.grant_join(a, b), c) == netmap1.grant_join(
                     a, netmap1.grant_join(b, c)
                 )
+                assert netmap1.grant_meet(netmap1.grant_meet(a, b), c) == netmap1.grant_meet(
+                    a, netmap1.grant_meet(b, c)
+                )
                 assert netmap1.grant_meet(netmap1.grant_join(a, b), c) == netmap1.grant_join(
                     netmap1.grant_meet(a, c), netmap1.grant_meet(b, c)
+                )
+                assert netmap1.grant_join(netmap1.grant_meet(a, b), c) == netmap1.grant_meet(
+                    netmap1.grant_join(a, c), netmap1.grant_join(b, c)
                 )
                 checked += 1
     return checked
