@@ -3,3 +3,5 @@ __pycache__/
 .venv-a2a/
 graph-scaling-laws/ice/.lake/
 communication-efficacy/.catalog/
+tailscale-primitives/.catalog/
+core-thesis/.catalog/

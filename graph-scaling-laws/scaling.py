@@ -185,13 +185,15 @@ def measures(name, adj, bipartite=False, diam=True):
     lap = np.diag(deg) - a
     mu = np.linalg.eigvalsh(lap)
     kirch = float((1 / mu[1:]).sum() / n)  # tr(L^+) / n
+    mu_pos = np.clip(mu, 0, None)
+    mu_sum = float(mu_pos.sum())
     return dict(
         name=name, n=n, m=int(two_m // 2), d=int(dmax),
         dbar=float(two_m / n), lam=lam, ram=ram, nu2=nu2, t_rel=t_rel,
         cutoff=cutoff, kirch=kirch,
         diam=diameter(adj) if diam else 1,
         H_deg=shannon(deg / two_m),
-        S_vn=shannon(np.clip(mu / two_m, 0, None)),
+        S_vn=shannon(mu_pos / mu_sum) if mu_sum > 0 else 0.0,
         h_rw=float((deg / two_m * np.log2(deg)).sum()), h_top=h_top,
         log2n=math.log2(n),
     )
