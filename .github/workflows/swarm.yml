@@ -1,0 +1,13 @@
+name: swarm
+
+on: [push, pull_request]
+
+jobs:
+  cargo-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: graph-scaling-laws/swarm
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked

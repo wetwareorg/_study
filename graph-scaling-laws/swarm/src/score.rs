@@ -225,14 +225,14 @@ pub fn robust(v: &mut [f64], stat: Stat) -> f64 {
 /// Calibrated |error| by inputs k per agent and task, from round-1 calls (round-1 inputs are
 /// iid, so error depends only on k). Feeds `Mech::curve`.
 ///
-/// With `post_prune`, runs whose mechanics prune the graph are read too, so the curve is
+/// With `post_prune`, read only runs whose mechanics prune the graph, so the curve is
 /// measured at the degrees the pruned graph actually has (issue #10); only each node's first
 /// call counts, keyed by the tier it was routed to.
 pub fn curve(runs: &[Outcome], task: Task, stat: Stat, post_prune: bool) -> BTreeMap<String, Vec<(usize, f64)>> {
     let mut acc: BTreeMap<String, BTreeMap<usize, Vec<f64>>> = BTreeMap::new();
     for o in runs.iter().filter(|o| o.config.task == task) {
         let pruned = o.config.mech.as_ref().is_some_and(|m| m.prune.is_some());
-        if !(o.config.mech.is_none() || post_prune && pruned) {
+        if if post_prune { !pruned } else { o.config.mech.is_some() } {
             continue;
         }
         let tiers = crate::run::tiers(&o.config);
@@ -298,6 +298,10 @@ fn measured(o: &Outcome, target: &str) -> bool {
 }
 
 pub fn pareto_table(runs: &[Outcome], target: &str) -> String {
+    pareto_table_with_budget(runs, target, None)
+}
+
+pub fn pareto_table_with_budget(runs: &[Outcome], target: &str, budget: Option<u64>) -> String {
     let mut groups: BTreeMap<(String, String, String), BTreeMap<String, Vec<&Outcome>>> = BTreeMap::new();
     for o in runs.iter().filter(|o| o.config.mech.is_some()) {
         let c = &o.config;
@@ -311,10 +315,12 @@ pub fn pareto_table(runs: &[Outcome], target: &str) -> String {
         seeds.retain(|p| p.config.seed != c.seed);
         seeds.push(o);
     }
-    let mut s = format!("| graph | task | agent | mech | seeds | reach {target} | tokens to {target} (95% CI) | $ to {target} (95% CI) | pareto |\n|---|---|---|---|---|---|---|---|---|\n");
+    let mut s = budget.map_or_else(String::new, |b| format!("Common budget: {b} tokens; runs that never reach the target are misses.\n\n"));
+    s += &format!("| graph | task | agent | mech | seeds | reach {target} | tokens to {target} (95% CI) | $ to {target} (95% CI) | pareto |\n|---|---|---|---|---|---|---|---|---|\n");
     for ((g, task, agent), mechs) in groups {
         let rows: Vec<(String, usize, f64, (f64, f64), (f64, f64))> = mechs.iter().map(|(m, os)| {
-            let hit: Vec<(f64, f64)> = os.iter().filter_map(|o| to_error(o, target)).collect();
+            let hit: Vec<(f64, f64)> = os.iter().filter_map(|o| to_error(o, target))
+                .filter(|(t, _)| budget.is_none_or(|b| *t <= b as f64)).collect();
             let (t, c): (Vec<f64>, Vec<f64>) = hit.iter().copied().unzip();
             let reach = hit.len() as f64 / os.len() as f64;
             let none = (f64::NAN, f64::NAN);
@@ -358,7 +364,7 @@ pub fn mech_table(runs: &[Outcome]) -> String {
 /// with the same graph, task, agent and seed. Calls and inputs to 10% count local agents too
 /// (they spend no tokens); lambda is ln(mean calls per round) / ln N.
 pub fn async_table(runs: &[Outcome]) -> String {
-    let mut s = String::from("| graph | agent | seed | mech | calls to 0.1 | inputs to 0.1 | tokens to 0.1 | vs base (inputs) | lambda | stale | drift | base drift |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    let mut s = String::from("| graph | agent | seed | mech | calls to 0.1 | inputs to 0.1 | tokens to 0.1 | vs base (inputs) | vs base (tokens) | N^lambda | N^(1-lambda) | stale | final error | base final error |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
     let ki = |o: &Outcome| o.result["calls_inputs_to_error"]["0.1"].as_array().map(|a| (f(&a[0]).unwrap_or(f64::NAN), f(&a[1]).unwrap_or(f64::NAN)));
     let num = |v: Option<f64>, p: usize| v.filter(|x| x.is_finite()).map_or("-".to_string(), |x| format!("{x:.p$}"));
     for o in runs.iter().filter(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
@@ -366,10 +372,13 @@ pub fn async_table(runs: &[Outcome]) -> String {
         let base = runs.iter().rev().find(|b| b.config.mech.as_ref().is_some_and(|m| m.name == "base")
             && b.config.graph == c.graph && b.config.task == c.task && b.config.agent == c.agent && b.config.seed == c.seed);
         let (k, kb) = (ki(o), base.and_then(ki));
-        s += &format!("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", c.graph, c.agent.trim_start_matches("llm:"), c.seed,
+        let token_ratio = f(&o.result["tokens_to_error"]["0.1"]).zip(base.and_then(|b| f(&b.result["tokens_to_error"]["0.1"])))
+            .and_then(|(a, b)| (b > 0.0).then_some(a / b));
+        s += &format!("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n", c.graph, c.agent.trim_start_matches("llm:"), c.seed,
             c.mech.as_ref().unwrap().name, num(k.map(|x| x.0), 0), num(k.map(|x| x.1), 0), num(f(&o.result["tokens_to_error"]["0.1"]), 0),
-            num(k.zip(kb).map(|(a, b)| a.1 / b.1), 2), num(f(&o.result["lambda"]), 2), o.result["stale"],
-            num(f(&o.result["drift"]), 2), num(base.and_then(|b| f(&b.result["drift"])), 2));
+            num(k.zip(kb).map(|(a, b)| a.1 / b.1), 2), num(token_ratio, 2), num(f(&o.result["effective_width"]), 2),
+            num(f(&o.result["normalized_token_overhead"]), 2), o.result["stale"],
+            num(f(&o.result["final_err_true"]), 2), num(base.and_then(|b| f(&b.result["final_err_true"])), 2));
     }
     s
 }

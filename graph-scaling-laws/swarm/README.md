@@ -18,6 +18,10 @@ Tests the claims in [`../graph-scaling-laws.md`](../graph-scaling-laws.md) with 
 
 Graph specs: `ring:n`, `star:n`, `tree:n`, `complete:n`, `exp:n`, `rand:n:d:seed` (even d), `lps:p:q` (distinct primes ≡ 1 mod 4).
 Complex specs: `ko:<f in binary>` (Kaufman–Oppenheim coset complex of EL₃(F₂[t]/f), e.g. `ko:1000` = t³), `torus:m`, `rand3:n:k:seed` (k random partitions into squads), `clique:<graph spec>`.
+
+`swarm run --complex torus:64 --agent noisy:20 --rounds 60 --threads 16 --anchors 4096` samples overlapping three-agent squads for averaging and audits one shared-edge pair per batch. Here `torus:64` has 4,096 vertices; `--anchors` chooses a fixed number of verified squads by seed. Anchors still call the original agent but substitute its exact rounded local answer. `--token-budget` caps the committed prefix, not billed usage; the output reports both because a batch can already be in flight. Live agents accept `OPENROUTER_API_KEY` (or the legacy `OPENROUTER_KEY`).
+
+`swarm score --mech --budget-tokens 2000 --ledger ...` reports reach at a common token cap and cost/token intervals conditional on reaching the target. Use separate calibration ledgers for each pruning policy: `swarm curve --post-prune --task avg --stat median --ledger ...` reads only pruned runs, and `--task max` or `--stat p90` switches the task or statistic.
 Agents: `exact`, `noisy:<sigma>`, `llm:<openrouter-model>`.
 
 ```sh
@@ -37,7 +41,11 @@ OPENROUTER_KEY=... ./target/release/swarm suite suites/mech-mode.json --ledger l
 (cd ../ice && lake build) && ./target/release/ice suite --out /tmp/ice-out --lean ../ice/.lake/build/bin/ice-verify   # §10, free, ~15 s; output = ../ice/suite.txt
 ```
 
-Use a dedicated OpenRouter key with a hard credit limit: `loop` stops when the key's usage reaches `--budget`.
+Use a dedicated OpenRouter **runtime** key with a hard credit limit: `loop` stops when the key's usage reaches `--budget`. A [management key](https://openrouter.ai/docs/features/provisioning-api-keys) can create and delete a capped runtime key, but cannot call models. Pass only the runtime key to swarm, check its spend at `GET /api/v1/key`, and revoke it after the run.
+
+The [WET-171 live experiments](../graph-scaling-laws.md) record model IDs, seeds, token caps, and costs. Gated OCC used 1.16–2.64× as many tokens in the five jointly successful scheduler pairs; anchors reduced absolute early drift in two of four squad pairs; live calibration did not reduce the top-rung calls at the tested tolerance. The key reported $0.059668200 used; completion costs summed to $0.061099900. The runtime key was deleted.
+
+To reproduce the scheduler ablation, run paired averaging configs with and without `"event": 2, "occ": true`, using a fresh ledger and `trace verify`. For the anchor ablation, add `--token-budget 2400 --agent llm:google/gemma-3-4b-it --threads 4 --rounds 14` to `run --complex`, using the same seed with zero or half of the squads anchored. For the ladder ablation, build each task curve from one-round gap-pruned calibration runs, then score the held-out ledger at the same caps.
 
 **Mechanics (§8).** A config may carry `"mech": {"name", "boundary", "verify": τ, "ladder": [agents], "gamma": γ, "prune": {"svn_loss" | "gap_min"}, "eps": ε, "curve": {...}}` (`src/mech.rs`). `ladder` lists the agents above `agent`, cheapest first; `google/gemini-4-neon` is allowed only on a ladder or in one-round calibration runs. Mechanic runs add `t` (tier) and `final` to `call` events and `skips`, `calls_by_tier`, `k_sum`, `m_used` to the result; configs without `mech` serialise and replay as before.
 

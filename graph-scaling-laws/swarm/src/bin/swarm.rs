@@ -5,7 +5,8 @@ use std::fs::OpenOptions;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use swarm::agent::{Agent, Kind, Task};
+use swarm::agent::{openrouter_key, Agent, Kind, Task};
+use swarm::complex::parse_complex;
 use swarm::graph::parse;
 use swarm::run::{run, tiers, Config, Outcome};
 use swarm::score;
@@ -21,8 +22,14 @@ struct Cli {
 enum Cmd {
     /// one experiment
     Run {
-        #[arg(long)]
-        graph: String,
+        #[arg(long, required_unless_present = "complex", conflicts_with = "complex")]
+        graph: Option<String>,
+        #[arg(long, conflicts_with_all = ["graph", "ledger"])]
+        complex: Option<String>,
+        #[arg(long, requires = "complex", default_value_t = 0)]
+        anchors: usize,
+        #[arg(long, requires = "complex")]
+        token_budget: Option<u64>,
         #[arg(long, default_value = "avg")]
         task: String,
         #[arg(long, default_value = "exact")]
@@ -78,6 +85,8 @@ enum Cmd {
         /// Pareto target: rms fraction for avg (0.3, 0.1, 0.03) or "all" for max
         #[arg(long, default_value = "0.1")]
         target: String,
+        #[arg(long, requires = "mech")]
+        budget_tokens: Option<u64>,
     },
     /// calibrated |error| by inputs k per agent from round-1 averaging calls, as Mech::curve JSON
     Curve {
@@ -88,7 +97,7 @@ enum Cmd {
         task: String,
         #[arg(long, value_enum, default_value_t = score::Stat::Trimmed)]
         stat: score::Stat,
-        /// also read runs whose mechanics prune the graph (curve at the pruned degrees)
+        /// only read runs whose mechanics prune the graph (curve at the pruned degrees)
         #[arg(long)]
         post_prune: bool,
     },
@@ -182,13 +191,13 @@ fn execute(c: &Config, ledger: &Path, traces: &Path, threads: usize) -> Result<O
 }
 
 fn key_usage() -> Option<f64> {
-    let key = std::env::var("OPENROUTER_KEY").ok()?;
+    let key = openrouter_key().ok()?;
     let v: Value = ureq::get("https://openrouter.ai/api/v1/key").set("Authorization", &format!("Bearer {key}")).call().ok()?.into_json().ok()?;
     v["data"]["usage"].as_f64()
 }
 
 fn propose(model: &str, prompt: &str) -> Result<(Value, f64, String), String> {
-    let key = std::env::var("OPENROUTER_KEY").map_err(|_| "OPENROUTER_KEY not set")?;
+    let key = openrouter_key()?;
     let body = json!({
         "model": model, "max_tokens": 20000, "reasoning": {"effort": "medium"},
         "usage": {"include": true}, "response_format": {"type": "json_object"},
@@ -209,9 +218,23 @@ fn propose(model: &str, prompt: &str) -> Result<(Value, f64, String), String> {
 fn main() {
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Run { graph, task, agent, rounds, seed, ledger, traces, threads } => {
-            let task: Task = serde_json::from_value(json!(task)).expect("task avg|max");
-            let c = Config { graph, task, agent, rounds, seed, why: String::new(), mech: None };
+        Cmd::Run { graph, complex, anchors, token_budget, task, agent, rounds, seed, ledger, traces, threads } => {
+            let task: Task = serde_json::from_value(json!(task)).expect("task avg|max|mode");
+            if let Some(spec) = complex {
+                let kind = Kind::parse(&agent).unwrap();
+                if task != Task::Avg || !(1..=32).contains(&threads) || !(1..=60).contains(&rounds)
+                    || matches!(&kind, Kind::Llm(m) if !AGENTS.contains(&m.as_str()))
+                {
+                    eprintln!("complex runs require avg, 1..=32 threads, 1..=60 rounds, and an allowed base agent");
+                    std::process::exit(1);
+                }
+                let result = swarm::squad::run(&parse_complex(&spec).unwrap(), &Agent::new(&kind, seed).unwrap(),
+                    seed, rounds, threads, anchors, token_budget).unwrap();
+                println!("{}", serde_json::to_string_pretty(&json!({"complex": spec, "agent": agent, "seed": seed,
+                    "rounds": rounds, "token_budget": token_budget, "result": result})).unwrap());
+                return;
+            }
+            let c = Config { graph: graph.unwrap(), task, agent, rounds, seed, why: String::new(), mech: None };
             match ledger {
                 Some(l) => { execute(&c, &l, &traces, threads).unwrap(); }
                 None => {
@@ -231,14 +254,14 @@ fn main() {
                 }
             }
         }
-        Cmd::Score { ledger, runs, mech, target } => {
+        Cmd::Score { ledger, runs, mech, target, budget_tokens } => {
             let rs = load(&ledger);
             if runs {
                 println!("{}", score::runs_table(&rs));
             }
             if mech {
                 println!("{}", score::mech_table(&rs));
-                println!("{}", score::pareto_table(&rs, &target));
+                println!("{}", score::pareto_table_with_budget(&rs, &target, budget_tokens));
                 if rs.iter().any(|o| o.config.mech.as_ref().is_some_and(|m| m.event.is_some() || m.occ)) {
                     println!("{}", score::async_table(&rs));
                 }

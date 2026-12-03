@@ -121,7 +121,7 @@ impl Agent {
             Kind::Noisy(sigma) => Agent::Noisy { sigma: *sigma, seed },
             Kind::Llm(model) => Agent::Llm {
                 model: model.clone(),
-                key: std::env::var("OPENROUTER_KEY").map_err(|_| "OPENROUTER_KEY not set".to_string())?,
+                key: openrouter_key()?,
                 http: ureq::AgentBuilder::new().timeout(Duration::from_secs(60)).build(),
             },
         })
@@ -147,6 +147,11 @@ impl Agent {
             Agent::Llm { model, key, http } => llm(http, key, model, &prompt(task, inputs)),
         }
     }
+}
+
+pub fn openrouter_key() -> Result<String, String> {
+    std::env::var("OPENROUTER_API_KEY").or_else(|_| std::env::var("OPENROUTER_KEY"))
+        .map_err(|_| "OPENROUTER_API_KEY (or OPENROUTER_KEY) not set".into())
 }
 
 fn answer(task: Task, v: i64) -> String {

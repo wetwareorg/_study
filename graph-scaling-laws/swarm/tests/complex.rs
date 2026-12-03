@@ -1,6 +1,67 @@
 use swarm::complex::{audit, dist_to_coboundary, h1, h1_sketch, link, parity_reject, parse_complex, report};
 
 #[test]
+fn depleted_squad_budget_does_not_launch_an_extra_batch() {
+    use swarm::agent::{Agent, Reply};
+    let c = parse_complex("torus:3").unwrap();
+    let replies = (1..=2).flat_map(|r| (0..c.tri.len()).map(move |t| ((r, t), Reply {
+        raw: "500".into(), ptok: 20, ctok: 1, cost: 0.001, ms: 0,
+    }))).collect();
+    let model = Agent::Replay(replies);
+    for (budget, calls) in [(0, 0), (42, 2)] {
+        let o = swarm::squad::run(&c, &model, 1, 2, 1, 0, Some(budget)).unwrap();
+        assert_eq!(o.calls, calls);
+        assert_eq!(o.billed_tokens, budget);
+        assert_eq!(o.tokens, budget);
+    }
+    let local = swarm::squad::run(&c, &Agent::Exact, 1, 2, 1, 0, Some(0)).unwrap();
+    assert_eq!(local.calls, 4);
+}
+
+#[test]
+fn unparseable_squad_replies_do_not_cast_votes() {
+    use swarm::agent::{Agent, Reply};
+    let c = parse_complex("torus:3").unwrap();
+    let model = Agent::Replay((0..c.tri.len()).map(|t| ((1, t), Reply {
+        raw: "not an integer".into(), ptok: 20, ctok: 1, cost: 0.001, ms: 0,
+    })).collect());
+    let unanchored = swarm::squad::run(&c, &model, 1, 1, 1, 0, None).unwrap();
+    assert_eq!(unanchored.failures, 2);
+    assert_eq!(unanchored.committed_calls, 2);
+    assert_eq!(unanchored.checks, 0);
+    assert_eq!(unanchored.drift, 0.0);
+    assert_eq!(unanchored.drift_pred, 0.0);
+    assert_eq!(unanchored.rms_rel, 1.0);
+    let anchored = swarm::squad::run(&c, &model, 1, 1, 1, c.tri.len(), None).unwrap();
+    assert_eq!(anchored.failures, 2);
+    assert_eq!(anchored.corrections, 2);
+    assert_eq!(anchored.checks, 1);
+    assert!(anchored.rms_rel < 1.0);
+}
+
+#[test]
+fn anchors_correct_squad_replies_at_the_same_token_budget() {
+    use swarm::agent::{Agent, Reply};
+    let c = parse_complex("torus:8").unwrap();
+    let replies = (1..=4).flat_map(|r| (0..c.tri.len()).map(move |t| ((r, t), Reply {
+        raw: "1024".into(), ptok: 20, ctok: 1, cost: 0.001, ms: 0,
+    }))).collect();
+    let model = Agent::Replay(replies);
+    let unanchored = swarm::squad::run(&c, &model, 4, 4, 4, 0, Some(210)).unwrap();
+    let anchored = swarm::squad::run(&c, &model, 4, 4, 4, c.tri.len(), Some(210)).unwrap();
+    assert_eq!(unanchored.tokens, 210);
+    assert_eq!(unanchored.tokens, anchored.tokens);
+    assert_eq!(unanchored.billed_tokens, anchored.billed_tokens);
+    assert_eq!(unanchored.calls, anchored.calls);
+    assert_eq!(anchored.committed_calls, 10);
+    assert!(anchored.billed_tokens > anchored.tokens);
+    assert_eq!(unanchored.checks, anchored.checks);
+    assert!((1..=2).contains(&anchored.checks));
+    assert!(anchored.corrections > 0);
+    assert!(anchored.drift.abs() < unanchored.drift.abs());
+}
+
+#[test]
 fn torus_has_hexagon_links_and_two_dim_h1() {
     let c = parse_complex("torus:8").unwrap();
     assert_eq!((c.n, c.edges(), c.tri.len()), (64, 192, 128));

@@ -23,6 +23,7 @@
    "gamma": 1.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -40,6 +41,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -57,6 +59,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ],
    "eps": 60.0,
@@ -148,6 +151,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ],
    "eps": 60.0,
@@ -252,6 +256,7 @@
    "gamma": 1.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -269,6 +274,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -297,6 +303,7 @@
    "gamma": 1.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -314,6 +321,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -331,6 +339,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ],
    "eps": 60.0,
@@ -422,6 +431,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ],
    "eps": 60.0,
@@ -526,6 +536,7 @@
    "gamma": 1.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }
@@ -543,6 +554,7 @@
    "gamma": 4.0,
    "ladder": [
     "llm:google/gemma-3-12b-it",
+    "llm:google/gemini-3.5-flash-lite",
     "llm:google/gemini-4-neon"
    ]
   }

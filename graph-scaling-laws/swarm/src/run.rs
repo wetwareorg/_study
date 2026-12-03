@@ -114,19 +114,20 @@ fn turn(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round:
     }
 }
 
-fn call_all(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round: u64, g: &Graph, x: &[i64], last: &[Option<Vec<i64>>], threads: usize) -> Vec<Turn> {
-    let n = g.adj.len();
+fn call_batch(agents: &[Agent], tiers: &[String], m: Option<&Mech>, task: Task, round: u64, g: &Graph, x: &[i64], last: &[Option<Vec<i64>>], work: &[usize], threads: usize) -> Vec<Turn> {
+    let n = work.len();
     let next = AtomicUsize::new(0);
     let out: Mutex<Vec<Option<Turn>>> = Mutex::new((0..n).map(|_| None).collect());
     std::thread::scope(|s| {
         for _ in 0..threads.clamp(1, n) {
             s.spawn(|| loop {
-                let i = next.fetch_add(1, Ordering::Relaxed);
-                if i >= n {
+                let j = next.fetch_add(1, Ordering::Relaxed);
+                if j >= n {
                     break;
                 }
+                let i = work[j];
                 let r = turn(agents, tiers, m, task, round, i, inputs(g, x, i), last[i].as_ref());
-                out.lock().unwrap()[i] = Some(r);
+                out.lock().unwrap()[j] = Some(r);
             });
         }
     });
@@ -157,6 +158,10 @@ pub fn tiers(cfg: &Config) -> Vec<String> {
 }
 
 pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: usize) -> Result<Outcome, String> {
+    run_scheduled(cfg, agents, trace_path, threads, false)
+}
+
+fn run_scheduled(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: usize, legacy: bool) -> Result<Outcome, String> {
     let tiers = tiers(cfg);
     for a in &tiers {
         Kind::parse(a)?;
@@ -217,66 +222,74 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
     let mut last: Vec<Option<Vec<i64>>> = vec![None; n];
     let (mut skips, mut by_tier, mut k_sum) = (0u64, vec![0u64; tiers.len()], 0u64);
     for r in 1..=stopped {
-        let turns = call_all(agents, &tiers, mech, cfg.task, r, &g, &x, &last, threads);
+        let calls_at_start = calls;
         let mut nx = x.clone();
-        // every call read the round-start values, i.e. revisions `read`; OCC commits in a seeded order
-        let read_rev = rev.clone();
         let mut order: Vec<usize> = (0..n).collect();
         if occ {
             use rand::seq::SliceRandom;
             order.shuffle(&mut ChaCha8Rng::seed_from_u64(cfg.seed ^ (r << 24) ^ 0x0cc));
         }
-        for &i in &order {
-            let tu = &turns[i];
-            let inp = inputs(&g, &x, i);
-            let is_stale = occ && !tu.calls.is_empty()
-                && std::iter::once(i).chain(g.adj[i].iter().copied()).any(|j| rev[j] != read_rev[j]);
-            let ex = exact(cfg.task, &inp);
-            skips += tu.skipped as u64;
-            let (mut got, mut fin_ok) = (x[i], true);
-            active += !tu.calls.is_empty() as u64;
-            for (c, (t, sent, rep)) in tu.calls.iter().enumerate() {
-                let (g1, ok, clamped) = accept(cfg.task, sent, &rep.raw);
-                let fin = c + 1 == tu.calls.len();
-                if fin {
-                    got = tu.value.unwrap_or(g1);
-                    fin_ok = ok;
+        // Fixed logical batch width makes dispatch/replanning independent of worker count.
+        for work in order.chunks(if occ && !legacy { 16 } else { n }) {
+            let read = nx.clone();
+            let read_rev = rev.clone();
+            let turns = call_batch(agents, &tiers, mech, cfg.task, r, &g, &read, &last, work, threads);
+            for (&i, tu) in work.iter().zip(&turns) {
+                let inp = inputs(&g, &read, i);
+                let scope: Vec<(usize, u64)> = if occ && !tu.calls.is_empty() {
+                    std::iter::once(i).chain(g.adj[i].iter().copied()).map(|j| (j, read_rev[j])).collect()
+                } else { vec![] };
+                let is_stale = scope.iter().any(|&(j, revision)| rev[j] != revision);
+                let ex = exact(cfg.task, &inp);
+                skips += tu.skipped as u64;
+                let (mut got, mut fin_ok) = (read[i], true);
+                active += !tu.calls.is_empty() as u64;
+                for (c, (t, sent, rep)) in tu.calls.iter().enumerate() {
+                    let (g1, ok, clamped) = accept(cfg.task, sent, &rep.raw);
+                    let fin = c + 1 == tu.calls.len();
+                    if fin {
+                        got = tu.value.unwrap_or(g1);
+                        fin_ok = ok;
+                    }
+                    tokens += rep.ptok + rep.ctok;
+                    cost += rep.cost;
+                    calls += 1;
+                    by_tier[*t] += 1;
+                    k_sum += sent.len() as u64;
+                    fails += !ok as u64;
+                    clamps += clamped as u64;
+                    let mut body = json!({
+                        "r": r, "i": i, "k": sent.len(), "exact": exact(cfg.task, sent), "got": if fin { got } else { g1 }, "ok": ok, "clamped": clamped,
+                        "raw": rep.raw, "ptok": rep.ptok, "ctok": rep.ctok, "cost": rep.cost, "ms": rep.ms,
+                    });
+                    if mech.is_some() {
+                        body["t"] = json!(t);
+                        body["final"] = json!(fin);
+                    }
+                    if occ && fin {
+                        body["stale"] = json!(is_stale);
+                        if !legacy {
+                            body["basedOnRevision"] = json!(scope);
+                        }
+                    }
+                    tr.push("call", body);
                 }
-                tokens += rep.ptok + rep.ctok;
-                cost += rep.cost;
-                calls += 1;
-                by_tier[*t] += 1;
-                k_sum += sent.len() as u64;
-                fails += !ok as u64;
-                clamps += clamped as u64;
-                let mut body = json!({
-                    "r": r, "i": i, "k": sent.len(), "exact": exact(cfg.task, sent), "got": if fin { got } else { g1 }, "ok": ok, "clamped": clamped,
-                    "raw": rep.raw, "ptok": rep.ptok, "ctok": rep.ctok, "cost": rep.cost, "ms": rep.ms,
-                });
-                if mech.is_some() {
-                    body["t"] = json!(t);
-                    body["final"] = json!(fin);
+                if is_stale {
+                    // dropped: keep the value and force a fresh read next round
+                    stale += 1;
+                    last[i] = None;
+                    errs[i].push((r, nx[i] as f64 - ex));
+                    continue;
                 }
-                if occ && fin {
-                    body["stale"] = json!(is_stale);
+                if mech.is_some_and(|m| m.boundary || m.event.is_some()) && !tu.calls.is_empty() {
+                    last[i] = (tu.accepted && fin_ok).then(|| tu.calls[0].1.clone());
                 }
-                tr.push("call", body);
+                if got != nx[i] {
+                    rev[i] += 1;
+                }
+                nx[i] = got;
+                errs[i].push((r, got as f64 - ex));
             }
-            if is_stale {
-                // dropped: keep the value and force a fresh read next round
-                stale += 1;
-                last[i] = None;
-                errs[i].push((r, nx[i] as f64 - ex));
-                continue;
-            }
-            if mech.is_some_and(|m| m.boundary || m.event.is_some()) && !tu.calls.is_empty() {
-                last[i] = (tu.accepted && fin_ok).then(|| tu.calls[0].1.clone());
-            }
-            if got != nx[i] {
-                rev[i] += 1;
-            }
-            nx[i] = got;
-            errs[i].push((r, got as f64 - ex));
         }
         x = nx;
         let (pm, msd) = pi_stats(&op.pi, &x);
@@ -295,7 +308,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             // mode can lock into a wrong consensus, which no later round changes
             Task::Mode => x.iter().all(|&v| v == x[0]),
         };
-        if done {
+        if done || (!legacy && calls == calls_at_start && mech.is_some_and(|m| m.event.is_some())) {
             stopped = r;
             break;
         }
@@ -404,6 +417,10 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
         // a node counts once per round whatever tier it starts at or escalates to
         let per_round = active as f64 / stopped.max(1) as f64;
         result["lambda"] = json!(if per_round > 0.0 && n > 1 { per_round.ln() / (n as f64).ln() } else { 0.0 });
+        if !legacy && mech.is_some_and(|m| m.event.is_some() || m.occ) {
+            result["effective_width"] = json!(per_round);
+            result["normalized_token_overhead"] = json!((per_round > 0.0).then(|| n as f64 / per_round));
+        }
         if occ {
             result["stale"] = json!(stale);
         }
@@ -460,7 +477,8 @@ pub fn verify(path: &Path) -> Result<String, String> {
     std::fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let tmp = dir.join("replay.jsonl");
     let agents: Vec<Agent> = replies.into_iter().map(Agent::Replay).collect();
-    let res = run(&cfg, &agents, Some(&tmp), 1);
+    let legacy = ev.last().is_some_and(|e| e.kind == "result" && e.body.get("effective_width").is_none());
+    let res = run_scheduled(&cfg, &agents, Some(&tmp), 1, legacy);
     let re = res.and_then(|_| read(&tmp));
     let _ = std::fs::remove_dir_all(&dir);
     let re = re?;
@@ -481,4 +499,24 @@ pub fn verify(path: &Path) -> Result<String, String> {
         approx(&a.body, &want, &format!("event {} ({})", a.i, a.kind))?;
     }
     Ok(head)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verifies_round_snapshot_occ_traces() {
+        let cfg: Config = serde_json::from_value(json!({
+            "graph": "rand:32:6:1", "task": "avg", "agent": "exact", "rounds": 3, "seed": 1,
+            "mech": {"occ": true, "event": 2}
+        })).unwrap();
+        let path = std::env::temp_dir().join(format!("legacy-occ-{}.jsonl", std::process::id()));
+        let old = run_scheduled(&cfg, &[Agent::Exact], Some(&path), 2, true).unwrap();
+        let current = run(&cfg, &[Agent::Exact], None, 2).unwrap();
+        assert_ne!(old.result["stale"], current.result["stale"]);
+        let result = verify(&path);
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(result.unwrap(), old.head);
+    }
 }
