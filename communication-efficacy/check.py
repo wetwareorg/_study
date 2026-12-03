@@ -13,11 +13,12 @@ from time import perf_counter
 from types import ModuleType
 from urllib.request import urlopen
 
-CATALOG_SHA = "cebd9f8fd0174d368ae644d744f639f025dad0d6"
+CATALOG_SHA = "27e7d42950d60a135dde820508d4e392378e904b"
 CATALOG_FILES = {
     "git1": "14381d8654385cfc695e20c99546f1ab5099acde3472b92e110fefe1b322cb23",
     "bit1": "ecdcaaa009ca626a9630d2f838ab59c9cf3aeb7085957bed46b127920bfa0769",
-    "port1": "1e716a49338306505e8ad60fcba39cd88fde814f9f1b8cd5dc507d526d509383",
+    "web1": "d62a67da3ddb7c81a2b96aa91368ae3d90a4b6d53910a0a520f668a599329c60",
+    "port1": "724520110ba24e52a4fe7232201311154fdc2177e27cb4e71838fdc5ceab019c",
 }
 SEED = 171
 SCOPE = "research/communication-efficacy"
@@ -45,12 +46,14 @@ def load_catalog():
         module = ModuleType(f"catalog_{name}")
         module.__file__ = str(path)
         sys.modules[module.__name__] = module
+        if name == "web1":
+            sys.modules["web1"] = module
         exec(compile(source, str(path), "exec"), module.__dict__)
         modules.append(module)
     return modules
 
 
-git1, bit1, port1 = load_catalog()
+git1, bit1, web1, port1 = load_catalog()
 HASH_BYTES = len(git1.trie(()))
 
 
@@ -318,6 +321,46 @@ def field_widths():
     raise AssertionError("did not find an accepted non-minimal counter")
 
 
+def reactor_port_check():
+    """Verify local web1 Q30 replay, bad_weight, receiver combine, and cone-scoped max."""
+    pin_blob = web1.LUMA_WEB1
+    iface = port1.sha256(pin_blob)
+    pins = {iface: pin_blob}
+    src_a = bytes([10, 20, 30, 240, 220, 200])
+    src_b = bytes([240, 220, 200, 10, 20, 30])
+    out_a = web1.apply_stage(pin_blob, src_a)
+    out_b = web1.apply_stage(pin_blob, src_b)
+    e1 = port1.make_edge(bytes.fromhex("21" * 32), iface, port1.COMBINE_MAX, out_a)
+    e2 = port1.make_edge(bytes.fromhex("22" * 32), iface, port1.COMBINE_MAX, out_b)
+    cone = {e1.src, e2.src}
+    head_ab, levels_ab = port1.replay_cut(
+        [e1, e2], {e1.id: src_a, e2.id: src_b}, pins, expected_combine=port1.COMBINE_MAX, trust_cone=cone
+    )
+    head_ba, levels_ba = port1.replay_cut(
+        [e2, e1], {e1.id: src_a, e2.id: src_b}, pins, expected_combine=port1.COMBINE_MAX, trust_cone=cone
+    )
+    if head_ab != head_ba or levels_ab != levels_ba:
+        raise AssertionError("port1 replay_cut depended on insertion order")
+    # Opaque non-web1 pin must refuse bad_weight.
+    opaque = b"opaque non-web1 bytes"
+    opaque_iface = port1.sha256(opaque)
+    opaque_edge = port1.make_edge(bytes.fromhex("55" * 32), opaque_iface, port1.COMBINE_ID, b"\x01")
+    for expected_code, action in (
+        ("bad_weight", lambda: port1.join_cut([opaque_edge], {opaque_edge.id: b"\x01"}, {opaque_iface: opaque}, expected_combine=port1.COMBINE_ID)),
+        ("combine_conflict", lambda: port1.replay_cut([e1], {e1.id: src_a}, pins, expected_combine=port1.COMBINE_CAT)),
+        ("unpinned", lambda: port1.replay_cut([e1, port1.make_edge(bytes.fromhex("ff" * 32), iface, port1.COMBINE_MAX, out_a)], {e1.id: src_a, port1.make_edge(bytes.fromhex("ff" * 32), iface, port1.COMBINE_MAX, out_a).id: src_a}, pins, expected_combine=port1.COMBINE_MAX, trust_cone=cone)),
+        ("root_mismatch", lambda: port1.replay_cut([e1], {e1.id: src_a}, pins, expected_combine=port1.COMBINE_MAX, attached_weights={e1.id: b"wrong"}, trust_cone=cone)),
+    ):
+        try:
+            action()
+        except port1.Refusal as err:
+            if err.code != expected_code:
+                raise AssertionError(f"expected {expected_code}, got {err.code}") from err
+        else:
+            raise AssertionError(f"expected refusal {expected_code}")
+    return head_ab.hex()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--deterministic", action="store_true", help="omit machine-dependent timing")
@@ -328,6 +371,7 @@ def main():
         verified, size_bytes, ratio = efficacy(size)
         print(f"{size:4}  {verified:4}  {size_bytes:7}  {ratio:8.2f}")
     print(f"Core joins: 152 exhaustive orders, 200 shuffled orders, 200 random trees; root {lock_check()}")
+    print(f"port/1 local web1 Q30 replay: order-independent cone-scoped max head {reactor_port_check()}")
     print("bit/1: difficulty  expected_hashes  mean_mint_hashes (12 trials); verify=1 hash")
     costs = {}
     for bits in (0, 4, 8, 12, 16):

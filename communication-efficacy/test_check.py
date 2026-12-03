@@ -87,6 +87,9 @@ class MeasurementTest(unittest.TestCase):
         self.assertGreater(sum(work), 4)
         self.assertEqual(check.field_widths(), (256, 1032))
 
+    def test_reactor_port_local_web1_replay(self):
+        self.assertEqual(len(check.reactor_port_check()), 64)
+
 
 if __name__ == "__main__":
     unittest.main()
