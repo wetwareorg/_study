@@ -38,7 +38,7 @@ for model in openai/gpt-6.2-sol anthropic/claude-sonnet-5.5 qwen/qwen3-coder; do
         + (if $model == "anthropic/claude-sonnet-5.5"
            then {reasoning:{effort:"low"}} else {} end)' |
       curl -sS --max-time 180 https://openrouter.ai/api/v1/chat/completions \
-        -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+        -H @<(printf 'Authorization: Bearer %s\n' "$OPENROUTER_API_KEY") \
         -H 'Content-Type: application/json' --data-binary @- \
         > "$HOME/.cache/bend-affine-authoring/${model#*/}-$lang.json"
   done
