@@ -158,6 +158,10 @@ pub fn tiers(cfg: &Config) -> Vec<String> {
 }
 
 pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: usize) -> Result<Outcome, String> {
+    run_scheduled(cfg, agents, trace_path, threads, false)
+}
+
+fn run_scheduled(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: usize, legacy: bool) -> Result<Outcome, String> {
     let tiers = tiers(cfg);
     for a in &tiers {
         Kind::parse(a)?;
@@ -226,7 +230,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             order.shuffle(&mut ChaCha8Rng::seed_from_u64(cfg.seed ^ (r << 24) ^ 0x0cc));
         }
         // Fixed logical batch width makes dispatch/replanning independent of worker count.
-        for work in order.chunks(if occ { 16 } else { n }) {
+        for work in order.chunks(if occ && !legacy { 16 } else { n }) {
             let read = nx.clone();
             let read_rev = rev.clone();
             let turns = call_batch(agents, &tiers, mech, cfg.task, r, &g, &read, &last, work, threads);
@@ -264,7 +268,9 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
                     }
                     if occ && fin {
                         body["stale"] = json!(is_stale);
-                        body["basedOnRevision"] = json!(scope);
+                        if !legacy {
+                            body["basedOnRevision"] = json!(scope);
+                        }
                     }
                     tr.push("call", body);
                 }
@@ -302,7 +308,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
             // mode can lock into a wrong consensus, which no later round changes
             Task::Mode => x.iter().all(|&v| v == x[0]),
         };
-        if done || (calls == calls_at_start && mech.is_some_and(|m| m.event.is_some())) {
+        if done || (!legacy && calls == calls_at_start && mech.is_some_and(|m| m.event.is_some())) {
             stopped = r;
             break;
         }
@@ -411,7 +417,7 @@ pub fn run(cfg: &Config, agents: &[Agent], trace_path: Option<&Path>, threads: u
         // a node counts once per round whatever tier it starts at or escalates to
         let per_round = active as f64 / stopped.max(1) as f64;
         result["lambda"] = json!(if per_round > 0.0 && n > 1 { per_round.ln() / (n as f64).ln() } else { 0.0 });
-        if mech.is_some_and(|m| m.event.is_some() || m.occ) {
+        if !legacy && mech.is_some_and(|m| m.event.is_some() || m.occ) {
             result["effective_width"] = json!(per_round);
             result["normalized_token_overhead"] = json!((per_round > 0.0).then(|| n as f64 / per_round));
         }
@@ -471,7 +477,8 @@ pub fn verify(path: &Path) -> Result<String, String> {
     std::fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let tmp = dir.join("replay.jsonl");
     let agents: Vec<Agent> = replies.into_iter().map(Agent::Replay).collect();
-    let res = run(&cfg, &agents, Some(&tmp), 1);
+    let legacy = ev.last().is_some_and(|e| e.kind == "result" && e.body.get("effective_width").is_none());
+    let res = run_scheduled(&cfg, &agents, Some(&tmp), 1, legacy);
     let re = res.and_then(|_| read(&tmp));
     let _ = std::fs::remove_dir_all(&dir);
     let re = re?;
@@ -492,4 +499,24 @@ pub fn verify(path: &Path) -> Result<String, String> {
         approx(&a.body, &want, &format!("event {} ({})", a.i, a.kind))?;
     }
     Ok(head)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn verifies_round_snapshot_occ_traces() {
+        let cfg: Config = serde_json::from_value(json!({
+            "graph": "rand:32:6:1", "task": "avg", "agent": "exact", "rounds": 3, "seed": 1,
+            "mech": {"occ": true, "event": 2}
+        })).unwrap();
+        let path = std::env::temp_dir().join(format!("legacy-occ-{}.jsonl", std::process::id()));
+        let old = run_scheduled(&cfg, &[Agent::Exact], Some(&path), 2, true).unwrap();
+        let current = run(&cfg, &[Agent::Exact], None, 2).unwrap();
+        assert_ne!(old.result["stale"], current.result["stale"]);
+        let result = verify(&path);
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(result.unwrap(), old.head);
+    }
 }
