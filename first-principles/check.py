@@ -238,7 +238,7 @@ def tz3(t, env):
         return sym(t[1], "fn", len(t[2]))(*[tz3(a, env) for a in t[2]])
     if t[0] == "name":
         return sym(t[1], "fn", 0)
-    return LITS.setdefault(t[1], z3.Const(f"lit{len(LITS)}", U))
+    return LITS.setdefault(t[1], z3.Const(f"lit!{len(LITS)}", U))
 
 
 def free(f, bound=frozenset()):
