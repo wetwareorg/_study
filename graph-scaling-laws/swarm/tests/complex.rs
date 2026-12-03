@@ -1,6 +1,24 @@
 use swarm::complex::{audit, dist_to_coboundary, h1, h1_sketch, link, parity_reject, parse_complex, report};
 
 #[test]
+fn depleted_squad_budget_does_not_launch_an_extra_batch() {
+    use swarm::agent::{Agent, Reply};
+    let c = parse_complex("torus:3").unwrap();
+    let replies = (1..=2).flat_map(|r| (0..c.tri.len()).map(move |t| ((r, t), Reply {
+        raw: "500".into(), ptok: 20, ctok: 1, cost: 0.001, ms: 0,
+    }))).collect();
+    let model = Agent::Replay(replies);
+    for (budget, calls) in [(0, 0), (42, 2)] {
+        let o = swarm::squad::run(&c, &model, 1, 2, 1, 0, Some(budget)).unwrap();
+        assert_eq!(o.calls, calls);
+        assert_eq!(o.billed_tokens, budget);
+        assert_eq!(o.tokens, budget);
+    }
+    let local = swarm::squad::run(&c, &Agent::Exact, 1, 2, 1, 0, Some(0)).unwrap();
+    assert_eq!(local.calls, 4);
+}
+
+#[test]
 fn anchors_correct_squad_replies_at_the_same_token_budget() {
     use swarm::agent::{Agent, Reply};
     let c = parse_complex("torus:8").unwrap();

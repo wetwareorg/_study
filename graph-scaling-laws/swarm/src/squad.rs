@@ -54,7 +54,15 @@ pub fn run(c: &Complex, agent: &Agent, seed: u64, rounds: u64, width: usize, anc
     let mut out = Outcome { vertices: c.n, squads: c.tri.len(), anchors, corrections: 0, calls: 0, committed_calls: 0, failures: 0,
         tokens: 0, billed_tokens: 0, cost: 0.0, checks: 0, rejected: 0, drift: 0.0, drift_pred: 0.0, rms_rel: 0.0 };
     let mut nbrs = Vec::new();
+    let spends_tokens = match agent {
+        Agent::Llm { .. } => true,
+        Agent::Replay(replies) => replies.values().any(|rep| rep.ptok > 0 || rep.ctok > 0),
+        Agent::Exact | Agent::Noisy { .. } => false,
+    };
     'rounds: for r in 1..=rounds {
+        if spends_tokens && budget.is_some_and(|cap| out.tokens >= cap) {
+            break;
+        }
         let mut busy = vec![false; c.n];
         let mut pairs = Vec::new();
         for _ in 0..width.saturating_mul(8) {
