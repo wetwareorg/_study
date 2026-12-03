@@ -316,6 +316,7 @@ def main():
             f = parse(src)
             fv = free(f)
             ok(not fv, f"{rid} parses and is closed" + (f" (free: {sorted(fv)})" if fv else ""))
+            ok(rid not in parsed, f"{rid} is the only line with this ID")
             parsed[rid] = (home, f, canon(f), to_z3(f, {}))
         except ValueError as e:
             ok(False, f"{rid} parses: {e}")
