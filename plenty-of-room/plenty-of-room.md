@@ -148,4 +148,3 @@ Perhaps this doesn't excite you to do it, and only economics will do so. Then I 
 
 And I want to offer another prize - if I can figure out how to phrase it so that I don't get into a mess of arguments about definitions - of another $1,000 to the first guy who makes an operating electric motor - a rotating electric motor which can be controlled from the outside and, not counting the lead-in wires, is only 1/64 inch cube. I do not expect that such prizes will have to wait very long for claimants.
 
-This
